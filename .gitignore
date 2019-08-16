@@ -1,0 +1,27 @@
+# python pacakges #
+build/resources/*
+*/__pycache__/
+*.pyc
+*.ipynb
+venv/
+*.ipynb_checkpoints*
+*.egg-info*
+*.log
+*.env
+*.dump*
+.idea/*
+
+ # packages #
+*.tgz
+*.gz
+*.tar
+*.zip
+
+ # OS generated files #
+.DS_Store
+.DS_Store?
+
+ # others #
+*.csv
+*.img
+build/docker.run.local.env
