@@ -1,0 +1,8 @@
+boto3
+sqlalchemy
+psycopg2
+requests
+snowflake-connector-python
+configparser
+unidecode
+jinja2
