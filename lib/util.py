@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from random import randint
 from cronexpr import CronExpression
 import unicodedata
+import logging
 from unidecode import unidecode
 
 
@@ -16,6 +17,11 @@ class Util:
     DATA_TMP_DIR = "/var/src/sonder-deng/data/tmp"
     MAIL_DIR = "/var/src/sonder-deng/data/mail"
     S3_TMP_DIR = "s3://sonder-data-load/tmp_work/" + datetime.utcnow().strftime("%Y-%m-%d-%H-%M-%S")
+    DB_ALIASES = {
+        'dwh': 'redshift',
+        'prod': 'postgres',
+        'dragonfly': 'postgres'
+    }
 
     def __init__(self):
         self.hostname = os.popen("hostname -s").read().strip()
@@ -282,3 +288,64 @@ class Util:
         with open(file, 'w+') as f:
             f.write(unix)
 
+   @staticmethod
+    def read_schema_from_file(json_file_path):
+        """Reads schema from file
+        :param json_file_path: str
+        :return: Returns schema as a dict
+        """
+        with open(json_file_path) as f:
+            schema_dict = json.load(f)
+        return schema_dict
+
+     @staticmethod
+    def is_schema_valid(schema, raise_exception=True):
+        """
+        :param raise_exception: bool. Raise if not valid
+        :return: bool
+        """
+        is_valid = True
+        reason = None
+        name = schema['name']
+        namespace = schema['namespace']
+        db_alias = schema['db_alias']
+        columns = schema['columns']
+        metadata = schema['metadata']
+        # Check columns are not empty
+        if not self.columns:
+            is_valid = False
+            reason = "Table has no columns"
+        # Check they have the right shape
+        for col in self.columns:
+            if len(col) != 2:
+                is_valid = False
+                reason = "Column length should be 2 (name, data type): {}".format(col)
+            for datum in col:
+                if not (isinstance(datum, str) or isinstance(datum, unicode)):
+                    is_valid = False
+                    reason = "Column attributes should all be strings or unicode: column={}".format(col)
+        # db_alias is valid
+        if self.db_alias not in DB_ALIASES:
+            is_valid = False
+            reason = "DB alias {} not in {}".format(self.db_alias, DB_ALIASES)
+        if (not is_valid) and raise_exception:
+            raise ValueError(reason)
+        return is_valid
+
+    @staticmethod
+    def read_and_validate_schema(json_file_path):
+        """Read and validate schema
+        :param json_file_path: str
+        :return: schema if valid else raises ValueError
+        """
+        schema = read_schema_from_file(json_file_path)
+        is_schema_valid(schema)
+        return schema
+
+    @staticmethod
+    def get_logger(name):
+        logging.basicConfig(
+            format='[%(asctime)s]-[%(name)s:%(lineno)s]-[%(levelname)s] %(message)s')
+        logger = logging.getLogger(name)
+        logger.setLevel(logging.DEBUG)
+        return logger

@@ -1,10 +1,10 @@
 #!/bin/bash
 
-IMGNAME=sonder-deng
+IMGNAME=deng-base
 
 if [ $# -lt 2 ]
-  then
-    echo "Usage: rundock (prod|dev) program"
+then
+    echo "Usage: rundock (prod|dev|local) program"
     exit 1
 fi
 
@@ -13,20 +13,20 @@ PROGRAM="$2"
 
 cd /var/src/sonder-deng/build
 
-if [ "$PROGRAM" == "bash" ] 
-   then OPTIONS="it"
-   else OPTIONS="t"
+if [ "$PROGRAM" == "bash" ]
+then OPTIONS="it"
+else OPTIONS="t"
 fi
 
-if [ "$ENV" == "prod" ] 
-   then ROOTDIR=""
-   else ROOTDIR="/private"
+if [ "$ENV" == "prod" ]
+then ROOTDIR=""
+else ROOTDIR="/resources"
 fi
-   
+
 docker run \
-        --env-file docker.run.${ENV}.env \
-        -h airflow_server \
-        -v ${ROOTDIR}/var/src/sonder-deng/log:/var/src/sonder-deng/log \
-        -v ${ROOTDIR}/var/src/sonder-deng/data:/var/src/sonder-deng/data \
-        -${OPTIONS} ${IMGNAME} ${PROGRAM}
+       --env-file docker.run.${ENV}.env \
+       -h airflow_server \
+       -v ${ROOTDIR}/var/src/sonder-deng/log:/var/src/sonder-deng/log \
+       -v ${ROOTDIR}/var/src/sonder-deng/data:/var/src/sonder-deng/data \
+       -${OPTIONS} ${IMGNAME} ${PROGRAM}
 

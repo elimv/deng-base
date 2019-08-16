@@ -1,16 +1,19 @@
 #!/bin/bash
 
-AWS_ECR_REPO=382627676829.dkr.ecr.us-east-1.amazonaws.com/data-eng
-IMAGE_TAG=data-eng
+IMAGE_NAME=deng-base
+AWS_ECR_REPO=382627676829.dkr.ecr.us-east-1.amazonaws.com/$IMAGE_NAME
 
 if [ $# -lt 1 ]
-  then
+then
     echo "Usage: build.sh (local|remote|aws)"
     exit 1
 fi
 
 WHERE="$1"
 
+## set these when building without circleci
+CIRCLE_BRANCH="wip"
+CIRCLE_SHA1="latest"
 ### Copy source files into resources directory
 
 ./prep_source.sh
@@ -18,28 +21,21 @@ WHERE="$1"
 ### Take course of action if to build locally or remotely
 
 if [ $WHERE == "local" ]; then
-   docker build -t sonder-deng .
-   # docker build -t sonder-deng --memory-swap -1 .
-   # docker save -o ./sonder-deng.img sonder-deng
-   # gzip -f sonder-deng.img
+    docker build --no-cache -t $IMAGE_NAME:$WHERE .
+    #docker build -t sonder-deng --memory-swap -1 .
+    docker save -o ./$IMAGE_NAME.img $IMAGE_NAME
+    gzip -f $IMAGE_NAME.img
 
 elif [ $WHERE == "aws" ]; then
-   $(aws ecr get-login --no-include-email --region us-east-1)
-   docker build -t $IMAGE_TAG .
-   docker tag $IMAGE_TAG:latest $AWS_ECR_REPO:latest
-   docker push $AWS_ECR_REPO:latest 
-
-elif [ $WHERE == "remote" ]; then
-   tar czvf build_remote.tgz resources Dockerfile docker.run.prod.env
-
-   while true; do
-    read -p "Which server do you wish to scp the source tar (airflow)? " answer
-    case $answer in
-        airflow ) scp -i ~/.ssh/airflow.pem build_remote.tgz ubuntu@3.86.208.240:~/build;
-	       exit;;
-        * ) echo "Please answer airflow.";;
-    esac
-   done
+    $(aws ecr get-login --no-include-email --region us-east-1)
+    if [ $CIRCLE_BRANCH == "master" ]; then
+        IMAGE_TAG="latest"
+    else
+        IMAGE_TAG=$CIRCLE_SHA1
+    fi
+    docker build -t $IMAGE_NAME:$IMAGE_TAG .
+    docker tag $IMAGE_NAME:$IMAGE_TAG $AWS_ECR_REPO:$IMAGE_TAG
+    docker push $AWS_ECR_REPO:$IMAGE_TAG
 fi
 
 
