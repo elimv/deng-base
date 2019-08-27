@@ -8,6 +8,7 @@ from cronexpr import CronExpression
 import unicodedata
 import logging
 from unidecode import unidecode
+import simplejson as json
 
 
 class Util:
@@ -233,6 +234,7 @@ class Util:
         return b
 
     #### -----------------------------------------------------------------------------------------
+    @staticmethod
     def ret_list_of_files(directory):
         """ return list of files in directory """
         files = [os.path.join(directory, fn) for fn in next(os.walk(directory))[2]]
@@ -289,58 +291,75 @@ class Util:
             f.write(unix)
 
     @staticmethod
-    def read_schema_from_file(json_file_path):
-        """Reads schema from file
-        :param json_file_path: str
-        :return: Returns schema as a dict
-        """
-        with open(json_file_path) as f:
-            schema_dict = json.load(f)
-        return schema_dict
+    def pretty(text):
+        """pretty print json"""
+        text = json.loads(text)
+        return json.dumps(text, indent=4, sort_keys=True)
 
     @staticmethod
-    def is_schema_valid(schema, raise_exception=True):
-        """
-        :param raise_exception: bool. Raise if not valid
-        :return: bool
-        """
-        is_valid = True
-        reason = None
-        name = schema['name']
-        namespace = schema['namespace']
-        db_alias = schema['db_alias']
-        columns = schema['columns']
-        metadata = schema['metadata']
-        # Check columns are not empty
-        if not self.columns:
-            is_valid = False
-            reason = "Table has no columns"
-        # Check they have the right shape
-        for col in self.columns:
-            if len(col) != 2:
-                is_valid = False
-                reason = "Column length should be 2 (name, data type): {}".format(col)
-            for datum in col:
-                if not (isinstance(datum, str) or isinstance(datum, unicode)):
-                    is_valid = False
-                    reason = "Column attributes should all be strings or unicode: column={}".format(col)
-        # db_alias is valid
-        if self.db_alias not in DB_ALIASES:
-            is_valid = False
-            reason = "DB alias {} not in {}".format(self.db_alias, DB_ALIASES)
-        if (not is_valid) and raise_exception:
-            raise ValueError(reason)
-        return is_valid
+    def ret_cleansed_name(name):
+        """convert to usable name based on typical rules for table or field names"""
+        regex = re.compile('[^a-zA-Z0-9]')
+        new_name = regex.sub('_', name.lower())
+        # replace protected keywords
+        if new_name == 'date':  # protected keyword
+            return 'date_dt'
+        else:
+            return new_name
 
-    @staticmethod
-    def read_and_validate_schema(json_file_path):
-        """Read and validate schema
-        :param json_file_path: str
-        :return: schema if valid else raises ValueError
-        """
-        schema = read_schema_from_file(json_file_path)
-        is_schema_valid(schema)
-        return schema
+    # @staticmethod
+    # def read_schema_from_file(json_file_path):
+    #     """Reads schema from file
+    #     :param json_file_path: str
+    #     :return: Returns schema as a dict
+    #     """
+    #     with open(json_file_path) as f:
+    #         schema_dict = json.load(f)
+    #     return schema_dict
+    #
+    # @staticmethod
+    # def is_schema_valid(schema, raise_exception=True):
+    #     """
+    #     :param raise_exception: bool. Raise if not valid
+    #     :return: bool
+    #     """
+    #     is_valid = True
+    #     reason = None
+    #     name = schema['name']
+    #     namespace = schema['namespace']
+    #     db_alias = schema['db_alias']
+    #     columns = schema['columns']
+    #     metadata = schema['metadata']
+    #     # Check columns are not empty
+    #     if not self.columns:
+    #         is_valid = False
+    #         reason = "Table has no columns"
+    #     # Check they have the right shape
+    #     for col in self.columns:
+    #         if len(col) != 2:
+    #             is_valid = False
+    #             reason = "Column length should be 2 (name, data type): {}".format(col)
+    #         for datum in col:
+    #             if not (isinstance(datum, str) or isinstance(datum, unicode)):
+    #                 is_valid = False
+    #                 reason = "Column attributes should all be strings or unicode: column={}".format(col)
+    #     # db_alias is valid
+    #     if self.db_alias not in DB_ALIASES:
+    #         is_valid = False
+    #         reason = "DB alias {} not in {}".format(self.db_alias, DB_ALIASES)
+    #     if (not is_valid) and raise_exception:
+    #         raise ValueError(reason)
+    #     return is_valid
+    #
+    # @staticmethod
+    # def read_and_validate_schema(json_file_path):
+    #     """Read and validate schema
+    #     :param json_file_path: str
+    #     :return: schema if valid else raises ValueError
+    #     """
+    #     schema = read_schema_from_file(json_file_path)
+    #     is_schema_valid(schema)
+    #     return schema
 
     @staticmethod
     def get_logger(name):

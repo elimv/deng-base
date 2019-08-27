@@ -13,6 +13,7 @@ from secrets_manager import SecretsManager
 
 class SonderSnowflake:
     """Base class for interfacing with Snowflake"""
+
     def __init__(self,
                  user=None,
                  account=None,

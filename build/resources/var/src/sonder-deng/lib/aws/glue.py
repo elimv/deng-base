@@ -1,9 +1,11 @@
-from aws.aws import Aws
+from aws import Aws
 import boto3
 
 
 class Glue(Aws):
     """ Wrapper for commonly used Glue tasks"""
+
+    csv_serialization_lib = 'org.apache.hadoop.hive.serde2.OpenCSVSerde'
 
     def __init__(self, aws_access_key_id=None, aws_secret_access_key=None, aws_default_region=None):
         Aws.__init__(self, aws_access_key_id, aws_secret_access_key, aws_default_region)
@@ -68,4 +70,59 @@ class Glue(Aws):
     def delete_crawler(self, crawler):
         """delete Glue crawler"""
         return self.client.delete_crawler(Name=crawler)
+
+    def get_table_details(self, dbname, table_name):
+        """retrieve table details"""
+        response = self.client.get_table(
+            DatabaseName=dbname,
+            Name=table_name
+        )
+        #print(response)
+        # for key, value in response.items():
+        #     print(key + '\t' + str(value))
+        try:
+            del response['Table']['DatabaseName']
+            del response['Table']['CreateTime']
+            del response['Table']['UpdateTime']
+            del response['Table']['CreatedBy']
+        except:
+            pass
+        return response['Table']
+
+    def update_table_details_csv(self, table_details, dbname, table_name):
+        """update table details in glue catalog"""
+        print(table_details)
+        table_details['StorageDescriptor']['SerdeInfo'] = {
+            'SerializationLibrary': Glue.csv_serialization_lib,
+            'Parameters': {
+                'skip.header.line.count': '1',
+                'escapeChar': '\\',
+                'quoteChar': '"',
+                'field.delim': ',',
+                'delimiter': ',',
+                'separatorChar': ','
+            }
+        }
+        response = self.client.update_table(
+            DatabaseName=dbname,
+            TableInput=table_details
+            # TableInput={
+            #     'Name': table_name,
+            #     'StorageDescriptor': {
+            #         'SerdeInfo': {
+            #             'SerializationLibrary': Glue.csv_serialization_lib,
+            #             'Parameters': {
+            #                 'skip.header.line.count': '1',
+            #                 'escapeChar': '\\',
+            #                 'quoteChar': '"',
+            #                 'field.delim': ',',
+            #                 'delimiter': ',',
+            #                 'separatorChar': ','
+            #             }
+            #         }
+            #     }
+            # }
+        )
+        print(response)
+        return response
 

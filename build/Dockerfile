@@ -2,7 +2,7 @@ FROM python:3.7-slim
 
 USER root
 RUN addgroup --gid 10001 sonder \
- && adduser --disabled-password --home "/var/src/sonder-deng" --ingroup sonder --uid 10001 sonder
+ && adduser --disabled-password --home "/var/src/deng-base" --ingroup sonder --uid 10001 sonder
 COPY requirements.txt .
 
 RUN set -ex \
@@ -41,18 +41,18 @@ RUN set -ex \
         /usr/share/doc \
         /usr/share/doc-base
 
-RUN mkdir -p /var/src/sonder-deng
-WORKDIR /var/src/sonder-deng
-RUN mkdir -p /var/src/sonder-deng/conf && mkdir -p /var/src/sonder-deng/lib && mkdir -p /var/src/sonder-deng/dev
-ADD resources/var/src/sonder-deng/conf/dev /var/src/sonder-deng/conf/dev/
-ADD resources/var/src/sonder-deng/conf/prod /var/src/sonder-deng/conf/prod/
-ADD resources/var/src/sonder-deng/lib /var/src/sonder-deng/lib/
-ADD resources/var/src/sonder-deng/dev /var/src/sonder-deng/dev/
+RUN mkdir -p /var/src/deng-base
+WORKDIR /var/src/deng-base
+RUN mkdir -p /var/src/deng-base/conf && mkdir -p /var/src/deng-base/lib && mkdir -p /var/src/deng-base/dev
+ADD resources/var/src/deng-base/conf/dev /var/src/deng-base/conf/dev/
+ADD resources/var/src/deng-base/conf/prod /var/src/deng-base/conf/prod/
+ADD resources/var/src/deng-base/lib /var/src/deng-base/lib/
+ADD resources/var/src/deng-base/dev /var/src/deng-base/dev/
 
-RUN chown -R sonder.sonder /var/src/sonder-deng
-ENV PYTHONPATH "${PYTHONPATH}:/var/src/sonder-deng/lib"
+RUN chown -R sonder.sonder /var/src/deng-base
+ENV PYTHONPATH "${PYTHONPATH}:/var/src/deng-base/lib"
 
 USER sonder
-WORKDIR /var/src/sonder-deng
+WORKDIR /var/src/deng-base
 COPY resources/exec.sh /
 ENTRYPOINT ["/exec.sh"]

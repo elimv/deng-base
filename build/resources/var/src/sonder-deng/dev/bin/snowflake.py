@@ -3,7 +3,8 @@
 import os
 import sys
 import json
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../lib')))
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), '../../lib')))
 from base import Base
 from util import Util
 from sonder_snowflake import SonderSnowflake
@@ -22,9 +23,6 @@ with open("/var/src/sonder-deng/dev/sql_resources/snowflake_tables.json") as f:
     table_schema = json.load(f)
 
 db.create_table(table_schema)
-
-
-
 
 ##
 try:
