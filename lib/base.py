@@ -14,7 +14,7 @@ from email.utils import formataddr
 class Base:
     """Base components: configuration, logging, decryption, metric"""
 
-    BASE_DIR = "/var/src/sonder-deng"
+    BASE_DIR = "/var/src/deng-base"
     LOGGING_FILE = BASE_DIR + "/for_sonder_deng.log"
 
     def __init__(self, config_section=None, config_file=None):
