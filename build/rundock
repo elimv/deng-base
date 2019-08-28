@@ -11,7 +11,7 @@ fi
 ENV="$1"
 PROGRAM="$2"
 
-cd /var/src/sonder-deng/build
+cd /var/src/deng-base/build
 
 if [ "$PROGRAM" == "bash" ]
 then OPTIONS="it"
@@ -26,7 +26,7 @@ fi
 docker run \
        --env-file docker.run.${ENV}.env \
        -h airflow_server \
-       -v ${ROOTDIR}/var/src/sonder-deng/log:/var/src/sonder-deng/log \
-       -v ${ROOTDIR}/var/src/sonder-deng/data:/var/src/sonder-deng/data \
+       -v ${ROOTDIR}/var/src/deng-base/log:/var/src/deng-base/log \
+       -v ${ROOTDIR}/var/src/deng-base/data:/var/src/deng-base/data \
        -${OPTIONS} ${IMGNAME} ${PROGRAM}
 

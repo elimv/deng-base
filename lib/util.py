@@ -14,9 +14,9 @@ import simplejson as json
 class Util:
     "Base class for common utility functions"
 
-    TMP_DIR = "/var/src/sonder-deng/tmp"
-    DATA_TMP_DIR = "/var/src/sonder-deng/data/tmp"
-    MAIL_DIR = "/var/src/sonder-deng/data/mail"
+    TMP_DIR = "/var/src/deng-base/tmp"
+    DATA_TMP_DIR = "/var/src/deng-base/data/tmp"
+    MAIL_DIR = "/var/src/deng-base/data/mail"
     S3_TMP_DIR = "s3://sonder-data-load/tmp_work/" + datetime.utcnow().strftime("%Y-%m-%d-%H-%M-%S")
     DB_ALIASES = {
         'dwh': 'redshift',

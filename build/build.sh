@@ -22,7 +22,7 @@ CIRCLE_SHA1="latest"
 
 if [ $WHERE == "local" ]; then
     docker build --no-cache -t $IMAGE_NAME:$WHERE .
-    #docker build -t sonder-deng --memory-swap -1 .
+    #docker build -t deng-base --memory-swap -1 .
     docker save -o ./$IMAGE_NAME.img $IMAGE_NAME
     gzip -f $IMAGE_NAME.img
 

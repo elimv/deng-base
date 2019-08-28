@@ -19,7 +19,7 @@ print(os.path.basename(__file__))
 db = SonderSnowflake()
 
 ## create table
-with open("/var/src/sonder-deng/dev/sql_resources/snowflake_tables.json") as f:
+with open("/var/src/deng-base/dev/sql_resources/snowflake_tables.json") as f:
     table_schema = json.load(f)
 
 db.create_table(table_schema)

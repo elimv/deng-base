@@ -1,4 +1,4 @@
-from aws import Aws
+from aws.aws import Aws
 import boto3
 
 

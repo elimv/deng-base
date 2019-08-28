@@ -7,8 +7,7 @@ from jinja2 import Template
 from datetime import datetime
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import serialization
-sys.path.append('./aws')
-from secrets_manager import SecretsManager
+from aws.secrets_manager import SecretsManager
 
 
 class SonderSnowflake:

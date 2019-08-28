@@ -9,7 +9,7 @@ fi
 DOCKER_IMAGE="$1"
 ENV_FILE="$2"
 PROGRAM="$3"
-SONDER_ROOTDIR="/var/src/sonder-deng"
+SONDER_ROOTDIR="/var/src/deng-base"
 
 if [ "$PROGRAM" == "bash" ] 
    then OPTIONS="it"
