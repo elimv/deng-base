@@ -15,9 +15,7 @@ WHERE="$1"
 CIRCLE_BRANCH="wip"
 CIRCLE_SHA1="latest"
 ### Copy source files into resources directory
-
-./prep_source.sh
-
+#./prep_source.sh
 ### Take course of action if to build locally or remotely
 
 if [ $WHERE == "local" ]; then
