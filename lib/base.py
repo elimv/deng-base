@@ -119,8 +119,8 @@ class Base:
                         os.environ["CONFIG_ENV"])
                     conf_files = "single"
 
-        print("Reading config: " + str(config_section) + "\t" +
-              str(config_file) + "\t" + str(conf_files))
+        # print("Reading config: " + str(config_section) + "\t" +
+        #       str(config_file) + "\t" + str(conf_files))
 
         if conf_files == "single":
             ### read all config parameters

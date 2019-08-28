@@ -1,4 +1,4 @@
-from aws.aws import Aws
+from aws import Aws
 import boto3
 import base64
 from botocore.exceptions import ClientError

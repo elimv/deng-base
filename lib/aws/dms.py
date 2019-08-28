@@ -1,5 +1,5 @@
 import boto3
-from aws.aws import Aws
+from aws import Aws
 
 
 class Dms(Aws):

@@ -1,6 +1,6 @@
 import boto3
 import re, os
-from aws.aws import Aws
+from aws import Aws
 from itertools import groupby
 
 

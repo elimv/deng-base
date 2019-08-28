@@ -7,7 +7,7 @@ from jinja2 import Template
 from datetime import datetime
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import serialization
-from aws.secrets_manager import SecretsManager
+from secrets_manager import SecretsManager
 
 
 class SonderSnowflake:
@@ -186,6 +186,29 @@ class SonderSnowflake:
                    date_format=date_format,
                    time_format=time_format)
         self.execute(load_query)
+
+    def ret_query(self, sql):
+        """return all rows as list of dict"""
+        cur = self.ctx.cursor(snowflake.connector.DictCursor)
+        try:
+            cur.execute(sql)
+            rows = []
+            for rec in cur:
+                rows.append(rec)
+        finally:
+            cur.close()
+        return rows
+
+    def ret_table_metadata(self, database, schema, table):
+        """return metadata about table"""
+        sql = "show tables like '%s' in schema %s.%s" % (table, database, schema)
+        print(sql)
+        rows = self.ret_query(sql)
+        if len(rows) > 0:
+            sql = "describe table %s.%s.%s" % (database, schema, table)
+            # print(sql)
+            rows = self.ret_query(sql)
+        return rows
 
     def close(self):
         """destructor"""
