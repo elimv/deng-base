@@ -15,7 +15,11 @@ class Glue(Aws):
 
     def get_crawler(self, crawler_name):
         """get crawler info"""
-        return self.client.get_crawler(Name=crawler_name)
+        try:
+            crawler = self.client.get_crawler(Name=crawler_name)
+            return crawler
+        except:
+            return None
 
     def get_crawler_state(self, crawler_name):
         """get crawler info"""
@@ -106,22 +110,6 @@ class Glue(Aws):
         response = self.client.update_table(
             DatabaseName=dbname,
             TableInput=table_details
-            # TableInput={
-            #     'Name': table_name,
-            #     'StorageDescriptor': {
-            #         'SerdeInfo': {
-            #             'SerializationLibrary': Glue.csv_serialization_lib,
-            #             'Parameters': {
-            #                 'skip.header.line.count': '1',
-            #                 'escapeChar': '\\',
-            #                 'quoteChar': '"',
-            #                 'field.delim': ',',
-            #                 'delimiter': ',',
-            #                 'separatorChar': ','
-            #             }
-            #         }
-            #     }
-            # }
         )
         print(response)
         return response

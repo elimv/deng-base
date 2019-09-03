@@ -29,6 +29,13 @@ default_priv_key_info       = { 'priv_key_aws_secret_name': 'prod/snowflake/pass
                                 'aws_secret_access_key': '{{AWS_SECRET_ACCESS_KEY}}'
                                 }
 
+#### Asana
+
+[asana]
+asana_access_token          = prod/asana/personal_access_token/data_eng
+
+
+
 #### AWS
 
 [aws]
