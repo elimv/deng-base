@@ -52,12 +52,10 @@ src_env_file                    = /var/src/deng-base/.bash_profile
 
 flatbook_ro_db_host              =
 flatbook_ro_db_port              = 5432
-flatbook_ro_db_name              = postgres
-flatbook_ro_db_username          =
-flatbook_ro_db_userpass          =
+flatbook_ro_db_username          = <service_account>
+flatbook_ro_db_userpass          = prod/postgres/pass/data_eng
 
 flatbook_rw_db_host              =
 flatbook_rw_db_port              = 5432
-flatbook_rw_db_name              = postgres
-flatbook_rw_db_username          =
-flatbook_rw_db_userpass          =
+flatbook_rw_db_username          = <service_account>
+flatbook_rw_db_userpass          = prod/postgres/pass/data_eng

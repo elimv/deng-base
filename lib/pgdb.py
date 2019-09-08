@@ -1,13 +1,14 @@
-#!/usr/bin/env python3
 import os, subprocess, re, csv
 from base import Base
 from collections import OrderedDict
+import json
+from secrets_manager import SecretsManager
 
 
 class Pgdb:
     """Base class for Interfacing with Postgresql DB"""
 
-    def __init__(self, src_env_file=None, dbhost=None, dbport=None, dbname=None, dbuser=None, dbpass=None):
+    def __init__(self, dbid, dbname, src_env_file=None):
         self.base = Base("pgdb")
         self.gv = self.base.config
         self.log = self.base.logger
@@ -15,37 +16,24 @@ class Pgdb:
             self.src_env_file = self.gv['src_env_file']
         else:
             self.src_env_file = src_env_file
-        self.dbid = "<set_when_set_db_config_is_called>"
-        self.dbhost = dbhost
-        self.dbport = dbport
+        self.dbid = dbid.lower()
+        self.dbhost = self.gv[self.dbid + '_db_host']
+        self.dbport = self.gv[self.dbid + '_db_port']
+        self.dbuser = self.gv[self.dbid + '_db_username']
         self.dbname = dbname
-        self.dbuser = dbuser
-        self.dbpass = dbpass
-        self.edh_copy_iam_role = self.gv['edh_copy_iam_role']
-        if dbhost is not None and dbport is not None and dbname is not None and dbuser is not None and dbpass is not None:
-            self.psql = self.gv['psql'].replace("{{DBHOST}}", self.dbhost).replace("{{DBPORT}}", self.dbport).replace(
-                "{{DBNAME}}", self.dbname).replace("{{DBUSER}}", self.dbuser).replace("{{DBPASS}}", self.dbpass)
 
-    def ret_default_dbname(self, dbid):
-        """return default database given dbid"""
-        return self.gv[dbid.lower() + '_db_name']
+        # get password from Secrets manager
+        sm = SecretsManager(
+            aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
+            aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+            aws_default_region=os.environ['AWS_DEFAULT_REGION'])
+        secret = json.loads(
+            sm.get_secret(self.gv[self.dbid + '_db_userpass']))
+        self.dbpass = secret[self.dbuser]
 
-    def set_db_config(self, dbid="RO", dbname=None):
-        """set configuration"""
-        self.dbid = dbid
-        self.dbhost = self.gv[dbid.lower() + '_db_host']
-        self.dbport = self.gv[dbid.lower() + '_db_port']
-        if dbname:
-            self.dbname = dbname
-        else:
-            self.dbname = self.gv[dbid.lower() + '_db_name']
-        self.dbuser = self.gv[dbid.lower() + '_db_username']
-        encrypted_password_file = "/etc/sonder/%s_db_userpass.enc" % dbid.lower()
-        self.dbpass = self.base.decrypt(os.popen('cat ' + encrypted_password_file).read().strip(),
-                                        self.gv[dbid.lower() + '_db_userpass'])
         self.psql = self.gv['psql'].replace("{{DBHOST}}", self.dbhost).replace("{{DBPORT}}", self.dbport).replace(
             "{{DBNAME}}", self.dbname).replace("{{DBUSER}}", self.dbuser).replace("{{DBPASS}}", self.dbpass)
-        self.base.log(__file__, "User is %s. DB is %s@%s" % (self.dbuser, dbname, self.dbhost.split(".")[0]))
+        print(__file__, "User is %s. DB is %s@%s" % (self.dbuser, dbname, self.dbhost.split(".")[0]))
 
     def output_to_csv(self, sql, output_file, quote_mode="QUOTE_MINIMAL"):
         """output sql query results to csv"""
@@ -60,7 +48,7 @@ class Pgdb:
         with open(output_file, "w+") as f:
             ### output header
             header = ""
-            for key, value in rows[0].iteritems():
+            for key, value in rows[0].items():
                 header = header + "," + key
             f.write(header[1:] + "\n")
             if quote_mode == "QUOTE_ALL":
@@ -89,7 +77,7 @@ class Pgdb:
             self.base.log(__file__, error)
             return []
         records = output.split("\n")
-        records = filter(None, records)  # filter out empty items
+        records = list(filter(None, records))  # filter out empty items
         if len(records) <= 1:  # no records found
             self.base.log(__file__, sql.replace("\$", "$"))
             self.base.log(__file__, 'No rows found.')

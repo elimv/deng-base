@@ -210,18 +210,25 @@ class Drive:
             team_drive_id = self.ret_team_drive_id(svc, team_drive)
             # print ("Team Drive ID: " + str(team_drive_id))
 
+            print('Team Drive: ', team_drive)
+            print(team_drive_id)
             parent_folder_id = self.ret_team_drive_file_id(svc, team_drive_id, folder)
             # print ("Parent Folder ID: " + str(parent_folder_id))
 
-            self.create_folder(svc, team_drive_id, parent_folder_id, sub_folder_name)
-            ### sleep first so we can successfully get folder_id of newly created folder
-            time.sleep(15)
+            if sub_folder_name:
+                self.create_folder(svc, team_drive_id, parent_folder_id, sub_folder_name)
+                ### sleep first so we can successfully get folder_id of newly created folder
+                time.sleep(15)
+                folder_id = self.ret_team_drive_file_id(svc, team_drive_id, sub_folder_name)
+            else:
+                folder_id = self.ret_team_drive_file_id(svc, team_drive_id, folder)
 
+            print('Folder: ', folder_id)
             meta = {"upload_file": upload_file,
                 "mimetype": Drive.MIME_TYPES['stream'],
                 "name": os.path.basename(upload_file),
                 "teamDriveId": team_drive_id,
-                "folderId": self.ret_team_drive_file_id(svc, team_drive_id, sub_folder_name),
+                "folderId": folder_id,
                 "description": description}
             self.upload_file_to_drive(svc, meta)
         except:
