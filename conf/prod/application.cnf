@@ -35,7 +35,6 @@ default_priv_key_info       = { 'priv_key_aws_secret_name': 'prod/snowflake/pass
 asana_access_token          = prod/asana/personal_access_token/data_eng
 
 
-
 #### AWS
 
 [aws]
@@ -48,8 +47,8 @@ athena_output_location          = s3://aws-athena-query-results-382627676829-us-
 #### Pgdb
 
 [pgdb]
-psql                    = export PGPASSWORD={{DBPASS}}; psql -h {{DBHOST}} -p {{DBPORT}} -d {{DBNAME}} -U {{DBUSER}}
-src_env_file            = /var/src/sonder-pyjob/.bash_profile
+psql                            = export PGPASSWORD={{DBPASS}}; psql -h {{DBHOST}} -p {{DBPORT}} -d {{DBNAME}} -U {{DBUSER}}
+src_env_file                    = /var/src/deng-base/.bash_profile
 
 flatbook_ro_db_host              =
 flatbook_ro_db_port              = 5432
@@ -62,5 +61,3 @@ flatbook_rw_db_port              = 5432
 flatbook_rw_db_name              = postgres
 flatbook_rw_db_username          =
 flatbook_rw_db_userpass          =
-
-edh_copy_iam_role          = arn:aws:iam::358402524481:role/redshift-s3-bucket

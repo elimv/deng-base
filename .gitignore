@@ -25,3 +25,5 @@ venv/
 *.csv
 *.img
 build/docker.run.local.env
+.ssh/**
+**/.ssh/**

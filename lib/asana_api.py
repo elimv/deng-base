@@ -76,9 +76,13 @@ class Asana:
     def ret_task_fields(self, task_gid):
         """return as hash list of fields"""
         task = self.get_task(task_gid)
+        # print(task)
         values = {'gid': task_gid}
         for field in task['data']['custom_fields']:
-            values[field['name'].lower()] = field['text_value']
+            if 'enum_value' in field.keys():
+                values[field['name'].lower()] = field['enum_value']['name']
+            else:
+                values[field['name'].lower()] = field['text_value']
         return values
 
     def ret_comments(self, task_gid):

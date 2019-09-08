@@ -50,7 +50,7 @@ ADD resources/var/src/deng-base/lib /var/src/deng-base/lib/
 ADD resources/var/src/deng-base/dev /var/src/deng-base/dev/
 
 RUN chown -R sonder.sonder /var/src/deng-base
-ENV PYTHONPATH "${PYTHONPATH}:/var/src/deng-base/lib"
+ENV PYTHONPATH "${PYTHONPATH}:/var/src/deng-base/lib:/var/src/deng-base/lib/aws"
 
 USER sonder
 WORKDIR /var/src/deng-base
