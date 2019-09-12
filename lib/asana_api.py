@@ -98,6 +98,16 @@ class Asana:
                 comments.append(comment)
         return comments
 
+    def add_comment(self, task_gid, comment):
+        """add a comment to the task"""
+        url = self.url + '/tasks/%s/stories' % task_gid
+        payload = '{"data": {"text": "%s"}}' % comment.replace('"', '').strip("\n")
+        print(payload)
+        response = requests.request("POST", url, data=payload, headers=self.headers)
+        # response = requests.request("POST", url, headers=self.headers)
+        print(response.json())
+        return response.json()
+
     def complete_task(self, task_gid):
         """set task status to completed"""
         url = self.url + '/tasks/%s' % task_gid
