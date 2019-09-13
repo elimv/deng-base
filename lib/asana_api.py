@@ -3,6 +3,7 @@ import os
 import json
 from secrets_manager import SecretsManager
 import requests
+from aws import Aws
 
 
 class Asana:
@@ -16,6 +17,7 @@ class Asana:
         self.gv = self.base.config
         self.log = self.base.logger
 
+        self.aws = Aws()
         # get password from Secrets manager
         sm = SecretsManager(
             aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
@@ -102,10 +104,9 @@ class Asana:
         """add a comment to the task"""
         url = self.url + '/tasks/%s/stories' % task_gid
         payload = '{"data": {"text": "%s"}}' % comment.replace('"', '').strip("\n")
-        print(payload)
+        # print(payload)
         response = requests.request("POST", url, data=payload, headers=self.headers)
-        # response = requests.request("POST", url, headers=self.headers)
-        print(response.json())
+        # print(response.json())
         return response.json()
 
     def complete_task(self, task_gid):

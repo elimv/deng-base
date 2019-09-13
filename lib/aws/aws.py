@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, boto3
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../')))
 from base import Base
 
@@ -12,13 +12,15 @@ class Aws:
         self.log = self.base.logger
 
         if aws_access_key_id is None:
-            self.aws_access_key_id = self.gv['aws_access_key_id']
+            session = boto3.Session()
+            credentials = session.get_credentials()
+            credentials = credentials.get_frozen_credentials()
+            self.aws_access_key_id = credentials.access_key
+            self.aws_secret_access_key = credentials.secret_key
         else:
             self.aws_access_key_id = aws_access_key_id
-        if aws_secret_access_key is None:
-            self.aws_secret_access_key = self.gv['aws_secret_access_key']
-        else:
             self.aws_secret_access_key = aws_secret_access_key
+
         if aws_default_region is None:
             self.aws_default_region = self.gv['aws_default_region']
         else:

@@ -39,8 +39,6 @@ asana_access_token          = prod/asana/personal_access_token/data_eng
 
 [aws]
 aws_default_region              = us-east-1
-aws_access_key_id               = {{AWS_ACCESS_KEY_ID}}
-aws_secret_access_key           = {{AWS_SECRET_ACCESS_KEY}}
 athena_output_location          = s3://aws-athena-query-results-382627676829-us-east-1/{{YYYY}}/{{MM}}/{{DD}}/{{HH}}
 
 
