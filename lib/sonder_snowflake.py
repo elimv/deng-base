@@ -239,6 +239,47 @@ class SonderSnowflake:
             # print(sql)
             rows = self.ret_query(sql)
         return rows
+    
+    def create_snowflake_account(self, firstname, lastname, login, role):
+        firstname = firstname.upper()
+        lastname = lastname.upper()
+        username = f'{firstname}_{lastname}'
+        login = login.upper()
+        displayname = f'{firstname} {lastname}'
+        success = False
+
+        """
+        Check if the username already exists
+        """
+        query = 'USE ROLE ACCOUNTADMIN'
+        self.execute(query)
+        query = f'''SHOW USERS like "{username}"'''
+        rows = self.ret_query(query)
+        if len(rows) > 0:
+            logger.error(f'Username {username} already exists! Skipping account creation!')
+            #TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
+        else:
+            logger.info(f'Creating a new account for {username}!')
+            query = f'''CREATE USER "{username}" PASSWORD = null LOGIN_NAME = "{login}"
+            DISPLAY_NAME = "{displayname}" FIRST_NAME = "{firstname}" LAST_NAME = "{lastname}"
+            EMAIL = "{login}" DEFAULT_ROLE = "{role}"
+            MUST_CHANGE_PASSWORD = FALSE
+            '''
+            try:
+                self.execute(query)
+                logger.info(f'Created a new account for {username}!')
+            except:
+                logger.error(f'Could not create a new account for {username}!')
+                return success
+        query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
+        try:
+            self.execute(query)
+            logger.info(f'Granted role {role} to {username}!')
+        except:
+            logger.error(f'Could not grant role {role} to {username}!')
+            return success
+        success = True
+        return success
 
     def close(self):
         """destructor"""
