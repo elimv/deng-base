@@ -21,6 +21,9 @@ class Aws:
             self.aws_access_key_id = aws_access_key_id
             self.aws_secret_access_key = aws_secret_access_key
 
+        # print("Temporary1: " + self.aws_access_key_id)
+        # print("Temporary2: " + self.aws_secret_access_key)
+
         if aws_default_region is None:
             self.aws_default_region = self.gv['aws_default_region']
         else:

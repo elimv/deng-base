@@ -20,14 +20,11 @@ dummy = None
 default_user                = data_etl
 default_account             = yq44389.us-east-1
 default_warehouse           = DATA
-default_role                = DWH_WRTIEREAD
+default_role                = DWH_WRITEREAD
 default_database            = DWH
 default_schema              = public
-default_priv_key_info       = { 'priv_key_aws_secret_name': 'prod/snowflake/pass/etl_robots',
-                                'aws_default_region': 'us-east-1',
-                                'aws_access_key_id': '{{AWS_ACCESS_KEY_ID}}',
-                                'aws_secret_access_key': '{{AWS_SECRET_ACCESS_KEY}}'
-                                }
+default_priv_key_info       = { 'priv_key_aws_secret_name': 'prod/snowflake/pass/etl_robots' }
+
 
 #### Asana
 

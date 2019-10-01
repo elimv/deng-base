@@ -12,7 +12,7 @@ import simplejson as json
 
 
 class Util:
-    "Base class for common utility functions"
+    """Base class for common utility functions"""
 
     TMP_DIR = "/var/src/deng-base/tmp"
     DATA_TMP_DIR = "/var/src/deng-base/data/tmp"
