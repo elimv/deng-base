@@ -2,6 +2,7 @@ from base import Base
 import re
 import os
 import csv
+import hashlib
 import json
 import snowflake.connector
 from jinja2 import Template
@@ -70,6 +71,9 @@ class SonderSnowflake:
             self.password = secret[self.user]
 
         # use password for connecting
+        print('User: ' + self.user)
+        print('Default user: ' + self.gv['default_user'])
+        print('What: ' + str(self.password.encode()))
         self.ctx = snowflake.connector.connect(user=self.user,
                                                password=self.password,
                                                account=self.account,
