@@ -1,26 +1,29 @@
-version: 2
+version: 2.1
+orbs:
+  aws-ecr: circleci/aws-ecr@6.2.0
 jobs:
-  build_and_deploy:
+  build_and_test:
     docker:
       - image: circleci/python:3.7
     steps:
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
-      - run:
-          name: Install Dependencies
-          working_directory: /
-          command: |
-            sudo pip install awscli
-      - run:
-          name: Build and Deploy
-          command: |
-            cd build
-            ./build.sh aws
+                                                                        
 workflows:
   version: 2
-  test_build_and_deploy:
+  build_test_push:
     jobs:
-      - build_and_deploy
-          # requires:
-          #   - run_test
+      - build_and_test
+      - aws-ecr/build-and-push-image:
+          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
+          dockerfile: Dockerfile
+          path: .
+          region: AWS_REGION_ENV_VAR_NAME
+          repo: deng-base
+          tag: latest
+          requires:    
+            - build_and_test
+          filters:
+            branches:
+              only: master

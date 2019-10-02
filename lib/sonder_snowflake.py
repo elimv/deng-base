@@ -2,7 +2,6 @@ from base import Base
 import re
 import os
 import csv
-import hashlib
 import json
 import snowflake.connector
 from jinja2 import Template
@@ -12,7 +11,6 @@ from secrets_manager import SecretsManager
 
 class SonderSnowflake:
     """Base class for interfacing with Snowflake"""
-
     def __init__(self,
                  user=None,
                  account=None,
@@ -226,7 +224,10 @@ class SonderSnowflake:
                 quoting = csv.QUOTE_NONNUMERIC
             else:
                 quoting = csv.QUOTE_NONE
-            csvw = csv.writer(f, delimiter=',', lineterminator='\n', quoting=quoting)
+            csvw = csv.writer(f,
+                              delimiter=',',
+                              lineterminator='\n',
+                              quoting=quoting)
             for row in rows:
                 new_row = []
                 for key, val in row.items():
@@ -235,7 +236,8 @@ class SonderSnowflake:
 
     def ret_table_metadata(self, database, schema, table):
         """return metadata about table"""
-        sql = "show tables like '%s' in schema %s.%s" % (table, database, schema)
+        sql = "show tables like '%s' in schema %s.%s" % (table, database,
+                                                         schema)
         print(sql)
         rows = self.ret_query(sql)
         if len(rows) > 0:
@@ -243,7 +245,7 @@ class SonderSnowflake:
             # print(sql)
             rows = self.ret_query(sql)
         return rows
-    
+
     def create_snowflake_account(self, firstname, lastname, login, role):
         firstname = firstname.upper()
         lastname = lastname.upper()
@@ -251,7 +253,6 @@ class SonderSnowflake:
         login = login.upper()
         displayname = f'{firstname} {lastname}'
         success = False
-
         """
         Check if the username already exists
         """
@@ -260,10 +261,12 @@ class SonderSnowflake:
         query = f'''SHOW USERS like "{username}"'''
         rows = self.ret_query(query)
         if len(rows) > 0:
-            logger.error(f'Username {username} already exists! Skipping account creation!')
+            self.log.error(
+                f'Username {username} already exists! Skipping account creation!'
+            )
             #TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
         else:
-            logger.info(f'Creating a new account for {username}!')
+            self.log.info(f'Creating a new account for {username}!')
             query = f'''CREATE USER "{username}" PASSWORD = null LOGIN_NAME = "{login}"
             DISPLAY_NAME = "{displayname}" FIRST_NAME = "{firstname}" LAST_NAME = "{lastname}"
             EMAIL = "{login}" DEFAULT_ROLE = "{role}"
@@ -271,16 +274,17 @@ class SonderSnowflake:
             '''
             try:
                 self.execute(query)
-                logger.info(f'Created a new account for {username}!')
+                self.log.info(f'Created a new account for {username}!')
             except:
-                logger.error(f'Could not create a new account for {username}!')
+                self.log.error(
+                    f'Could not create a new account for {username}!')
                 return success
         query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
         try:
             self.execute(query)
-            logger.info(f'Granted role {role} to {username}!')
+            self.log.info(f'Granted role {role} to {username}!')
         except:
-            logger.error(f'Could not grant role {role} to {username}!')
+            self.log.error(f'Could not grant role {role} to {username}!')
             return success
         success = True
         return success

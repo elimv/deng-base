@@ -43,17 +43,11 @@ RUN set -ex \
         /usr/share/doc-base
 
 RUN mkdir -p /var/src/deng-base
+ADD . /var/src/deng-base/
 WORKDIR /var/src/deng-base
-RUN mkdir -p /var/src/deng-base/conf && mkdir -p /var/src/deng-base/lib && mkdir -p /var/src/deng-base/dev
-ADD resources/var/src/deng-base/conf/dev /var/src/deng-base/conf/dev/
-ADD resources/var/src/deng-base/conf/prod /var/src/deng-base/conf/prod/
-ADD resources/var/src/deng-base/lib /var/src/deng-base/lib/
-ADD resources/var/src/deng-base/dev /var/src/deng-base/dev/
 
 RUN chown -R sonder.sonder /var/src/deng-base
 ENV PYTHONPATH "${PYTHONPATH}:/var/src/deng-base/lib:/var/src/deng-base/lib/aws"
 
 USER sonder
 WORKDIR /var/src/deng-base
-COPY resources/exec.sh /
-ENTRYPOINT ["/exec.sh"]
