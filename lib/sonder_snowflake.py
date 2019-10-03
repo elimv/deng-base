@@ -258,7 +258,7 @@ class SonderSnowflake:
         """
         query = 'USE ROLE ACCOUNTADMIN'
         self.execute(query)
-        query = f'''SHOW USERS like "{username}"'''
+        query = f"""SHOW USERS like '{username}'"""
         rows = self.ret_query(query)
         if len(rows) > 0:
             self.log.error(
