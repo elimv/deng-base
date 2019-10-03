@@ -247,8 +247,8 @@ class SonderSnowflake:
         return rows
 
     def create_snowflake_account(self, firstname, lastname, login, role):
-        firstname = firstname.upper()
-        lastname = lastname.upper()
+        firstname = firstname.upper().strip()
+        lastname = lastname.upper().strip()
         username = f'{firstname}_{lastname}'
         login = login.upper()
         displayname = f'{firstname} {lastname}'
