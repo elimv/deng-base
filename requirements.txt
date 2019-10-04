@@ -13,3 +13,5 @@ enlighten
 coloredlogs
 asana
 snowflake-connector-python==2.0.1
+asn1crypto==0.24.0
+
