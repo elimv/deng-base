@@ -2,7 +2,6 @@ boto3
 sqlalchemy
 psycopg2
 requests
-snowflake-connector-python
 configparser
 unidecode
 jinja2
@@ -13,3 +12,4 @@ oauth2client
 enlighten
 coloredlogs
 asana
+snowflake-connector-python==2.0.1
