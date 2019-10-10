@@ -25,10 +25,6 @@ class Aws:
         else:
             self.aws_default_region = aws_default_region
 
-        os.environ['AWS_ACCESS_KEY_ID'] = self.aws_access_key_id
-        os.environ['AWS_SECRET_ACCESS_KEY'] = self.aws_secret_access_key
-        os.environ['AWS_DEFAULT_REGION'] = self.aws_default_region
-
     def ret_aws_env_vars(self):
         """return aws environment credentials"""
         export_env_vars = ""
