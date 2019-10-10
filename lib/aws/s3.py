@@ -6,15 +6,31 @@ from itertools import groupby
 
 class S3(Aws):
     """ Wrapper for commonly used s3 tasks"""
+    def __init__(self,
+                 aws_access_key_id=None,
+                 aws_secret_access_key=None,
+                 aws_default_region=None):
+        Aws.__init__(self, aws_access_key_id, aws_secret_access_key,
+                     aws_default_region)
+        self.client = boto3.client(
+            service_name="s3",
+            region_name=self.aws_default_region,
+            aws_access_key_id=self.aws_access_key_id,
+            aws_secret_access_key=self.aws_secret_access_key)
+        self.resource = boto3.resource(
+            service_name="s3",
+            region_name=self.aws_default_region,
+            aws_access_key_id=self.aws_access_key_id,
+            aws_secret_access_key=self.aws_secret_access_key)
 
-    def __init__(self, aws_access_key_id=None, aws_secret_access_key=None, aws_default_region=None):
-        Aws.__init__(self, aws_access_key_id, aws_secret_access_key, aws_default_region)
-        self.client = boto3.client(service_name="s3", region_name=self.aws_default_region,
-                                   aws_access_key_id=self.aws_access_key_id,
-                                   aws_secret_access_key=self.aws_secret_access_key)
-        self.resource = boto3.resource(service_name="s3", region_name=self.aws_default_region,
-                                       aws_access_key_id=self.aws_access_key_id,
-                                       aws_secret_access_key=self.aws_secret_access_key)
+    def get_key(self, bucket_name, key_namae):
+        obj = self.resource.Object(bucket_name, key_name)
+        obj.load()
+        return obj
+
+    def read_key(self, bucket_name, key_namae):
+        obj = self.get_key(key, bucket_name)
+        return obj.get()['Body'].read().decode('utf-8')
 
     def ret_list_file_names(self, bucket_name, prefix=""):
         """return file names in bucket matching prefix"""
@@ -36,10 +52,11 @@ class S3(Aws):
         for page in page_iterator:
             if "Contents" in page:
                 for key in page["Contents"]:
-                    item = {"key": key["Key"],
-                            "modified": key["LastModified"],
-                            "size": key["Size"]
-                            }
+                    item = {
+                        "key": key["Key"],
+                        "modified": key["LastModified"],
+                        "size": key["Size"]
+                    }
                     bucket_object_list.append(item)
         return bucket_object_list
 
@@ -90,9 +107,14 @@ class S3(Aws):
         # print(m.group(1) + '\t' + key + '\t' + end_name)
         return bucket, key, tail
 
-    def move_objects(self, from_path, to_path, add_full_path=True, add_prefix=None):
+    def move_objects(self,
+                     from_path,
+                     to_path,
+                     add_full_path=True,
+                     add_prefix=None):
         """move s3 files from from_path to to_path"""
-        (from_bucket, from_key, from_end) = self.ret_s3_bucket_and_folder(from_path)
+        (from_bucket, from_key,
+         from_end) = self.ret_s3_bucket_and_folder(from_path)
         (to_bucket, to_key, dummy) = self.ret_s3_bucket_and_folder(to_path)
         src = self.resource.Bucket(from_bucket)
         for obj in src.objects.all():
@@ -106,10 +128,12 @@ class S3(Aws):
             else:
                 to_final_key = to_key + '/' + os.path.basename(new_key)
             # remove duplicate consecutive '/'
-            to_final_key = ''.join('/' if a == '/' else ''.join(b) for a, b in groupby(to_final_key))
+            to_final_key = ''.join('/' if a == '/' else ''.join(b)
+                                   for a, b in groupby(to_final_key))
             if to_final_key[0] == '/':
                 to_final_key = to_final_key[1:]
             # print(to_bucket + '/' + to_final_key)
-            self.resource.Object(to_bucket, to_final_key).copy_from(CopySource=from_bucket + '/' + obj.key)
+            self.resource.Object(
+                to_bucket,
+                to_final_key).copy_from(CopySource=from_bucket + '/' + obj.key)
             self.resource.Object(from_bucket, obj.key).delete()
-
