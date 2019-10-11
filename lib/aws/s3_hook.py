@@ -1,4 +1,7 @@
 """
+This code was borrowed from https://github.com/apache/airflow/blob/master/airflow/hooks/S3_hook.py
+Updated the code accordingly to work for Sonder
+
 Interact with AWS S3, using the boto3 library.
 """
 import fnmatch
