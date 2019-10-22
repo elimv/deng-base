@@ -17,7 +17,8 @@ class Util:
     TMP_DIR = "/var/src/deng-base/tmp"
     DATA_TMP_DIR = "/var/src/deng-base/data/tmp"
     MAIL_DIR = "/var/src/deng-base/data/mail"
-    S3_TMP_DIR = "s3://sonder-data-load/tmp_work/" + datetime.utcnow().strftime("%Y-%m-%d-%H-%M-%S")
+    S3_TMP_DIR = "s3://sonder-data-load/tmp_work/" + datetime.utcnow(
+    ).strftime("%Y-%m-%d-%H-%M-%S")
     DB_ALIASES = {
         'dwh': 'redshift',
         'prod': 'postgres',
@@ -49,9 +50,11 @@ class Util:
         self.html_tbl_cellpadding = "5px"
         self.html_tbl_heading_color = "#CCE0FF"
         self.html_tbl_row_color = "#F7F7F7"
-        self.mail_track_file = self.tmp_dir + "/mail_track_" + os.popen("date +%Y%m%d").read().strip()
+        self.mail_track_file = self.tmp_dir + "/mail_track_" + os.popen(
+            "date +%Y%m%d").read().strip()
         self.sendmail_program = "/usr/sbin/sendmail"
-        self.sendmail_attach_script = os.path.dirname(os.path.realpath(__file__)) + "/sendmail_attachment.sh"
+        self.sendmail_attach_script = os.path.dirname(
+            os.path.realpath(__file__)) + "/sendmail_attachment.sh"
 
     #### -----------------------------------------------------------------------------------------
     def ret_rows_html(self, cols, rows, display="horizontal"):
@@ -73,8 +76,10 @@ class Util:
                 html += "<table border=0 cellpadding=\"" + self.html_tbl_cellpadding + "\">"
                 i = 0
                 while i < len(cols):
-                    html += "<tr><td bgcolor=\"" + self.html_tbl_heading_color + "\">" + cols[i] + "</td>"
-                    html += "<td bgcolor=\"" + self.html_tbl_row_color + "\">" + str(row[i]) + "</td></tr>\n"
+                    html += "<tr><td bgcolor=\"" + self.html_tbl_heading_color + "\">" + cols[
+                        i] + "</td>"
+                    html += "<td bgcolor=\"" + self.html_tbl_row_color + "\">" + str(
+                        row[i]) + "</td></tr>\n"
                     i += 1
                 html += "</table><br>"
             html += "</body></html>"
@@ -84,8 +89,9 @@ class Util:
     def save_to_file(self, contents, filename=None):
         """ save contents to file and return filename """
         if filename is None:  ### generate filename
-            filename = self.tmp_dir + "/tmp_util0_" + os.popen("date +%s").read().strip() + "_" + str(
-                randint(1, 100000)) + ".txt"
+            filename = self.tmp_dir + "/tmp_util0_" + os.popen(
+                "date +%s").read().strip() + "_" + str(randint(
+                    1, 100000)) + ".txt"
         f = open(filename, "w+")
         f.write(contents)
         f.close()
@@ -152,7 +158,8 @@ class Util:
         if days == 1:
             return "1 day " + str(hours) + " hrs " + str(mins) + " mins"
         elif days > 1:
-            return str(days) + " days " + str(hours) + " hrs " + str(mins) + " mins"
+            return str(days) + " days " + str(hours) + " hrs " + str(
+                mins) + " mins"
         elif hours == 1:
             return "1 hr " + str(mins) + " mins"
         elif hours > 1:
@@ -169,8 +176,11 @@ class Util:
         print(cron_sched)
         if currtime is None:
             currtime = datetime.now()
-        curr_datetime_tuple = (int(currtime.strftime("%Y")), int(currtime.strftime("%m")), int(currtime.strftime("%d")),
-                               int(currtime.strftime("%H")), int(currtime.strftime("%M")))
+        curr_datetime_tuple = (int(currtime.strftime("%Y")),
+                               int(currtime.strftime("%m")),
+                               int(currtime.strftime("%d")),
+                               int(currtime.strftime("%H")),
+                               int(currtime.strftime("%M")))
         sched = CronExpression(cron_sched)
         execute_flag = sched.check_trigger(curr_datetime_tuple)
         return execute_flag
@@ -187,7 +197,7 @@ class Util:
         email_list = email_str.split(",")
         final_email_str = ""
         for email_token in email_list:
-            if email_token in curr_email_list: ### ignore duplicates
+            if email_token in curr_email_list:  ### ignore duplicates
                 continue
             if '@' in email_token:
                 final_email_str = final_email_str + "," + email_token
@@ -201,7 +211,8 @@ class Util:
         if len(lst) == 0:
             return ""
         else:
-            return str(lst[len(lst) - 1]).strip() + "," + str(self.ret_stroflist(lst[:-1]))
+            return str(lst[len(lst) - 1]).strip() + "," + str(
+                self.ret_stroflist(lst[:-1]))
 
     ###------------------------
     @staticmethod
@@ -237,7 +248,9 @@ class Util:
     @staticmethod
     def ret_list_of_files(directory):
         """ return list of files in directory """
-        files = [os.path.join(directory, fn) for fn in next(os.walk(directory))[2]]
+        files = [
+            os.path.join(directory, fn) for fn in next(os.walk(directory))[2]
+        ]
         return files
 
     @staticmethod
@@ -259,7 +272,9 @@ class Util:
         try:
             return str(obj)
         except UnicodeEncodeError:
-            print ("UnicodeEncodeError: String was stripped of unicode characters.")
+            print(
+                "UnicodeEncodeError: String was stripped of unicode characters."
+            )
             return unicodedata.normalize("NFKD", obj)
 
     @staticmethod
@@ -273,7 +288,8 @@ class Util:
     def escape_quote(obj, purpose=None):
         """escape quotes typically used for sql insertion"""
         if purpose == 'postgres':
-            return obj.replace("'", "''").replace('"', '\\\"').replace('$', '\$')
+            return obj.replace("'", "''").replace('"',
+                                                  '\\\"').replace('$', '\$')
         else:
             return obj.replace("'", "\\\'")
 
@@ -364,7 +380,8 @@ class Util:
     @staticmethod
     def get_logger(name):
         logging.basicConfig(
-            format='[%(asctime)s]-[%(name)s:%(lineno)s]-[%(levelname)s] %(message)s')
+            format=
+            '[%(asctime)s]-[%(name)s:%(lineno)s]-[%(levelname)s] %(message)s')
         logger = logging.getLogger(name)
         logger.setLevel(logging.DEBUG)
         return logger

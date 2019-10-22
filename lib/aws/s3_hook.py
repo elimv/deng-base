@@ -13,32 +13,6 @@ from aws_hook import AwsHook
 from botocore.exceptions import ClientError
 
 
-def provide_bucket_name(func):
-    """
-    Function decorator that provides a bucket name taken from the connection
-    in case no bucket name has been passed to the function and, if available, also no key has been passed.
-    """
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        func_params = func.__code__.co_varnames
-
-        def has_arg(name):
-            name_in_args = name in func_params and func_params.index(
-                name) < len(args)
-            name_in_kwargs = name in kwargs
-            return name_in_args or name_in_kwargs
-
-        if not has_arg('bucket_name') and not (has_arg('key')
-                                               or has_arg('wildcard_key')):
-            self = args[0]
-            connection = self.get_connection(self.aws_conn_id)
-            kwargs['bucket_name'] = connection.schema
-
-        return func(*args, **kwargs)
-
-    return wrapper
-
-
 class S3Hook(AwsHook):
     """
     Interact with AWS S3, using the boto3 library.
@@ -67,7 +41,6 @@ class S3Hook(AwsHook):
 
         return bucket_name, key
 
-    @provide_bucket_name
     def check_for_bucket(self, bucket_name=None):
         """
         Check if bucket_name exists.
@@ -83,7 +56,6 @@ class S3Hook(AwsHook):
             self.log.info(e.response["Error"]["Message"])
             return False
 
-    @provide_bucket_name
     def get_bucket(self, bucket_name=None):
         """
         Returns a boto3.S3.Bucket object
@@ -95,7 +67,6 @@ class S3Hook(AwsHook):
         s3_resource = self.get_resource_type('s3')
         return s3_resource.Bucket(bucket_name)
 
-    @provide_bucket_name
     def create_bucket(self, bucket_name=None, region_name=None):
         """
         Creates an Amazon S3 bucket.
@@ -114,7 +85,6 @@ class S3Hook(AwsHook):
                 Bucket=bucket_name,
                 CreateBucketConfiguration={'LocationConstraint': region_name})
 
-    @provide_bucket_name
     def check_for_prefix(self, prefix, delimiter, bucket_name=None):
         """
         Checks that a prefix exists in a bucket
@@ -133,7 +103,6 @@ class S3Hook(AwsHook):
         plist = self.list_prefixes(bucket_name, previous_level, delimiter)
         return False if plist is None else prefix in plist
 
-    @provide_bucket_name
     def list_prefixes(self,
                       bucket_name=None,
                       prefix='',
@@ -178,7 +147,6 @@ class S3Hook(AwsHook):
             return prefixes
         return None
 
-    @provide_bucket_name
     def list_keys(self,
                   bucket_name=None,
                   prefix='',
@@ -223,7 +191,6 @@ class S3Hook(AwsHook):
             return keys
         return None
 
-    @provide_bucket_name
     def check_for_key(self, key, bucket_name=None):
         """
         Checks if a key exists in a bucket
@@ -244,7 +211,6 @@ class S3Hook(AwsHook):
             self.log.info(e.response["Error"]["Message"])
             return False
 
-    @provide_bucket_name
     def get_key(self, key, bucket_name=None):
         """
         Returns a boto3.s3.Object
@@ -262,7 +228,6 @@ class S3Hook(AwsHook):
         obj.load()
         return obj
 
-    @provide_bucket_name
     def read_key(self, key, bucket_name=None):
         """
         Reads a key from S3
@@ -277,7 +242,6 @@ class S3Hook(AwsHook):
         obj = self.get_key(key, bucket_name)
         return obj.get()['Body'].read().decode('utf-8')
 
-    @provide_bucket_name
     def select_key(self,
                    key,
                    bucket_name=None,
@@ -323,7 +287,6 @@ class S3Hook(AwsHook):
         return ''.join(event['Records']['Payload'].decode('utf-8')
                        for event in response['Payload'] if 'Records' in event)
 
-    @provide_bucket_name
     def check_for_wildcard_key(self,
                                wildcard_key,
                                bucket_name=None,
@@ -343,7 +306,6 @@ class S3Hook(AwsHook):
                                      bucket_name=bucket_name,
                                      delimiter=delimiter) is not None
 
-    @provide_bucket_name
     def get_wildcard_key(self, wildcard_key, bucket_name=None, delimiter=''):
         """
         Returns a boto3.s3.Object object matching the wildcard expression
@@ -371,7 +333,6 @@ class S3Hook(AwsHook):
                 return self.get_key(key_matches[0], bucket_name)
         return None
 
-    @provide_bucket_name
     def load_file(self,
                   filename,
                   key,
@@ -407,7 +368,6 @@ class S3Hook(AwsHook):
         client = self.get_conn()
         client.upload_file(filename, bucket_name, key, ExtraArgs=extra_args)
 
-    @provide_bucket_name
     def load_string(self,
                     string_data,
                     key,
@@ -440,7 +400,6 @@ class S3Hook(AwsHook):
                         replace=replace,
                         encrypt=encrypt)
 
-    @provide_bucket_name
     def load_bytes(self,
                    bytes_data,
                    key,
@@ -482,7 +441,6 @@ class S3Hook(AwsHook):
                               key,
                               ExtraArgs=extra_args)
 
-    @provide_bucket_name
     def load_file_obj(self,
                       file_obj,
                       key,

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-import os, re, json, traceback
-from configparser import ConfigParser
 import logging
-from logging.handlers import TimedRotatingFileHandler
 import smtplib
+import os, re, json, traceback
+from email.utils import formataddr
+from configparser import ConfigParser
+from logging.handlers import TimedRotatingFileHandler
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.header import Header
 from email.mime.application import MIMEApplication
-from email.utils import formataddr
 
 
 class Base:

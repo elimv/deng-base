@@ -12,6 +12,7 @@ oauth2client
 enlighten
 coloredlogs
 asana
+datadog
 snowflake-connector-python==2.0.1
 asn1crypto==0.24.0
 

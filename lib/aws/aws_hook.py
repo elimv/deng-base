@@ -23,12 +23,12 @@ class AwsHook():
         self.aws_session_token = aws_session_token
         self.verify = verify
 
-    def _get_credentials(self, region_name):
+    def _get_credentials(self, region_name, endpoint_url=None):
         return boto3.session.Session(
             aws_access_key_id=self.aws_access_key_id,
             aws_secret_access_key=self.aws_secret_access_key,
             aws_session_token=self.aws_session_token,
-            region_name=region_name), self.endpoint_url
+            region_name=region_name), endpoint_url
 
     def get_client_type(self, client_type, region_name=None, config=None):
         """ Get the underlying boto3 client using boto3 session"""
