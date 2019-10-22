@@ -189,7 +189,7 @@ class S3Hook(AwsHook):
 
         if has_results:
             return keys
-        return None
+        return []
 
     def check_for_key(self, key, bucket_name=None):
         """
