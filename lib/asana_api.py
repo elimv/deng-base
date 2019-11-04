@@ -1,5 +1,6 @@
 from base import Base
 import os
+import re
 import json
 from secrets_manager import SecretsManager
 import requests
@@ -75,16 +76,41 @@ class Asana:
         # print(response.json)
         return response.json()
 
+    @staticmethod
+    def ret_cleansed_name(name):
+        """convert to usable name based on typical rules for table or field names"""
+        regex = re.compile('[^a-zA-Z0-9]')
+        new_name = regex.sub('_', name.lower())
+        # replace protected keywords
+        if new_name == 'date':  # protected keyword
+            return 'date_dt'
+        else:
+            return new_name
+
     def ret_task_fields(self, task_gid):
         """return as hash list of fields"""
         task = self.get_task(task_gid)
         # print(task)
         values = {'gid': task_gid}
         for field in task['data']['custom_fields']:
-            if 'enum_value' in field.keys():
-                values[field['name'].lower()] = field['enum_value']['name']
+            field_name = self.ret_cleansed_name(field['name'].lower())
+            if field is None:
+                values[field_name] = ''
+            elif 'enum_value' in field.keys():
+                if field['enum_value'] is None:
+                    values[field_name] = ''
+                else:
+                    if field['enum_value']['name'] is None:
+                        values[field_name] = ''
+                    else:
+                        values[field_name] = field['enum_value']['name'].replace('"', '').replace("'", "")
             else:
-                values[field['name'].lower()] = field['text_value']
+                if field['text_value'] is None:
+                    values[field_name] = ''
+                else:
+                    values[field_name] = field['text_value'].replace('"', '').replace("'", "")
+            if values[field_name] is None:
+                values[field_name] = ''
         return values
 
     def ret_comments(self, task_gid):
