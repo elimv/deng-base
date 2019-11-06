@@ -43,7 +43,7 @@ class SFTPHook():
 
         self.ssh_hook = ssh_hook
 
-        self.base = Base("snowflake")
+        self.base = Base("sftp")
         self.gv = self.base.config
         self.log = self.base.logger
 
@@ -73,7 +73,7 @@ class SFTPHook():
                     "remote_host is provided explicitly. " +
                     "It will replace the remote_host which was defined " +
                     "in ssh_hook .")
-                ssh_hook.remote_host = remote_host
+                self.ssh_hook.remote_host = remote_host
 
             with self.ssh_hook.get_conn() as ssh_client:
                 sftp_client = ssh_client.open_sftp()

@@ -4,9 +4,9 @@
 import getpass
 import os
 import warnings
+from base import Base
 from io import StringIO
 from typing import Optional
-
 import paramiko
 from paramiko.config import SSH_PORT
 from sshtunnel import SSHTunnelForwarder

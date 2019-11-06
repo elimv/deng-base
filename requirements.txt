@@ -15,4 +15,6 @@ asana
 datadog
 snowflake-connector-python==2.0.1
 asn1crypto==0.24.0
+paramiko==2.6.0
+sshtunnel==0.1.5
 

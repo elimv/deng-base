@@ -13,6 +13,11 @@ sender_name             =
 [test.py]
 dummy = None
 
+[ssh]
+dummy = None
+
+[sftp]
+dummy = None
 
 #### Snowflake
 
