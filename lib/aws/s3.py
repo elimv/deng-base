@@ -1,5 +1,6 @@
 import boto3
-import re, os
+import re
+import os
 from aws import Aws
 from itertools import groupby
 
@@ -23,13 +24,13 @@ class S3(Aws):
             aws_access_key_id=self.aws_access_key_id,
             aws_secret_access_key=self.aws_secret_access_key)
 
-    def get_key(self, bucket_name, key_namae):
+    def get_key(self, bucket_name, key_name):
         obj = self.resource.Object(bucket_name, key_name)
         obj.load()
         return obj
 
-    def read_key(self, bucket_name, key_namae):
-        obj = self.get_key(key, bucket_name)
+    def read_key(self, bucket_name, key_name):
+        obj = self.get_key(key_name, bucket_name)
         return obj.get()['Body'].read().decode('utf-8')
 
     def ret_list_file_names(self, bucket_name, prefix=""):
