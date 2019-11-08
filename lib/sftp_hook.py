@@ -47,6 +47,13 @@ class SFTPHook():
         self.gv = self.base.config
         self.log = self.base.logger
 
+    def list_dir(self, dir_path):
+        dirs = []
+        with self.ssh_hook.get_conn() as ssh_client:
+            sftp_client = ssh_client.open_sftp()
+            dirs = sftp_client.listdir(dir_path)
+        return dirs
+
     def copy(self,
              remote_host=None,
              local_filepath=None,
