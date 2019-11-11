@@ -87,11 +87,15 @@ class Asana:
         else:
             return new_name
 
-    def ret_task_fields(self, task_gid):
+    def ret_task_fields(self, task_gid, task_data_fields=None):
         """return as hash list of fields"""
         task = self.get_task(task_gid)
         # print(task)
         values = {'gid': task_gid}
+        if task_data_fields:
+            for data_field in task_data_fields:
+                cleansed_field = str(task['data'][data_field]).replace('"', '').replace("'", "")
+                values.update({data_field: cleansed_field})
         for field in task['data']['custom_fields']:
             field_name = self.ret_cleansed_name(field['name'].lower())
             if field is None:
@@ -104,7 +108,7 @@ class Asana:
                         values[field_name] = ''
                     else:
                         values[field_name] = field['enum_value']['name'].replace('"', '').replace("'", "")
-            else:
+            elif 'text_value' in field.keys():
                 if field['text_value'] is None:
                     values[field_name] = ''
                 else:
