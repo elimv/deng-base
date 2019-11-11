@@ -113,6 +113,8 @@ class Asana:
                     values[field_name] = ''
                 else:
                     values[field_name] = field['text_value'].replace('"', '').replace("'", "")
+            else:
+                values[field_name] = ''
             if values[field_name] is None:
                 values[field_name] = ''
         return values
