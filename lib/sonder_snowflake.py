@@ -71,7 +71,7 @@ class SonderSnowflake:
         # use password for connecting
         print('User: ' + self.user)
         print('Default user: ' + self.gv['default_user'])
-        print('What: ' + str(self.password.encode()))
+        # print('What: ' + str(self.password.encode()))
         self.ctx = snowflake.connector.connect(user=self.user,
                                                password=self.password,
                                                account=self.account,
