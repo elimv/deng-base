@@ -79,10 +79,14 @@ class AsanaBase:
         except Exception as e:
             logger.error(f'Error finding tasks for gid {gid}')
             logger.error(e.args)
+            logger.error(e)
             raise
+
         custom_fields = task['custom_fields']
+        logger.info(custom_fields)
+        logger.warn(custom_field_ids)
         custom_fields = [
-            c for c in custom_fields if c['id'] in custom_field_ids
+            c for c in custom_fields if int(c['gid']) in custom_field_ids
         ]
         return custom_fields
 
