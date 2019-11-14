@@ -3,6 +3,7 @@ import re
 import os
 import csv
 import json
+import pandas as pd
 import snowflake.connector
 from jinja2 import Template
 from datetime import datetime
@@ -119,6 +120,9 @@ class SonderSnowflake:
                    schema=table_schema['schema'],
                    tablename=table_schema['tablename'])
         self.execute(sql)
+
+    def query_to_df(self, query, **kwargs):
+        return pd.read_sql_query(query, self.cs, **kwargs)
 
     def query_to_csv(self,
                      table_schema,
