@@ -104,7 +104,7 @@ class SonderSnowflake:
     def truncate_table(self, table_schema):
         sql = """
         truncate table
-            {database}.{schema}.{tablenames}
+            {database}.{schema}.{tablename}
         """.format(database=table_schema['database'],
                    schema=table_schema['schema'],
                    tablename=table_schema['tablename'])
@@ -112,7 +112,7 @@ class SonderSnowflake:
 
     def insert(self, table_schema, insert_sql):
         sql = """
-        insert into {database}.{schema}.{tablenames} (
+        insert into {database}.{schema}.{tablename} (
         {insert_sql}
         )
         """.format(insert_sql=insert_sql,
@@ -168,7 +168,7 @@ class SonderSnowflake:
                          date_format='AUTO',
                          time_format='AUTO'):
         load_query = """
-        copy into {database}.{schema}.{tablenames}
+        copy into {database}.{schema}.{tablename}
         from {s3_key}
         credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key})
         file_format=(
