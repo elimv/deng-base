@@ -19,6 +19,8 @@ dummy = None
 [sftp]
 dummy = None
 
+[databricks]
+dummy = None
 
 #### Snowflake
 
