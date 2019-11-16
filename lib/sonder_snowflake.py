@@ -191,7 +191,7 @@ class SonderSnowflake:
                    s3_bucket=s3_bucket,
                    aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
                    aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
-                   aws_session_token=os.environ['AWS_SESSION_TOKEN']
+                   aws_session_token=os.environ['AWS_SESSION_TOKEN'],
                    date_format=date_format,
                    time_format=time_format,
                    compression=compression)
