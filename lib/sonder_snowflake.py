@@ -172,7 +172,7 @@ class SonderSnowflake:
         load_query = """
         copy into {database}.{schema}.{tablename}
         from 's3://{s3_bucket}/{s3_key}'
-        credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key} aws_token={aws_session_token})
+        credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
         file_format=(
             TYPE ='csv'
             COMPRESSION={compression}
