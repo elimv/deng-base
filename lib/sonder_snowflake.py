@@ -169,7 +169,6 @@ class SonderSnowflake:
                          date_format='AUTO',
                          time_format='AUTO',
                          compression='NONE'):
-        print(os.environ)
         load_query = """
         copy into {database}.{schema}.{tablename}
         from 's3://{s3_bucket}/{s3_key}'
