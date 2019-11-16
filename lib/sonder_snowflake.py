@@ -164,32 +164,37 @@ class SonderSnowflake:
 
     def load_csv_from_s3(self,
                          table_schema,
+                         s3_bucket,
                          s3_key,
                          date_format='AUTO',
-                         time_format='AUTO'):
+                         time_format='AUTO',
+                         compression='NONE'):
+        print(os.environ)
         load_query = """
         copy into {database}.{schema}.{tablename}
-        from {s3_key}
-        credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key})
+        from 's3://{s3_bucket_name}/{s3_key}'
+        credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key} aws_token={aws_session_token})
         file_format=(
             TYPE ='csv'
-            COMPRESSION=NONE
+            COMPRESSION={compression}
             ESCAPE_UNENCLOSED_FIELD = NONE
             ESCAPE = NONE
-            FIELD_DELIMITER =","
+            FIELD_DELIMITER =','
             SKIP_HEADER=1
             DATE_FORMAT={date_format}
             TIME_FORMAT={time_format}
             TRIM_SPACE=True
-            FIELD_OPTIONALLY_ENCLOSED_BY="\\042")
+            FIELD_OPTIONALLY_ENCLOSED_BY='\\042')
         """.format(database=table_schema['database'],
                    schema=table_schema['schema'],
                    tablename=table_schema['tablename'],
                    s3_key=s3_key,
                    aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
                    aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+                   aws_session_token=os.environ['AWS_SESSION_TOKEN']
                    date_format=date_format,
-                   time_format=time_format)
+                   time_format=time_format,
+                   compression=compression)
         self.execute(load_query)
 
     def ret_query(self, sql):
