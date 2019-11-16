@@ -172,7 +172,7 @@ class SonderSnowflake:
         print(os.environ)
         load_query = """
         copy into {database}.{schema}.{tablename}
-        from 's3://{s3_bucket_name}/{s3_key}'
+        from 's3://{s3_bucket}/{s3_key}'
         credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key} aws_token={aws_session_token})
         file_format=(
             TYPE ='csv'
@@ -189,6 +189,7 @@ class SonderSnowflake:
                    schema=table_schema['schema'],
                    tablename=table_schema['tablename'],
                    s3_key=s3_key,
+                   s3_bucket=s3_bucket,
                    aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
                    aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
                    aws_session_token=os.environ['AWS_SESSION_TOKEN']
