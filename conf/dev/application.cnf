@@ -20,7 +20,8 @@ dummy = None
 dummy = None
 
 [databricks]
-dummy = None
+default_token =
+default_host = dbc-e73e91a3-52bb.cloud.databricks.com
 
 #### Snowflake
 

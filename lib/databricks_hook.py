@@ -12,6 +12,8 @@ from time import sleep
 from requests.auth import AuthBase
 from urllib.parse import urlparse
 from requests import exceptions as requests_exceptions
+from secrets_manager import SecretsManager
+import json
 
 RESTART_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/restart")
 START_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/start")
@@ -83,8 +85,18 @@ class DatabricksHook():
         self.log = self.base.logger
         self.databricks_login = os.getenv("DATABRICKS_LOGIN")
         self.databricks_password = os.getenv("DATABRICKS_PASSWORD")
-        self.databricks_token = os.getenv("DATABRICKS_TOKEN")
-        self.databricks_host = os.getenv("DATABRICKS_HOST")
+        self.databricks_token = self.gv['default_token']
+        self.databricks_host =  self.gv['default_host']
+        if self.databricks_token is None or self.databricks_token == '' :
+            print('no databricks token')
+            sm = SecretsManager(
+                aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
+                aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+                aws_default_region=os.environ['AWS_DEFAULT_REGION'])
+            secret = json.loads(
+                sm.get_secret('prod/ally/env'))
+            self.databricks_token = secret['DATABRICKS_TOKEN']
+            print('token = {} '.format(self.databricks_token))
 
     @staticmethod
     def _parse_host(host):
