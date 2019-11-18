@@ -85,8 +85,8 @@ class DatabricksHook():
         self.log = self.base.logger
         self.databricks_login = os.getenv("DATABRICKS_LOGIN")
         self.databricks_password = os.getenv("DATABRICKS_PASSWORD")
-        self.databricks_token = self.gv['default_token']
-        self.databricks_host =  self.gv['default_host']
+        self.databricks_token = None
+        self.databricks_host = self.gv['default_host']
         if self.databricks_token is None or self.databricks_token == '' :
             print('no databricks token')
             sm = SecretsManager(
