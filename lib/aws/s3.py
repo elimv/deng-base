@@ -108,6 +108,15 @@ class S3(Aws):
         # print(m.group(1) + '\t' + key + '\t' + end_name)
         return bucket, key, tail
 
+
+    def copy_object(self, old_object_key, new_object_key, bucket_name):
+        copy_source = {
+            'Bucket': bucket_name,
+            'Key': old_object_key
+        }
+        self.resource.meta.client.copy(copy_source, bucket_name, new_object_key)
+
+
     def move_objects(self,
                      from_path,
                      to_path,
