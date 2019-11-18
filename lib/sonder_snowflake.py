@@ -7,7 +7,6 @@ import pandas as pd
 import snowflake.connector
 from jinja2 import Template
 from datetime import datetime
-from secrets_manager import SecretsManager
 
 
 class SonderSnowflake:
@@ -16,7 +15,6 @@ class SonderSnowflake:
                  user=None,
                  account=None,
                  role=None,
-                 priv_key_info=None,
                  warehouse=None,
                  database=None,
                  schema=None,
@@ -51,28 +49,11 @@ class SonderSnowflake:
 
         self.password = password
         if self.password is None:
-            # no password passed so implies use of key pair
-            if priv_key_info is None:
-                pk_info = eval(self.gv['default_priv_key_info'])
-            else:
-                # priv_key_info passed is a hash of values needed to use key pair for logging into snowflake
-                pk_info = priv_key_info
-            """set Snowflake connection"""
-            # use key pair for connecting
-
-            # get password from Secrets manager
-            sm = SecretsManager(
-                aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-                aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
-                aws_default_region=os.environ['AWS_DEFAULT_REGION'])
-            secret = json.loads(
-                sm.get_secret(pk_info['priv_key_aws_secret_name']))
-            self.password = secret[self.user]
+            self.password = os.getenv("SNOWFLAKE_PASSWORD")
 
         # use password for connecting
         print('User: ' + self.user)
         print('Default user: ' + self.gv['default_user'])
-        # print('What: ' + str(self.password.encode()))
         self.ctx = snowflake.connector.connect(user=self.user,
                                                password=self.password,
                                                account=self.account,
