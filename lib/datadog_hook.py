@@ -22,8 +22,13 @@ class DatadogHook():
                                        options=options)
         return response
 
-    def create_monitor(self, monitor_type, query, name, message, tags,
-                       options):
+    def create_monitor(self,
+                       monitor_type,
+                       query,
+                       name,
+                       message,
+                       tags=[],
+                       options={}):
         response = api.Monitor.create(type=monitor_type,
                                       query=query,
                                       name=name,
@@ -47,3 +52,39 @@ class DatadogHook():
                                       per_page=per_page,
                                       sort=sort)
         return response
+
+    def send_metric(self,
+                    metric_name,
+                    datapoint,
+                    host=None,
+                    tags=None,
+                    type_=None,
+                    interval=None):
+        """
+        Sends a single datapoint metric to DataDog
+        :param metric_name: The name of the metric
+        :type metric_name: str
+        :param datapoint: A single integer or float related to the metric
+        :type datapoint: int or float
+        :param tags: A list of tags associated with the metric
+        :type tags: list
+        :param type_: Type of your metric: gauge, rate, or count
+        :type type_: str
+        :param interval: If the type of the metric is rate or count, define the corresponding interval
+        :type interval: int
+        """
+        response = api.Metric.send(metric=metric_name,
+                                   points=datapoint,
+                                   host=host,
+                                   tags=tags,
+                                   type=type_,
+                                   interval=interval)
+
+        self.validate_response(response)
+        return response
+
+    def validate_response(self, response):
+        if response['status'] != 'ok':
+            #self.log.error("Datadog returned: %s", response)
+            print("Datadog returned: %s", response)
+            raise Exception("Error status received from Datadog")

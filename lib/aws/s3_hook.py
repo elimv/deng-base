@@ -240,6 +240,7 @@ class S3Hook(AwsHook):
         """
 
         obj = self.get_key(key, bucket_name)
+
         return obj.get()['Body'].read().decode('utf-8')
 
     def select_key(self,
@@ -565,3 +566,21 @@ class S3Hook(AwsHook):
                                                   Delete=delete_dict)
 
         return response
+
+    def download_file(self,
+                      bucket,
+                      key,
+                      file_name,
+                      extra_args=None,
+                      callback=None,
+                      config=None):
+        self.log.info("Starting to download key: {} to {}".format(
+            key, file_name))
+        self.get_conn().meta.client.download_file(bucket,
+                                                  key,
+                                                  file_name,
+                                                  ExtraArgs=extra_args,
+                                                  Callback=callback,
+                                                  Config=config)
+        self.log.info("Finished Downlading key: {} to {}".format(
+            key, file_name))
