@@ -1,5 +1,5 @@
 """
-This code was borrowed from https://github.com/apache/airflow/blob/master/airflow/hooks/S3_hook.py
+This is a fork  of https://github.com/apache/airflow/blob/master/airflow/hooks/S3_hook.py
 Updated the code accordingly to work for Sonder
 
 Interact with AWS S3, using the boto3 library.
@@ -476,13 +476,11 @@ class S3Hook(AwsHook):
         client = self.get_conn()
         client.upload_fileobj(file_obj, bucket_name, key, ExtraArgs=extra_args)
 
-
     def download_file(self, bucket_name, key, download_file):
         """download s3 object to download_file"""
         with open(download_file, 'wb') as f:
             client = self.get_conn()
             client.download_fileobj(bucket_name, key, f)
-
 
     def copy_object(self,
                     source_bucket_key,
