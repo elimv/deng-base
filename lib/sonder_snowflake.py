@@ -103,7 +103,7 @@ class SonderSnowflake:
         self.execute(sql)
 
     def query_to_df(self, query, **kwargs):
-        return pd.read_sql_query(query, self.cs, **kwargs)
+        return pd.read_sql_query(query, self.ctx, **kwargs)
 
     def query_to_csv(self,
                      table_schema,
