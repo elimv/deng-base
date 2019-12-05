@@ -69,9 +69,9 @@ class SonderSnowflake:
         except Exception as e:
             self.log.error(e)
 
-    def create_table(self, table_schema, env):
+    def create_table(self, table_schema, env, if_not_exists=True):
         sql = Template("""
-        create table if not exists
+        create table {% if if_not_exists %}if not exists{% endif %}
         {{ database }}{{env}}.{{ schema }}.{{ tablename }} ({% for c in columns %}
             {{ c[0] }} {{ c[1] }}{% if not loop.last %}, {% endif %}{% endfor %}
         )
