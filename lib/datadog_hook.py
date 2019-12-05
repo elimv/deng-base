@@ -53,6 +53,10 @@ class DatadogHook():
                                       sort=sort)
         return response
 
+    def delete_monitor(self, monitor_id):
+        response = api.Monitor.delete(monitor_id)
+        return response
+
     def send_metric(self,
                     metric_name,
                     datapoint,
