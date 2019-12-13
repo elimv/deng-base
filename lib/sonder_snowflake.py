@@ -79,7 +79,9 @@ class SonderSnowflake:
                     env=env,
                     schema=table_schema['schema'],
                     tablename=table_schema['tablename'],
-                    columns=table_schema['columns'])
+                    columns=table_schema['columns'],
+                    if_not_exists=if_not_exists)
+        print(sql)
         self.execute(sql)
 
     def truncate_table(self, table_schema):
