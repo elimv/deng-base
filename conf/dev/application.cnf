@@ -16,6 +16,9 @@ dummy = None
 [ssh]
 dummy = None
 
+[postgres]
+dummy = None
+
 [sftp]
 dummy = None
 

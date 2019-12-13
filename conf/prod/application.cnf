@@ -19,6 +19,9 @@ dummy = None
 [sftp]
 dummy = None
 
+[postgres]
+dummy = None
+
 [databricks]
 dummy = None
 default_token =

@@ -3,6 +3,7 @@ import psycopg2
 from base import Base
 import psycopg2.extras
 import psycopg2.extensions
+from jinja2 import Template
 from contextlib import closing
 
 
@@ -29,6 +30,8 @@ class PostgresHook():
 
     def __init__(self, *args, **kwargs):
         self.base = Base("snowflake")
+        self.gv = self.base.config
+        self.log = self.base.logger
         self.schema = kwargs.pop("schema", None)
         self.host = kwargs.pop("host", None)
         self.login = kwargs.pop("login", None)
