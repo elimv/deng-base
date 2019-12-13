@@ -1,5 +1,6 @@
 import os
 import psycopg2
+import pandas as pd
 from base import Base
 import psycopg2.extras
 import psycopg2.extensions
@@ -58,6 +59,9 @@ class PostgresHook():
                          port=self.port)
         self.conn = psycopg2.connect(**conn_args)
         return self.conn
+
+    def query_to_df(self, query, **kwargs):
+        return pd.read_sql_query(query, self.conn, **kwargs)
 
     def copy_expert(self, sql, filename, open=open):
         """
