@@ -44,21 +44,13 @@ class PostgresHook():
                          dbname=self.schema,
                          port=self.port)
         self.conn = psycopg2.connect(**conn_args)
+        self.cursor = self.conn.cursor()
 
     def execute(self, sql):
         try:
-            return self.conn.cursor().execute(sql)
+            return self.cursor.execute(sql)
         except Exception as e:
             self.log.error(e)
-
-    def get_conn(self):
-        conn_args = dict(host=self.host,
-                         user=self.login,
-                         password=self.password,
-                         dbname=self.schema,
-                         port=self.port)
-        self.conn = psycopg2.connect(**conn_args)
-        return self.conn
 
     def query_to_df(self, query, **kwargs):
         return pd.read_sql_query(query, self.conn, **kwargs)
@@ -78,11 +70,9 @@ class PostgresHook():
                 pass
 
         with open(filename, 'r+') as file:
-            with closing(self.get_conn()) as conn:
-                with closing(conn.cursor()) as cur:
-                    cur.copy_expert(sql, file)
-                    file.truncate(file.tell())
-                    conn.commit()
+            self.cursor.copy_expert(sql, file)
+            file.truncate(file.tell())
+            self.conn.commit()
 
     def create_table(self, table_schema, env, if_not_exists=True):
         sql = Template("""
@@ -112,3 +102,7 @@ class PostgresHook():
         """
         self.copy_expert("COPY {table} TO STDOUT".format(table=table),
                          tmp_file)
+
+    def __del__(self):
+        self.conn.close()
+        self.cursor.close()
