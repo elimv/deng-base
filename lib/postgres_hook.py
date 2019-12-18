@@ -1,34 +1,10 @@
-import os
-import psycopg2
 import pandas as pd
 from base import Base
-import psycopg2.extras
-import psycopg2.extensions
 from jinja2 import Template
-from contextlib import closing
+import sqlalchemy
 
 
 class PostgresHook():
-    """
-    Interact with Postgres.
-    You can specify ssl parameters in the extra field of your connection
-    as ``{"sslmode": "require", "sslcert": "/path/to/cert.pem", etc}``.
-    Also you can choose cursor as ``{"cursor": "dictcursor"}``. Refer to the
-    psycopg2.extras for more details.
-    Note: For Redshift, use keepalives_idle in the extra connection parameters
-    and set it to less than 300 seconds.
-    Note: For AWS IAM authentication, use iam in the extra connection parameters
-    and set it to true. Leave the password field empty. This will use the
-    "aws_default" connection to get the temporary token unless you override
-    in extras.
-    extras example: ``{"iam":true, "aws_conn_id":"my_aws_conn"}``
-    For Redshift, also use redshift in the extra connection parameters and
-    set it to true. The cluster-identifier is extracted from the beginning of
-    the host field, so is optional. It can however be overridden in the extra field.
-    extras example: ``{"iam":true, "redshift":true, "cluster-identifier": "my_cluster_id"}``
-    """
-    supports_autocommit = True
-
     def __init__(self, *args, **kwargs):
         self.base = Base("snowflake")
         self.gv = self.base.config
@@ -43,36 +19,60 @@ class PostgresHook():
                          password=self.password,
                          dbname=self.schema,
                          port=self.port)
-        self.conn = psycopg2.connect(**conn_args)
-        self.cursor = self.conn.cursor()
+        postgres_url = "postgresql://{user}:{password}@{host}:{port}/{schema}".format(
+            user=self.login,
+            password=self.password,
+            host=self.host,
+            schema=self.schema,
+            port=self.port)
+        self.conn = self.get_db_engine(postgres_url)
 
-    def execute(self, sql):
+    def _prepare_df_for_write(df, columns):
+        target_columns = columns
+        # Ensure we have all of the right columns
+        for col in target_columns:
+            if col[0] not in df.columns:
+                raise ValueError("Dataframe missing column %s", col[0])
+        # Ensure column ordering is appropriate
+        df = df.loc[:, [col[0] for col in target_columns]]
+        return df
+
+    def get_db_engine(self, url, **kwargs):
+        """SQLAlchemy engine from db alias
+
+        :param url: url string
+        :param kwargs: kwargs for sqlalchemy.create_engine
+        :return: sqlalchemy engine
+        """
+        return sqlalchemy.create_engine(url,
+                                        connect_args={
+                                            "keepalives": 1,
+                                            "keepalives_idle": 60,
+                                            "keepalives_interval": 60
+                                        },
+                                        **kwargs)
+
+    def execute(self, sql, commit=False):
         try:
-            return self.cursor.execute(sql)
+            if commit:
+                sql = sql + ";COMMIT;"
+            return self.conn.execute(sql)
         except Exception as e:
             self.log.error(e)
 
+    def df_to_table(df, database, schema, table_name, columns):
+        df = _prepare_df_for_write(df, columns)
+        print("Writing dataframe to {}.{}.{}".format(database, schema,
+                                                     table_name))
+        df.to_sql(name=table_name,
+                  con=DWH.conn,
+                  if_exists='append',
+                  schema=schema,
+                  index=False)
+        print("Success writing {}.{}.{}".format(database, schema, table_name))
+
     def query_to_df(self, query, **kwargs):
         return pd.read_sql_query(query, self.conn, **kwargs)
-
-    def copy_expert(self, sql, filename, open=open):
-        """
-        Executes SQL using psycopg2 copy_expert method.
-        Necessary to execute COPY command without access to a superuser.
-        Note: if this method is called with a "COPY FROM" statement and
-        the specified input file does not exist, it creates an empty
-        file and no data is loaded, but the operation succeeds.
-        So if users want to be aware when the input file does not exist,
-        they have to check its existence by themselves.
-        """
-        if not os.path.isfile(filename):
-            with open(filename, 'w'):
-                pass
-
-        with open(filename, 'r+') as file:
-            self.cursor.copy_expert(sql, file)
-            file.truncate(file.tell())
-            self.conn.commit()
 
     def create_table(self, table_schema, env, if_not_exists=True):
         sql = Template("""
@@ -88,21 +88,3 @@ class PostgresHook():
                     if_not_exists=if_not_exists)
         print(sql)
         self.execute(sql)
-
-    def bulk_load(self, table, tmp_file):
-        """
-        Loads a tab-delimited file into a database table
-        """
-        self.copy_expert("COPY {table} FROM STDIN".format(table=table),
-                         tmp_file)
-
-    def bulk_dump(self, table, tmp_file):
-        """
-        Dumps a database table into a tab-delimited file
-        """
-        self.copy_expert("COPY {table} TO STDOUT".format(table=table),
-                         tmp_file)
-
-    def __del__(self):
-        self.conn.close()
-        self.cursor.close()
