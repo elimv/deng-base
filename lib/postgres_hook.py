@@ -27,7 +27,7 @@ class PostgresHook():
             port=self.port)
         self.conn = self.get_db_engine(postgres_url)
 
-    def _prepare_df_for_write(df, columns):
+    def _prepare_df_for_write(self, df, columns):
         target_columns = columns
         # Ensure we have all of the right columns
         for col in target_columns:
@@ -60,8 +60,8 @@ class PostgresHook():
         except Exception as e:
             self.log.error(e)
 
-    def df_to_table(df, database, schema, table_name, columns):
-        df = _prepare_df_for_write(df, columns)
+    def df_to_table(self, df, database, schema, table_name, columns):
+        df = self._prepare_df_for_write(df, columns)
         print("Writing dataframe to {}.{}.{}".format(database, schema,
                                                      table_name))
         df.to_sql(name=table_name,
