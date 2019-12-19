@@ -65,7 +65,7 @@ class PostgresHook():
         print("Writing dataframe to {}.{}.{}".format(database, schema,
                                                      table_name))
         df.to_sql(name=table_name,
-                  con=DWH.conn,
+                  con=self.conn,
                   if_exists='append',
                   schema=schema,
                   index=False)
