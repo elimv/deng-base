@@ -478,9 +478,8 @@ class S3Hook(AwsHook):
 
     def download_file(self, bucket_name, key, download_file):
         """download s3 object to download_file"""
-        with open(download_file, 'wb') as f:
-            client = self.get_conn()
-            client.download_fileobj(bucket_name, key, f)
+        client = self.get_conn()
+        client.download_fileobj(bucket_name, key, download_file)
 
     def copy_object(self,
                     source_bucket_key,
