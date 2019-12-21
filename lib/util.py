@@ -385,3 +385,9 @@ class Util:
         logger = logging.getLogger(name)
         logger.setLevel(logging.DEBUG)
         return logger
+
+    @staticmethod
+    def read_file(dir_path, file_name):
+        with open("{}/{}".format(dir_path, file_name)) as f:
+            output = f.read()
+        return output

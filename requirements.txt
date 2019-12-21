@@ -18,4 +18,4 @@ asn1crypto==0.24.0
 paramiko==2.6.0
 sshtunnel==0.1.5
 postgres==3.0.0
-
+snowflake-sqlalchemy==1.1.17

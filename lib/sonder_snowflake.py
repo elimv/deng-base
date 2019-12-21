@@ -7,6 +7,9 @@ import pandas as pd
 import snowflake.connector
 from jinja2 import Template
 from datetime import datetime
+import sqlalchemy
+from snowflake.sqlalchemy import URL
+from sqlalchemy import text
 
 
 class SonderSnowflake:
@@ -54,6 +57,7 @@ class SonderSnowflake:
         # use password for connecting
         print('User: ' + self.user)
         print('Default user: ' + self.gv['default_user'])
+
         self.ctx = snowflake.connector.connect(user=self.user,
                                                password=self.password,
                                                account=self.account,
@@ -92,6 +96,33 @@ class SonderSnowflake:
                    schema=table_schema['schema'],
                    tablename=table_schema['tablename'])
         self.execute(sql)
+
+    def insert_from_df(self, df, schema, if_exists=None):
+        """
+        df.to_sql only works with sqlalchemy and since we use
+        snowflake.connector, had to create a connection using
+        sqlalchemy just for this function.
+        Didn't update SonderSnowflake to sqlalchemy instead of
+        snowflake.connector because sqlalchemy doesn't have a cursor
+        and some downstream jobs leverage cursor from SonderSnowflake
+        """
+        engine = sqlalchemy.create_engine(
+            URL(account=self.account,
+                user=self.user,
+                password=self.password,
+                database=self.database,
+                warehouse=self.warehouse,
+                role=self.role,
+                cache_column_metadata=True))
+        df.to_sql(schema['database'] + "." + schema['schema'] + "." +
+                  schema['tablename'],
+                  con=engine,
+                  index=False,
+                  schema=schema['schema'],
+                  if_exists=if_exists)
+        self.log.info("Inserted df to %s.%s.%s", schema['database'],
+                      schema['schema'], schema['tablename'])
+        engine.dispose()
 
     def insert(self, table_schema, insert_sql):
         sql = """
@@ -259,7 +290,7 @@ class SonderSnowflake:
             #TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
         else:
             self.log.info(f'Creating a new account for {username}!')
-            query = f'''CREATE USER "{username}" PASSWORD = null LOGIN_NAME = "{login}"
+            query = f'''CREATE USER "{username}" PASSWORD = null self.logIN_NAME = "{login}"
             DISPLAY_NAME = "{displayname}" FIRST_NAME = "{firstname}" LAST_NAME = "{lastname}"
             EMAIL = "{login}" DEFAULT_ROLE = "{role}"
             MUST_CHANGE_PASSWORD = FALSE
