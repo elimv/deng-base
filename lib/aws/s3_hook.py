@@ -11,6 +11,7 @@ from functools import wraps
 from urllib.parse import urlparse
 from aws_hook import AwsHook
 from botocore.exceptions import ClientError
+from io import StringIO, BytesIO
 
 
 class S3Hook(AwsHook):
@@ -481,6 +482,17 @@ class S3Hook(AwsHook):
         with open(download_file, 'wb') as f:
             client = self.get_conn()
             client.download_fileobj(bucket_name, key, f)
+
+    def download_file(self, bucket_name, key, download_file):
+        """download s3 object to download_file"""
+        if isinstance(download_file, StringIO) or isinstance(
+                download_file, BytesIO):
+            client = self.get_conn()
+            client.download_fileobj(bucket_name, key, download_file)
+        elif isinstance(download_file, str):
+            with open(download_file, 'wb') as f:
+                client = self.get_conn()
+                client.download_fileobj(bucket_name, key, f)
 
     def copy_object(self,
                     source_bucket_key,
