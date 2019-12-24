@@ -4,7 +4,7 @@ Updated the code accordingly to work for Sonder
 """
 import configparser
 import logging
-
+import os
 import boto3
 
 
@@ -17,13 +17,22 @@ class AwsHook():
                  aws_access_key_id=None,
                  aws_secret_access_key=None,
                  aws_session_token=None,
+                 region_name=None,
                  verify=None):
         self.aws_access_key_id = aws_access_key_id
         self.aws_secret_access_key = aws_secret_access_key
         self.aws_session_token = aws_session_token
+        self.region_name = region_name
         self.verify = verify
 
+        if self.aws_access_key_id is None:
+            creds = self.get_credentials(self.region_name)
+            os.environ['aws_access_key_id'] = creds[0]
+            os.environ['aws_secret_key'] = creds[1]
+            os.environ['aws_token'] = creds[2]
+
     def _get_credentials(self, region_name, endpoint_url=None):
+
         return boto3.session.Session(
             aws_access_key_id=self.aws_access_key_id,
             aws_secret_access_key=self.aws_secret_access_key,
@@ -33,7 +42,6 @@ class AwsHook():
     def get_client_type(self, client_type, region_name=None, config=None):
         """ Get the underlying boto3 client using boto3 session"""
         session, endpoint_url = self._get_credentials(region_name)
-
         return session.client(client_type,
                               endpoint_url=endpoint_url,
                               config=config,
