@@ -209,6 +209,8 @@ class SonderSnowflake:
                    date_format=date_format,
                    time_format=time_format,
                    compression=compression)
+
+        self.log(load_query)
         self.execute(load_query)
 
     def ret_query(self, sql):
