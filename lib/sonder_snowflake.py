@@ -141,8 +141,8 @@ class SonderSnowflake:
     def query_to_csv(self,
                      table_schema,
                      s3_location='data_staging/query_to_csv',
-                     aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-                     aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+                     aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
+                     aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                      aws_session_token=os.getenv('AWS_SESSION_TOKEN')):
         execution_ts = str(datetime.now().timestamp())
         execution_date = datetime.now().strftime("%Y-%m-%d")
@@ -187,8 +187,8 @@ class SonderSnowflake:
                          date_format='AUTO',
                          time_format='AUTO',
                          compression='NONE',
-                         aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-                         aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+                         aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
+                         aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                          aws_session_token=os.getenv('AWS_SESSION_TOKEN')):
         load_query = """
         copy into {database}.{schema}.{tablename}
