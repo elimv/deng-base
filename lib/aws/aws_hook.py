@@ -27,9 +27,9 @@ class AwsHook():
 
         if self.aws_access_key_id is None:
             creds = self.get_credentials(self.region_name)
-            os.environ['aws_access_key_id'] = creds[0]
-            os.environ['aws_secret_key'] = creds[1]
-            os.environ['aws_token'] = creds[2]
+            os.environ['AWS_ACCESS_KEY_ID'] = creds[0]
+            os.environ['AWS_SECRET_ACCESS_KEY'] = creds[1]
+            os.environ['AWS_SESSION_TOKEN'] = creds[2]
 
     def _get_credentials(self, region_name, endpoint_url=None):
 
