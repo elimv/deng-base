@@ -140,7 +140,10 @@ class SonderSnowflake:
 
     def query_to_csv(self,
                      table_schema,
-                     s3_location='data_staging/query_to_csv'):
+                     s3_location='data_staging/query_to_csv',
+                     aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
+                     aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+                     aws_session_token=os.getenv('AWS_SESSION_TOKEN')):
         execution_ts = str(datetime.now().timestamp())
         execution_date = datetime.now().strftime("%Y-%m-%d")
         s3_key = "{}/{}/{}_{}.gz".format(s3_location, execution_date,
@@ -159,7 +162,7 @@ class SonderSnowflake:
             from (
                 {select_query}
             )
-            credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key} aws_token='{aws_session_token}')
+            credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key} aws_token='{aws_session_token}' aws_token='{aws_session_token}')
             file_format = (
               TYPE ='csv'
               COMPRESSION='GZIP'
@@ -172,8 +175,9 @@ class SonderSnowflake:
             overwrite=true;
         """.format(s3_key=s3_key,
                    select_query=select_query,
-                   aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-                   aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'])
+                   aws_key_id=aws_key_id,
+                   aws_secret_key=aws_secret_key,
+                   aws_session_token=aws_session_token)
         self.execute(unload_query)
 
     def load_csv_from_s3(self,
@@ -182,7 +186,10 @@ class SonderSnowflake:
                          s3_key,
                          date_format='AUTO',
                          time_format='AUTO',
-                         compression='NONE'):
+                         compression='NONE',
+                         aws_key_id=os.environ['AWS_ACCESS_KEY_ID'],
+                         aws_secret_key=os.environ['AWS_SECRET_ACCESS_KEY'],
+                         aws_session_token=os.getenv('AWS_SESSION_TOKEN')):
         load_query = """
         copy into {database}.{schema}.{tablename}
         from 's3://{s3_bucket}/{s3_key}'
@@ -203,14 +210,13 @@ class SonderSnowflake:
                    tablename=table_schema['tablename'],
                    s3_key=s3_key,
                    s3_bucket=s3_bucket,
-                   aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
-                   aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
-                   aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
+                   aws_key_id=aws_key_id,
+                   aws_secret_key=aws_secret_key,
+                   aws_session_token=aws_session_token,
                    date_format=date_format,
                    time_format=time_format,
                    compression=compression)
 
-        self.log.info(load_query)
         self.execute(load_query)
 
     def ret_query(self, sql):
