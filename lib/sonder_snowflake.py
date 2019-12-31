@@ -55,8 +55,8 @@ class SonderSnowflake:
             self.password = os.getenv("SNOWFLAKE_PASSWORD")
 
         # use password for connecting
-        print('User: ' + self.user)
-        print('Default user: ' + self.gv['default_user'])
+        self.log.info('User: ' + self.user)
+        self.log.info('Default user: ' + self.gv['default_user'])
 
         self.ctx = snowflake.connector.connect(user=self.user,
                                                password=self.password,
@@ -85,7 +85,7 @@ class SonderSnowflake:
                     tablename=table_schema['tablename'],
                     columns=table_schema['columns'],
                     if_not_exists=if_not_exists)
-        print(sql)
+        self.log.info(sql)
         self.execute(sql)
 
     def truncate_table(self, table_schema):
@@ -215,7 +215,7 @@ class SonderSnowflake:
                    date_format=date_format,
                    time_format=time_format,
                    compression=compression)
-        print(load_query)
+        self.log.info(load_query)
         self.execute(load_query)
 
     def ret_query(self, sql):
@@ -268,11 +268,11 @@ class SonderSnowflake:
         """return metadata about table"""
         sql = "show tables like '%s' in schema %s.%s" % (table, database,
                                                          schema)
-        print(sql)
+        self.log.info(sql)
         rows = self.ret_query(sql)
         if len(rows) > 0:
             sql = "describe table %s.%s.%s" % (database, schema, table)
-            # print(sql)
+            # self.log.info(sql)
             rows = self.ret_query(sql)
         return rows
 
