@@ -114,8 +114,7 @@ class SonderSnowflake:
                 warehouse=self.warehouse,
                 role=self.role,
                 cache_column_metadata=True))
-        df.to_sql(schema['database'] + "." + schema['schema'] + "." +
-                  schema['tablename'],
+        df.to_sql(schema['tablename'],
                   con=engine,
                   index=False,
                   schema=schema['schema'],
@@ -216,6 +215,7 @@ class SonderSnowflake:
                    date_format=date_format,
                    time_format=time_format,
                    compression=compression)
+        print(load_query)
         self.execute(load_query)
 
     def ret_query(self, sql):
@@ -318,6 +318,20 @@ class SonderSnowflake:
             return success
         success = True
         return success
+
+    def list_tables(self, schema='public'):
+        schema_upper = schema.upper()
+        query = """
+        select table_name
+        from information_schema.tables
+        where table_schema = '{schema_upper}'
+        """.format(schema_upper=schema_upper)
+        res = self.execute(query)
+        if res:
+            tables = [row[0] for row in res]
+        else:
+            tables = []
+        return tables
 
     def close(self):
         """destructor"""
