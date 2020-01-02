@@ -25,7 +25,7 @@ class SonderSnowflake:
         self.base = Base("snowflake")
         self.gv = self.base.config
         self.log = self.base.logger
-        if user is None:
+        if user copyis None:
             self.user = self.gv['default_user']
         else:
             self.user = user
@@ -72,6 +72,7 @@ class SonderSnowflake:
             return self.cs.execute(sql)
         except Exception as e:
             self.log.error(e)
+            raise e
 
     def create_table(self, table_schema, env, if_not_exists=True):
         sql = Template("""
