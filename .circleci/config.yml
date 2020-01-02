@@ -27,3 +27,15 @@ workflows:
           filters:
             branches:
               only: master
+      - aws-ecr/build-and-push-image:
+          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
+          dockerfile: Dockerfile_conda
+          path: .
+          region: AWS_REGION_ENV_VAR_NAME
+          repo: conda-deng
+          tag: latest
+          requires:
+            - build_and_test
+          filters:
+            branches:
+              only: master
