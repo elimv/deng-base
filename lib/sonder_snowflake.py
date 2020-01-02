@@ -25,7 +25,7 @@ class SonderSnowflake:
         self.base = Base("snowflake")
         self.gv = self.base.config
         self.log = self.base.logger
-        if user copyis None:
+        if user is None:
             self.user = self.gv['default_user']
         else:
             self.user = user
