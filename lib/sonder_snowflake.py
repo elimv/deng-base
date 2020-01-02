@@ -279,42 +279,51 @@ class SonderSnowflake:
     def create_snowflake_account(self, firstname, lastname, login, role):
         firstname = firstname.upper().strip()
         lastname = lastname.upper().strip()
-        username = f'{firstname}_{lastname}'
+        #username = f'{firstname}_{lastname}'
+        username = '{}_{}'.format(firstname, lastname)
         login = login.upper()
-        displayname = f'{firstname} {lastname}'
+        #displayname = f'{firstname} {lastname}'
+        displayname = '{} {}'.format(firstname, lastname)
         success = False
         """
         Check if the username already exists
         """
         query = 'USE ROLE ACCOUNTADMIN'
         self.execute(query)
-        query = f"""SHOW USERS like '{username}'"""
+        #query = f"""SHOW USERS like '{username}'"""
+        query = """SHOW USERS like '{}'""".format(username)
         rows = self.ret_query(query)
         if len(rows) > 0:
             self.log.error(
-                f'Username {username} already exists! Skipping account creation!'
+                'Username {} already exists! Skipping account creation!'.format(username)
             )
             #TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
         else:
-            self.log.info(f'Creating a new account for {username}!')
-            query = f'''CREATE USER "{username}" PASSWORD = null self.logIN_NAME = "{login}"
-            DISPLAY_NAME = "{displayname}" FIRST_NAME = "{firstname}" LAST_NAME = "{lastname}"
-            EMAIL = "{login}" DEFAULT_ROLE = "{role}"
-            MUST_CHANGE_PASSWORD = FALSE
-            '''
+            self.log.info('Creating a new account for {}!'.format(username))
+            # query = f'''CREATE USER "{username}" PASSWORD = null LOGIN_NAME = "{login}"
+            # DISPLAY_NAME = "{displayname}" FIRST_NAME = "{firstname}" LAST_NAME = "{lastname}"
+            # EMAIL = "{login}" DEFAULT_ROLE = "{role}"
+            # MUST_CHANGE_PASSWORD = FALSE
+            # '''
+            query = '''CREATE USER "{}" PASSWORD = null LOGIN_NAME = "{}"
+                                        DISPLAY_NAME = "{}" FIRST_NAME = "{}" LAST_NAME = "{}"
+                                        EMAIL = "{}" DEFAULT_ROLE = "{}"
+                                        MUST_CHANGE_PASSWORD = FALSE
+                                        '''.format(username, login, displayname, firstname, lastname, login, role)
             try:
                 self.execute(query)
-                self.log.info(f'Created a new account for {username}!')
+                self.log.info('Created a new account for {}!'.format(username))
             except:
                 self.log.error(
-                    f'Could not create a new account for {username}!')
+                    'Could not create a new account for {}!'.format(username))
                 return success
-        query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
+        #query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
+        query = '''GRANT ROLE "{}" TO USER "{}"'''.format(role, username)
         try:
             self.execute(query)
-            self.log.info(f'Granted role {role} to {username}!')
+            self.log.info('Granted role {} to {}!'.format(role, username))
         except:
-            self.log.error(f'Could not grant role {role} to {username}!')
+            self.log.error('Could not grant role {} to {}!'.format(role, username))
             return success
         success = True
         return success

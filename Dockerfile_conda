@@ -1,0 +1,111 @@
+ARG BASE_CONTAINER=debian:buster
+FROM $BASE_CONTAINER
+
+LABEL maintainer="DataEng@Sonder"
+ARG BASE_USER="sonder"
+ARG BASE_GROUP='sonder'
+ARG BASE_UID="10001"
+ARG BASE_GID="10001"
+
+USER root
+
+# Install libraries as root
+RUN set -ex \
+	\
+	&& savedAptMark="$(apt-mark showmanual)" \
+	&& apt-get update && apt-get install -y --no-install-recommends \
+		dpkg-dev \
+		gcc \
+		libbz2-dev \
+		libc6-dev \
+		libexpat1-dev \
+		libffi-dev \
+		libgdbm-dev \
+		liblzma-dev \
+		libncursesw5-dev \
+		libreadline-dev \
+		libsqlite3-dev \
+		libssl-dev \
+		make \
+		tk-dev \
+		uuid-dev \
+		wget \
+		xz-utils \
+		zlib1g-dev \
+        bzip2 \
+        ca-certificates \
+        sudo \
+        locales \
+        fonts-liberation
+
+# Configure environment
+ENV CONDA_DIR=/opt/conda \
+    SHELL=/bin/bash \
+    BASE_USER=$BASE_USER \
+    BASE_UID=$BASE_UID \
+    BASE_GID=$BASE_GID \
+    LC_ALL=en_US.UTF-8 \
+    LANG=en_US.UTF-8 \
+    LANGUAGE=en_US.UTF-8  \
+    MINICONDA_VERSION=4.7.10 \
+    MINICONDA_MD5=1c945f2b3335c7b2b15130b1b2dc5cf4 \
+    CONDA_VERSION=4.7.10
+
+# Use CONDA_DIR in a separate instruction
+ENV PATH=$CONDA_DIR/bin:$PATH \
+    HOME=/home/$BASE_USER
+
+# set the locale
+RUN echo "en_US.UTF-8 UTF-8" > /etc/locale.gen && \
+    locale-gen
+
+RUN sed -i 's/^#force_color_prompt=yes/force_color_prompt=yes/' /etc/skel/.bashrc
+
+RUN echo "auth requisite pam_deny.so" >> /etc/pam.d/su && \
+    sed -i.bak -e 's/^%admin/#%admin/' /etc/sudoers && \
+    sed -i.bak -e 's/^%sudo/#%sudo/' /etc/sudoers && \
+    echo '%sudo	ALL=(ALL:ALL) NOPASSWD:ALL' >> /etc/sudoers &&\
+    groupadd -g $BASE_GID $BASE_GROUP && \
+    useradd -m -s /bin/bash -N -u $BASE_UID -g $BASE_GID $BASE_USER && \
+    usermod -a -G sudo $BASE_USER && \
+    mkdir -p $CONDA_DIR && \
+    mkdir -p /var/src &&\
+    chown -R $BASE_USER:$BASE_GID $CONDA_DIR && \
+    chown -R $BASE_USER:$BASE_GID /var/src &&\
+    chmod -R go-w $CONDA_DIR && \
+    chmod g+w /etc/passwd
+
+
+RUN mkdir -p $HOME/.conda && \
+    chown -R $BASE_USER:$BASE_GID $HOME
+
+# From now on run all these as $BASE_USER
+USER $BASE_UID
+
+# install base conda as sonder user
+RUN cd /tmp && \
+    wget https://repo.continuum.io/miniconda/Miniconda3-${MINICONDA_VERSION}-Linux-x86_64.sh && \
+    echo "${MINICONDA_MD5} *Miniconda3-${MINICONDA_VERSION}-Linux-x86_64.sh" | md5sum -c - && \
+    /bin/bash Miniconda3-${MINICONDA_VERSION}-Linux-x86_64.sh -f -b -u -p $CONDA_DIR && \
+    rm Miniconda3-${MINICONDA_VERSION}-Linux-x86_64.sh && \
+    echo "conda ${CONDA_VERSION}" >> $CONDA_DIR/conda-meta/pinned && \
+    $CONDA_DIR/bin/conda config --system --prepend channels conda-forge && \
+    $CONDA_DIR/bin/conda config --system --set auto_update_conda false && \
+    $CONDA_DIR/bin/conda config --system --set show_channel_urls true && \
+    $CONDA_DIR/bin/conda install --quiet --yes conda && \
+    $CONDA_DIR/bin/conda update --all --quiet --yes &&\
+    conda list python | grep '^python ' | tr -s ' ' | cut -d '.' -f 1,2 | sed 's/$/.*/' >> $CONDA_DIR/conda-meta/pinned && \
+    conda clean --all -f -y && \
+    rm -rf $HOME/.cache/yarn
+
+
+
+# add source code last to avoid cache busting
+USER root
+RUN mkdir /var/src/deng-base
+ADD . /var/src/deng-base/
+RUN  chown -R $BASE_USER:$BASE_GID /var/src/deng-base
+
+
+USER $BASE_UID
+WORKDIR $HOME

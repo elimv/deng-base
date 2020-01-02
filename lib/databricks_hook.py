@@ -87,7 +87,6 @@ class DatabricksHook():
         self.databricks_password = os.getenv("DATABRICKS_PASSWORD")
         self.databricks_token = os.getenv('DATABRICKS_TOKEN')
         self.databricks_host = self.gv['default_host']
-        print('databricks token = '.format(self.databricks_token))
 
         
     @staticmethod
