@@ -59,6 +59,26 @@ class PostgresHook():
             return self.conn.execute(sql)
         except Exception as e:
             self.log.error(e)
+            raise e
+
+    def copy_expert(self, sql, filename, open=open):
+        """
+        Executes SQL using psycopg2 copy_expert method.
+        Necessary to execute COPY command without access to a superuser.
+        Note: if this method is called with a "COPY FROM" statement and
+        the specified input file does not exist, it creates an empty
+        file and no data is loaded, but the operation succeeds.
+        So if users want to be aware when the input file does not exist,
+        they have to check its existence by themselves.
+        """
+        if not os.path.isfile(filename):
+            with open(filename, 'w'):
+                pass
+
+        with open(filename, 'r+') as file:
+            self.conn.copy_expert(sql, file)
+            file.truncate(file.tell())
+            self.conn.commit()
 
     def df_to_table(self, df, database, schema, table_name, columns):
         df = self._prepare_df_for_write(df, columns)
