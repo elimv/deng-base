@@ -14,6 +14,7 @@ from sqlalchemy import text
 
 class SonderSnowflake:
     """Base class for interfacing with Snowflake"""
+
     def __init__(self,
                  user=None,
                  account=None,
@@ -135,8 +136,14 @@ class SonderSnowflake:
                    tablename=table_schema['tablename'])
         self.execute(sql)
 
-    def query_to_df(self, query, **kwargs):
-        return pd.read_sql_query(query, self.ctx, **kwargs)
+    def query_to_df(self, query, column_name_tolower=False, **kwargs):
+        df = pd.read_sql_query(query, self.ctx, **kwargs)
+
+        if column_name_tolower:
+            columns_lower = {c: c.lower() for c in df.columns}
+            df.rename(columns=columns_lower, inplace=True)
+
+        return df
 
     def query_to_csv(self,
                      table_schema,
@@ -280,10 +287,10 @@ class SonderSnowflake:
     def create_snowflake_account(self, firstname, lastname, login, role):
         firstname = firstname.upper().strip()
         lastname = lastname.upper().strip()
-        #username = f'{firstname}_{lastname}'
+        # username = f'{firstname}_{lastname}'
         username = '{}_{}'.format(firstname, lastname)
         login = login.upper()
-        #displayname = f'{firstname} {lastname}'
+        # displayname = f'{firstname} {lastname}'
         displayname = '{} {}'.format(firstname, lastname)
         success = False
         """
@@ -291,14 +298,14 @@ class SonderSnowflake:
         """
         query = 'USE ROLE ACCOUNTADMIN'
         self.execute(query)
-        #query = f"""SHOW USERS like '{username}'"""
+        # query = f"""SHOW USERS like '{username}'"""
         query = """SHOW USERS like '{}'""".format(username)
         rows = self.ret_query(query)
         if len(rows) > 0:
             self.log.error(
                 'Username {} already exists! Skipping account creation!'.format(username)
             )
-            #TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
+            # TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
         else:
             self.log.info('Creating a new account for {}!'.format(username))
             # query = f'''CREATE USER "{username}" PASSWORD = null LOGIN_NAME = "{login}"
@@ -318,7 +325,7 @@ class SonderSnowflake:
                 self.log.error(
                     'Could not create a new account for {}!'.format(username))
                 return success
-        #query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
+        # query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
         query = '''GRANT ROLE "{}" TO USER "{}"'''.format(role, username)
         try:
             self.execute(query)
