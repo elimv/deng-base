@@ -12,6 +12,19 @@ from snowflake.sqlalchemy import URL
 from sqlalchemy import text
 
 
+DEFAULT_FILE_FORMAT = """
+            TYPE = CSV
+            COMPRESSION = GZIP
+            ESCAPE_UNENCLOSED_FIELD = NONE
+            ESCAPE = NONE
+            FIELD_DELIMITER = ','
+            ENCODING = 'UTF-8'
+            DATE_FORMAT=AUTO
+            TIME_FORMAT=AUTO
+            SKIP_HEADER=1
+            TRIM_SPACE=TRUE
+            FIELD_OPTIONALLY_ENCLOSED_BY='\\042' """
+
 class SonderSnowflake:
     """Base class for interfacing with Snowflake"""
     def __init__(self,
@@ -138,57 +151,13 @@ class SonderSnowflake:
     def query_to_df(self, query, **kwargs):
         return pd.read_sql_query(query, self.ctx, **kwargs)
 
-    def create_file_format(self,
-                           format_name,
-                           file_type='CSV',
-                           compression='GZIP',
-                           escape_unenclosed_field='NONE',
-                           escape='NONE',
-                           field_delimeter=',',
-                           encoding='UTF-8',
-                           date_format='AUTO',
-                           time_format='AUTO',
-                           skip_header=1,
-                           trim_space=True,
-                           field_optionally_enclosed_by='\\042',
-                           optional_string):
-        format_query = """
-            CREATE FILE FORMAT IF NOT EXISTS {format_name}
-            TYPE = {file_type}
-            COMPRESSION='{compression}
-            ESCAPE_UNENCLOSED_FIELD = {escape_unenclosed_field}
-            ESCAPE = {escape}
-            FIELD_DELIMITER ={field_delimeter}
-            ENCODING={encoding}
-            DATE_FORMAT={date_format}
-            TIME_FORMAT={time_format}
-            SKIP_HEADER={skip_header}
-            TRIM_SPACE={trim_space}
-            FIELD_OPTIONALLY_ENCLOSED_BY={ield_optionally_enclosed_by}
-            {optional_string}
-            """.format(format_name=format_name,
-                       file_type=file_type,
-                       compression=compression,
-                       escape_unenclosed_field=escape_unenclosed_field,
-                       escape=escape,
-                       field_delimeter=field_delimeter,
-                       encoding=encoding,
-                       date_format=date_format,
-                       time_format=time_format,
-                       skip_header=skip_header,
-                       trim_space=trim_space,
-                       field_optionally_enclosed_by=field_optionally_enclosed_by
-                       optional_string=optional_string
-                )
-        self.execute(format_query)
-
     def query_to_csv(self,
                      table_schema,
                      s3_location='data_staging/query_to_csv',
                      aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
                      aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                      aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
-                     file_format=create_file_format(default)):
+                     file_format=DEFAULT_FILE_FORMAT):
         execution_ts = str(datetime.now().timestamp())
         execution_date = datetime.now().strftime("%Y-%m-%d")
         s3_key = "{}/{}/{}_{}.gz".format(s3_location, execution_date,
@@ -226,7 +195,7 @@ class SonderSnowflake:
                          aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
                          aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                          aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
-                         file_format=create_file_format(default, compression='NONE')):
+                         file_format=DEFAULT_FILE_FORMAT):
         load_query = """
         copy into {database}.{schema}.{tablename}
         from 's3://{s3_bucket}/{s3_key}'
