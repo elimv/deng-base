@@ -2,6 +2,7 @@ import pandas as pd
 from base import Base
 from jinja2 import Template
 import sqlalchemy
+import os
 
 
 class PostgresHook():
@@ -76,9 +77,12 @@ class PostgresHook():
                 pass
 
         with open(filename, 'r+') as file:
-            self.conn.copy_expert(sql, file)
-            file.truncate(file.tell())
-            self.conn.commit()
+            connection = self.conn.raw_connection()
+            cur = connection.cursor()
+            cur.copy_expert(sql, file)
+            connection.commit()
+            cur.close()
+            connection.close()
 
     def df_to_table(self, df, database, schema, table_name, columns):
         df = self._prepare_df_for_write(df, columns)
