@@ -14,7 +14,6 @@ from sqlalchemy import text
 
 DEFAULT_FILE_FORMAT = """
             TYPE = CSV
-            COMPRESSION = GZIP
             ESCAPE_UNENCLOSED_FIELD = NONE
             ESCAPE = NONE
             FIELD_DELIMITER = ','
@@ -164,7 +163,8 @@ class SonderSnowflake:
                      aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
                      aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                      aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
-                     file_format=DEFAULT_FILE_FORMAT):
+                     file_format=DEFAULT_FILE_FORMAT,
+                     compression="COMPRESSION = 'GZIP'"):
         execution_ts = str(datetime.now().timestamp())
         execution_date = datetime.now().strftime("%Y-%m-%d")
         s3_key = "{}/{}/{}_{}.gz".format(s3_location, execution_date,
@@ -184,7 +184,8 @@ class SonderSnowflake:
                 {select_query}
             )
             credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key} aws_token='{aws_session_token}' aws_token='{aws_session_token}')
-            file_format = ({file_format})
+            file_format = ({file_format}
+                           {compression})
             single=true
             overwrite=true;
         """.format(s3_key=s3_key,
@@ -192,7 +193,8 @@ class SonderSnowflake:
                    aws_key_id=aws_key_id,
                    aws_secret_key=aws_secret_key,
                    aws_session_token=aws_session_token,
-                   file_format=file_format)
+                   file_format=file_format,
+                   compression=compression)
         self.execute(unload_query)
 
     def load_csv_from_s3(self,
@@ -202,12 +204,14 @@ class SonderSnowflake:
                          aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
                          aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                          aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
-                         file_format=DEFAULT_FILE_FORMAT):
+                         file_format=DEFAULT_FILE_FORMAT,
+                         compression="COMPRESSION='NONE'"):
         load_query = """
         copy into {database}.{schema}.{tablename}
         from 's3://{s3_bucket}/{s3_key}'
         credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
-        file_format=({file_format})
+        file_format=({file_format}
+                    {compression})
         """.format(database=table_schema['database'],
                    schema=table_schema['schema'],
                    tablename=table_schema['tablename'],
@@ -216,7 +220,8 @@ class SonderSnowflake:
                    aws_key_id=aws_key_id,
                    aws_secret_key=aws_secret_key,
                    aws_session_token=aws_session_token,
-                   file_format=file_format
+                   file_format=file_format,
+                   compression=compression
                    )
         self.log.info(load_query)
         self.execute(load_query)
