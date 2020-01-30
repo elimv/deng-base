@@ -17,12 +17,7 @@ DEFAULT_FILE_FORMAT = """
             ESCAPE_UNENCLOSED_FIELD = NONE
             ESCAPE = NONE
             FIELD_DELIMITER = ','
-            ENCODING = 'UTF-8'
-            DATE_FORMAT=AUTO
-            TIME_FORMAT=AUTO
-            SKIP_HEADER=1
-            TRIM_SPACE=TRUE
-            FIELD_OPTIONALLY_ENCLOSED_BY='\\042' """
+            ENCODING = 'UTF-8' """
 
 class SonderSnowflake:
     """Base class for interfacing with Snowflake"""
@@ -201,17 +196,25 @@ class SonderSnowflake:
                          table_schema,
                          s3_bucket,
                          s3_key,
+                         date_format='AUTO',
+                         time_format='AUTO',
+                         compression='NONE',
                          aws_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
                          aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                          aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
                          file_format=DEFAULT_FILE_FORMAT,
-                         compression="COMPRESSION='NONE'"):
+                         addl_file_format="""SKIP_HEADER=1
+                                            TRIM_SPACE=TRUE
+                                            FIELD_OPTIONALLY_ENCLOSED_BY='\\042'"""):
         load_query = """
         copy into {database}.{schema}.{tablename}
         from 's3://{s3_bucket}/{s3_key}'
         credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
         file_format=({file_format}
-                    {compression})
+                    COMPRESSION={compression}
+                    DATE_FORMAT={date_format}
+                    TIME_FORMAT={time_format}
+                    {addl_file_format})
         """.format(database=table_schema['database'],
                    schema=table_schema['schema'],
                    tablename=table_schema['tablename'],
@@ -221,7 +224,10 @@ class SonderSnowflake:
                    aws_secret_key=aws_secret_key,
                    aws_session_token=aws_session_token,
                    file_format=file_format,
-                   compression=compression
+                   compression=compression,
+                   date_format=date_format,
+                   time_format=time_format,
+                   addl_file_format=addl_file_format
                    )
         self.log.info(load_query)
         self.execute(load_query)
