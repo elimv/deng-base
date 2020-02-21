@@ -135,7 +135,7 @@ class DatabricksHook():
                 self.log.info('View run status, Spark UI, and self.logs at %s',
                               run_page_url)
                 self.log.info('Sleeping for 60 seconds.')
-                time.sleep(60)
+                sleep(60)
 
     def _do_api_call(self, endpoint_info, json):
         """
