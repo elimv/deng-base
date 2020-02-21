@@ -3,6 +3,8 @@ from base import Base
 from jinja2 import Template
 import sqlalchemy
 import os
+import psycopg2
+from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 
 
 class PostgresHook():
@@ -112,3 +114,9 @@ class PostgresHook():
                     if_not_exists=if_not_exists)
         print(sql)
         self.execute(sql)
+
+    def _vacuum(self, sql_vacuum):
+        connection = self.conn.raw_connection()
+        connection.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+        cursor = connection.cursor()
+        cursor.execute(sql_vacuum)
