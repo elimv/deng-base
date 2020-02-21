@@ -88,7 +88,6 @@ class DatabricksHook():
         self.databricks_token = os.getenv('DATABRICKS_TOKEN')
         self.databricks_host = self.gv['default_host']
 
-        
     @staticmethod
     def _parse_host(host):
         """
@@ -110,6 +109,33 @@ class DatabricksHook():
         else:
             # In this case, host = xx.cloud.databricks.com
             return host
+
+    def _handle_databricks_operator_execution(self, run_id):
+        """
+        Handles the Airflow + Databricks lifecycle logic for a Databricks operator
+        """
+        run_page_url = self.get_run_page_url(run_id)
+        self.log.info('View run status, Spark UI, and self.logs at %s',
+                      run_page_url)
+        while True:
+            run_state = self.get_run_state(run_id)
+            if run_state.is_terminal:
+                if run_state.is_successful:
+                    self.log.info('Job is completed successfully.')
+                    self.log.info(
+                        'View run status, Spark UI, and self.logs at %s',
+                        run_page_url)
+                    return
+                else:
+                    error_message = 'Job failed with terminal state: {s}'.format(
+                        s=run_state)
+                    raise Exception(error_message)
+            else:
+                self.log.info('in run state: %s', run_state)
+                self.log.info('View run status, Spark UI, and self.logs at %s',
+                              run_page_url)
+                self.log.info('Sleeping for 60 seconds.')
+                time.sleep(60)
 
     def _do_api_call(self, endpoint_info, json):
         """
@@ -184,7 +210,9 @@ class DatabricksHook():
         :rtype: str
         """
         response = self._do_api_call(RUN_NOW_ENDPOINT, json)
-        return response['run_id']
+        run_id = response['run_id']
+        self._handle_databricks_operator_execution(run_id)
+        return run_id
 
     def submit_run(self, json):
         """
