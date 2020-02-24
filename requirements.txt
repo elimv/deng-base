@@ -1,7 +1,7 @@
 boto3
 sqlalchemy
 psycopg2
-requests
+requests==2.22.0 #TO-DO : unpin version once release stable
 configparser
 unidecode
 jinja2
