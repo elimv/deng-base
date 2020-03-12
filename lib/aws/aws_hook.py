@@ -30,6 +30,7 @@ class AwsHook():
             os.environ['AWS_ACCESS_KEY_ID'] = creds[0]
             os.environ['AWS_SECRET_ACCESS_KEY'] = creds[1]
             os.environ['AWS_SESSION_TOKEN'] = creds[2]
+            os.environ['AWS_DEFAULT_REGION'] = creds[3]
 
     def _get_credentials(self, region_name, endpoint_url=None):
 

@@ -25,7 +25,8 @@ class Asana:
             aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
             aws_default_region=os.environ['AWS_DEFAULT_REGION'])
         personal_access_token = json.loads(
-            sm.get_secret(self.gv['asana_access_token']))[self.gv['asana_access_token']]
+            sm.get_secret(
+                self.gv['asana_access_token']))[self.gv['asana_access_token']]
         self.url = Asana.API_BASE_URL
         self.headers = {
             'authorization': 'Bearer ' + personal_access_token,
@@ -71,7 +72,8 @@ class Asana:
 
     def tasks_search(self, query_string):
         """search asana tasks"""
-        url = self.url + '/workspaces/%s/tasks/search?%s' % (Asana.SONDER_GID, query_string)
+        url = self.url + '/workspaces/%s/tasks/search?%s' % (Asana.SONDER_GID,
+                                                             query_string)
         response = requests.request("GET", url, headers=self.headers)
         # print(response.json)
         return response.json()
@@ -94,7 +96,8 @@ class Asana:
         values = {'gid': task_gid}
         if task_data_fields:
             for data_field in task_data_fields:
-                cleansed_field = str(task['data'][data_field]).replace('"', '').replace("'", "")
+                cleansed_field = str(task['data'][data_field]).replace(
+                    '"', '').replace("'", "")
                 values.update({data_field: cleansed_field})
         for field in task['data']['custom_fields']:
             field_name = self.ret_cleansed_name(field['name'].lower())
@@ -107,12 +110,14 @@ class Asana:
                     if field['enum_value']['name'] is None:
                         values[field_name] = ''
                     else:
-                        values[field_name] = field['enum_value']['name'].replace('"', '').replace("'", "")
+                        values[field_name] = field['enum_value'][
+                            'name'].replace('"', '').replace("'", "")
             elif 'text_value' in field.keys():
                 if field['text_value'] is None:
                     values[field_name] = ''
                 else:
-                    values[field_name] = field['text_value'].replace('"', '').replace("'", "")
+                    values[field_name] = field['text_value'].replace(
+                        '"', '').replace("'", "")
             else:
                 values[field_name] = ''
             if values[field_name] is None:
@@ -135,9 +140,13 @@ class Asana:
     def add_comment(self, task_gid, comment):
         """add a comment to the task"""
         url = self.url + '/tasks/%s/stories' % task_gid
-        payload = '{"data": {"text": "%s"}}' % comment.replace('"', '').strip("\n")
+        payload = '{"data": {"text": "%s"}}' % comment.replace('"',
+                                                               '').strip("\n")
         # print(payload)
-        response = requests.request("POST", url, data=payload, headers=self.headers)
+        response = requests.request("POST",
+                                    url,
+                                    data=payload,
+                                    headers=self.headers)
         # print(response.json())
         return response.json()
 
@@ -145,8 +154,10 @@ class Asana:
         """set task status to completed"""
         url = self.url + '/tasks/%s' % task_gid
         payload = '{"data": {"completed": true}}'
-        response = requests.request("PUT", url, data=payload, headers=self.headers)
+        response = requests.request("PUT",
+                                    url,
+                                    data=payload,
+                                    headers=self.headers)
         # response = requests.request("PUT", url, headers=self.headers)
         print(response.json())
         return response.json()
-
