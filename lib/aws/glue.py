@@ -1,17 +1,14 @@
-from aws import Aws
+from aws_hook import AwsHook
 import boto3
 
 
-class Glue(Aws):
+class Glue(AwsHook):
     """ Wrapper for commonly used Glue tasks"""
 
     csv_serialization_lib = 'org.apache.hadoop.hive.serde2.OpenCSVSerde'
 
-    def __init__(self, aws_access_key_id=None, aws_secret_access_key=None, aws_default_region=None):
-        Aws.__init__(self, aws_access_key_id, aws_secret_access_key, aws_default_region)
-        self.client = boto3.client(service_name="glue", region_name=self.aws_default_region,
-                                   aws_access_key_id=self.aws_access_key_id,
-                                   aws_secret_access_key=self.aws_secret_access_key)
+    def __init__(self, **kwargs):
+        self.client = self.get_client_type("glue")
 
     def get_crawler(self, crawler_name):
         """get crawler info"""
@@ -41,18 +38,19 @@ class Glue(Aws):
 
     def get_tables(self, database, expression=''):
         """return list of all tables in database"""
-        response = self.client.get_tables(
-            DatabaseName=database,
-            Expression=expression
-        )
+        response = self.client.get_tables(DatabaseName=database,
+                                          Expression=expression)
         return response['TableList']
 
     def get_table(self, database, table_name, catalog_id=None):
         """return all metadata about table"""
         if catalog_id:
-            return self.client.get_table(CatalogId=catalog_id, DatabaseName=database, Name=table_name)
+            return self.client.get_table(CatalogId=catalog_id,
+                                         DatabaseName=database,
+                                         Name=table_name)
         else:
-            return self.client.get_table(DatabaseName=database, Name=table_name)
+            return self.client.get_table(DatabaseName=database,
+                                         Name=table_name)
 
     def ret_table_fields(self, database, table_name, catalog_id):
         """return as list of hash columns metadata about table"""
@@ -68,8 +66,7 @@ class Glue(Aws):
             Description=crawler['description'],
             Targets=crawler['targets'],
             SchemaChangePolicy=crawler['schema_change_policy'],
-            Configuration=crawler['configuration']
-        )
+            Configuration=crawler['configuration'])
 
     def delete_crawler(self, crawler):
         """delete Glue crawler"""
@@ -77,10 +74,7 @@ class Glue(Aws):
 
     def get_table_details(self, dbname, table_name):
         """retrieve table details"""
-        response = self.client.get_table(
-            DatabaseName=dbname,
-            Name=table_name
-        )
+        response = self.client.get_table(DatabaseName=dbname, Name=table_name)
         #print(response)
         # for key, value in response.items():
         #     print(key + '\t' + str(value))
@@ -107,10 +101,7 @@ class Glue(Aws):
                 'separatorChar': ','
             }
         }
-        response = self.client.update_table(
-            DatabaseName=dbname,
-            TableInput=table_details
-        )
+        response = self.client.update_table(DatabaseName=dbname,
+                                            TableInput=table_details)
         print(response)
         return response
-
