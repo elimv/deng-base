@@ -9,13 +9,15 @@ class Aws:
     def __init__(self,
                  aws_access_key_id=None,
                  aws_secret_access_key=None,
-                 aws_default_region=None):
+                 aws_default_region=None,
+                 aws_session_token=None):
         self.base = Base("aws")
         self.gv = self.base.config
         self.log = self.base.logger
 
         self.aws_access_key_id = aws_access_key_id
         self.aws_secret_access_key = aws_secret_access_key
+        self.aws_session_token = aws_session_token
 
         # print("Temporary1: " + self.aws_access_key_id)
         # print("Temporary2: " + self.aws_secret_access_key)
@@ -39,4 +41,5 @@ class Aws:
         export_env_vars = export_env_vars + "export AWS_ACCESS_KEY_ID=%s;\n" % self.aws_access_key_id
         export_env_vars = export_env_vars + "export SECRET_ACCESS_KEY=%s;\n" % self.aws_secret_access_key
         export_env_vars = export_env_vars + "export AWS_DEFAULT_REGION=%s;\n" % self.aws_default_region
+        export_env_vars = export_env_vars + "export AWS_SESSION_TOKEN=%s;\n" % self.aws_session_token
         return export_env_vars
