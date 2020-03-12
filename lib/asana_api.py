@@ -23,7 +23,8 @@ class Asana:
         sm = SecretsManager(
             aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
             aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
-            aws_default_region=os.environ['AWS_DEFAULT_REGION'])
+            aws_default_region=os.environ['AWS_DEFAULT_REGION'],
+            aws_session_token=os.environ['AWS_SESSION_TOKEN'])
         personal_access_token = json.loads(
             sm.get_secret(
                 self.gv['asana_access_token']))[self.gv['asana_access_token']]
