@@ -2,9 +2,7 @@ from base import Base
 import os
 import re
 import json
-from secrets_manager import SecretsManager
 import requests
-from aws import Aws
 
 
 class Asana:
@@ -13,21 +11,12 @@ class Asana:
     API_BASE_URL = "https://app.asana.com/api/1.0"
     SONDER_GID = '14435158881936'  # onesonder
 
-    def __init__(self):
+    def __init__(self, access_token):
         self.base = Base("asana")
         self.gv = self.base.config
         self.log = self.base.logger
 
-        self.aws = Aws()
-        # get password from Secrets manager
-        sm = SecretsManager(
-            aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-            aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
-            aws_default_region=os.environ['AWS_DEFAULT_REGION'],
-            aws_session_token=os.environ['AWS_SESSION_TOKEN'])
-        personal_access_token = json.loads(
-            sm.get_secret(
-                self.gv['asana_access_token']))[self.gv['asana_access_token']]
+        personal_access_token = access_token
         self.url = Asana.API_BASE_URL
         self.headers = {
             'authorization': 'Bearer ' + personal_access_token,
