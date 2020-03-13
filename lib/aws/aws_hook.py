@@ -48,6 +48,9 @@ class AwsHook():
                               config=config,
                               verify=self.verify)
 
+    def get_caller_identity(self):
+        return self.get_client_type("sts").get_caller_identity()
+
     def get_resource_type(self, resource_type, region_name=None, config=None):
         """ Get the underlying boto3 resource using boto3 session"""
         session, endpoint_url = self._get_credentials(region_name)
