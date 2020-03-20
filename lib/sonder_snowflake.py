@@ -342,13 +342,13 @@ class SonderSnowflake:
         success = True
         return success
 
-    def list_tables(self, schema='public'):
+    def list_tables(self, schema='public', database=None):
         schema_upper = schema.upper()
         query = """
         select table_name
-        from information_schema.tables
+        from {database}.information_schema.tables
         where table_schema = '{schema_upper}'
-        """.format(schema_upper=schema_upper)
+        """.format(database=database or self.database, schema_upper=schema_upper)
         res = self.execute(query)
         if res:
             tables = [row[0] for row in res]
