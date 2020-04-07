@@ -120,3 +120,7 @@ class PostgresHook():
         connection.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
         cursor = connection.cursor()
         cursor.execute(sql_vacuum)
+
+
+    def dispose(self):
+        self.conn.dispose()
