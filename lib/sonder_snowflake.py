@@ -203,17 +203,17 @@ class SonderSnowflake:
                          aws_secret_key=os.getenv('AWS_SECRET_ACCESS_KEY'),
                          aws_session_token=os.getenv('AWS_SESSION_TOKEN'),
                          file_format=DEFAULT_FILE_FORMAT,
-                         addl_file_format="""SKIP_HEADER=1
-                                            TRIM_SPACE=TRUE
+                         addl_file_format="""SKIP_HEADER=1,
+                                            TRIM_SPACE=TRUE,
                                             FIELD_OPTIONALLY_ENCLOSED_BY='\\042'"""):
         load_query = """
         copy into {database}.{schema}.{tablename}
         from 's3://{s3_bucket}/{s3_key}'
         credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
-        file_format=({file_format}
-                    COMPRESSION={compression}
-                    DATE_FORMAT={date_format}
-                    TIME_FORMAT={time_format}
+        file_format=(FORMAT_NAME={file_format},
+                    COMPRESSION={compression},
+                    DATE_FORMAT={date_format},
+                    TIME_FORMAT={time_format},
                     {addl_file_format})
         """.format(database=table_schema['database'],
                    schema=table_schema['schema'],
