@@ -5,6 +5,7 @@ from jinja2 import Template
 SPECIAL_TYPES = ["ARRAY", "JSONB"]
 DATABASE = {
     'dwh': 'redshift',
+    'dwh_dev': 'redshift',
     'prod': 'postgres',
     'flatbook_staging': 'postgres',
     'airdna': 'redshift',
