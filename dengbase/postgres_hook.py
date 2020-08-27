@@ -1,9 +1,8 @@
 import pandas as pd
-from base import Base
+from dengbase.base import Base
 from jinja2 import Template
 import sqlalchemy
 import os
-import psycopg2
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 
 

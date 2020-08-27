@@ -3,8 +3,8 @@ Fork of https://github.com/apache/airflow/blob/master/airflow/contrib/operators/
 '''
 
 import os
-from base import Base
-from ssh_hook import SSHHook
+from dengbase.base import Base
+from dengbase.ssh_hook import SSHHook
 
 
 class SFTPOperation:
@@ -21,7 +21,7 @@ class SFTPHook():
     :type ssh_hook: ssh_hook
     :param remote_host: remote host to connect (templated)
         Nullable. If provided, it will replace the `remote_host` which was
-        defined in `ssh_hook` 
+        defined in `ssh_hook`
     :type remote_host: str
     :param local_filepath: local file path to get or put. (templated)
     :type local_filepath: str

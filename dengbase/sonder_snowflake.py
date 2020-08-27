@@ -1,8 +1,7 @@
-from base import Base
+from dengbase.base import Base
 import re
 import os
 import csv
-import json
 import pandas as pd
 import snowflake.connector
 from jinja2 import Template
@@ -163,7 +162,7 @@ class SonderSnowflake:
         execution_ts = str(datetime.now().timestamp())
         execution_date = datetime.now().strftime("%Y-%m-%d")
         s3_key = "{}/{}/{}_{}.gz".format(s3_location, execution_date,
-                                         tablename, execution_ts)
+                                         table_schema['tablename'], execution_ts)
         select_query = Template("""
         select ({% for c in columns %}
             {{ c[0] }} {{ c[1] }}{% if not loop.last %}, {% endif %}{% endfor %}

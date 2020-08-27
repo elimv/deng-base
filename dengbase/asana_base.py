@@ -1,7 +1,6 @@
-from abc import ABC, abstractmethod
 import asana
-from logger import logger
-import os
+from dengbase.logger import logger
+import json
 
 
 class AsanaBase:
@@ -106,5 +105,5 @@ class AsanaBase:
                 logger.warning(
                     "Custom field of type neither text nor enum found for following!"
                 )
-                print_(json.dumps(custom_field, indent=4))
+                print(json.dumps(custom_field, indent=4))
         return custom_field_to_value

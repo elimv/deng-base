@@ -9,7 +9,7 @@ import io
 import re
 from functools import wraps
 from urllib.parse import urlparse
-from aws_hook import AwsHook
+from dengbase.aws.aws_hook import AwsHook
 from botocore.exceptions import ClientError
 from io import StringIO, BytesIO
 

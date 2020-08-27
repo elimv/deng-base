@@ -1,7 +1,7 @@
 import boto3
 import re
 import os
-from aws import Aws
+from dengbase.aws.aws import Aws
 from itertools import groupby
 
 

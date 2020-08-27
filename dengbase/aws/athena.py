@@ -1,4 +1,4 @@
-from aws import Aws
+from dengbase.aws.aws import Aws
 import boto3
 import time
 import datetime
