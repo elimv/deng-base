@@ -30,6 +30,7 @@ class Base:
                         logging_max_bytes=102400000,
                         logging_backup_count=7):
         # create file handler
+        Path(logging_file).parent.mkdir(exist_ok=True, parents=True)
         logger = logging.getLogger(os.path.basename(__file__))
         if not len(logger.handlers):
             logger.setLevel(logging.DEBUG)

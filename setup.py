@@ -8,6 +8,7 @@ setup(name='dengbase',
       author='Data Engineering',
       author_email='data-eng-alerts-all@sonder.com',
       packages=find_packages(exclude=["*.tests", "*.tests.*", "tests.*", "tests"]),
+      include_package_data=True,
       python_requires='>=3.7',
       install_requires=[
         # https://github.com/fishtown-analytics/dbt/issues/2544

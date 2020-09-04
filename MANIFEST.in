@@ -1,0 +1,2 @@
+include dengbase/conf/prod/application.cnf
+include dengbase/conf/dev/application.cnf
