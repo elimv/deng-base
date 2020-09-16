@@ -6,7 +6,7 @@ import time
 import os
 import traceback
 from oauth2client import client
-from base import Base
+from dengbase.base import Base
 from googleapiclient import discovery, http
 
 

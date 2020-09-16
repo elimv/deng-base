@@ -9,13 +9,14 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.header import Header
 from email.mime.application import MIMEApplication
+from pathlib import Path
 
 
 class Base:
     """Base components: configuration, logging, decryption, metric"""
 
-    BASE_DIR = "/var/src/deng-base"
-    LOGGING_FILE = BASE_DIR + "/for_sonder_deng.log"
+    BASE_DIR = str(Path(__file__).resolve().parent)
+    LOGGING_FILE = "/var/src/deng-base/for_sonder_deng.log"
 
     def __init__(self, config_section=None, config_file=None):
         """ constructor class"""
@@ -29,6 +30,7 @@ class Base:
                         logging_max_bytes=102400000,
                         logging_backup_count=7):
         # create file handler
+        Path(logging_file).parent.mkdir(exist_ok=True, parents=True)
         logger = logging.getLogger(os.path.basename(__file__))
         if not len(logger.handlers):
             logger.setLevel(logging.DEBUG)

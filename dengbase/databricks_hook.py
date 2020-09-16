@@ -7,13 +7,11 @@ operators talk to the ``api/2.0/jobs/runs/submit``
 """
 import os
 import requests
-from base import Base
+from dengbase.base import Base
 from time import sleep
 from requests.auth import AuthBase
 from urllib.parse import urlparse
 from requests import exceptions as requests_exceptions
-from secrets_manager import SecretsManager
-import json
 
 RESTART_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/restart")
 START_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/start")

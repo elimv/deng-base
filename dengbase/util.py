@@ -4,7 +4,7 @@
 import os, sys, re, time, math, random
 from datetime import datetime, timedelta
 from random import randint
-from cronexpr import CronExpression
+from dengbase.cronexpr import CronExpression
 import unicodedata
 import logging
 from unidecode import unidecode

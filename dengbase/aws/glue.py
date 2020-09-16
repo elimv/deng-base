@@ -1,5 +1,4 @@
-from aws_hook import AwsHook
-import boto3
+from dengbase.aws.aws_hook import AwsHook
 
 
 class Glue(AwsHook):

@@ -1,7 +1,8 @@
+botocore<1.14.0>=1.5.0
 boto3
 sqlalchemy
-psycopg2
-requests==2.22.0 #TO-DO : unpin version once release stable
+psycopg2-binary
+requests
 configparser
 unidecode
 jinja2
@@ -12,10 +13,10 @@ oauth2client
 enlighten
 coloredlogs
 asana
-datadog
-snowflake-connector-python==2.0.1
-asn1crypto==0.24.0
+datadog==0.30.0
+asn1crypto
 paramiko==2.6.0
 sshtunnel==0.1.5
-postgres==3.0.0
-snowflake-sqlalchemy==1.1.17
+snowflake-sqlalchemy
+snowflake-connector-python==2.0.4
+pandas

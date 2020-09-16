@@ -1,8 +1,8 @@
 import os, subprocess, re, csv
-from base import Base
+from dengbase.base import Base
 from collections import OrderedDict
 import json
-from secrets_manager import SecretsManager
+from dengbase.aws.secrets_manager import SecretsManager
 
 
 class Pgdb:

@@ -1,5 +1,5 @@
 import boto3
-from aws import Aws
+from dengbase.aws import Aws
 
 
 class Dms(Aws):

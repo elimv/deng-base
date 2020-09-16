@@ -1,7 +1,7 @@
 import os, sys, boto3
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),
                                              '../')))
-from base import Base
+from dengbase.base import Base
 
 
 class Aws:

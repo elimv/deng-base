@@ -1,7 +1,5 @@
-from base import Base
-import os
+from dengbase.base import Base
 import re
-import json
 import requests
 
 
