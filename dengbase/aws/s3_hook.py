@@ -363,7 +363,7 @@ class S3Hook(AwsHook):
         if not replace and self.check_for_key(key, bucket_name):
             raise ValueError("The key {key} already exists.".format(key=key))
 
-        extra_args = {}
+        extra_args = {'ACL': 'bucket-owner-full-control'}
         if encrypt:
             extra_args['ServerSideEncryption'] = "AES256"
 
@@ -431,7 +431,7 @@ class S3Hook(AwsHook):
         if not replace and self.check_for_key(key, bucket_name):
             raise ValueError("The key {key} already exists.".format(key=key))
 
-        extra_args = {}
+        extra_args = {'ACL': 'bucket-owner-full-control'}
         if encrypt:
             extra_args['ServerSideEncryption'] = "AES256"
 
@@ -472,7 +472,7 @@ class S3Hook(AwsHook):
         if not replace and self.check_for_key(key, bucket_name):
             raise ValueError("The key {key} already exists.".format(key=key))
 
-        extra_args = {}
+        extra_args = {'ACL': 'bucket-owner-full-control'}
         if encrypt:
             extra_args['ServerSideEncryption'] = "AES256"
 
@@ -603,7 +603,8 @@ class S3Hook(AwsHook):
         }
         response = self.get_conn().copy_object(Bucket=dest_bucket_name,
                                                Key=dest_bucket_key,
-                                               CopySource=copy_source)
+                                               CopySource=copy_source,
+                                               ACL='bucket-owner-full-control')
         return response
 
     def delete_objects(self, bucket, keys):
