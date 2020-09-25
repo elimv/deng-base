@@ -540,10 +540,13 @@ class S3Hook(AwsHook):
                     'source_bucket_key should be relative path ' +
                     'from root level, rather than a full s3:// url')
 
+        extra_args = {'ACL': 'bucket-owner-full-control'}
+
         copy_source = {'Bucket': source_bucket_name, 'Key': source_bucket_key}
         response = self.get_conn().copy(Bucket=dest_bucket_name,
                                         Key=dest_bucket_key,
-                                        CopySource=copy_source)
+                                        CopySource=copy_source,
+                                        ExtraArgs=extra_args)
         return response
 
     def copy_object(self,
