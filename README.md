@@ -1,2 +1,2 @@
 # deng-base
-Base libraries for data engineering.
+Base libraries for data engineering
