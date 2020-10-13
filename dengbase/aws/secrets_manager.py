@@ -2,7 +2,6 @@ import base64
 
 import boto3
 from botocore.exceptions import ClientError
-from dengbase.aws.aws import Aws
 
 from dengbase.aws.aws import Aws
 
