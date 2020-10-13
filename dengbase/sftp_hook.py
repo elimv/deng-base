@@ -5,7 +5,6 @@ Fork of https://github.com/apache/airflow/blob/master/airflow/contrib/operators/
 import os
 
 from dengbase.base import Base
-from dengbase.ssh_hook import SSHHook
 
 
 class SFTPOperation:

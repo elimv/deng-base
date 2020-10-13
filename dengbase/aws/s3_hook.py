@@ -12,6 +12,7 @@ from io import BytesIO, StringIO
 from urllib.parse import urlparse
 
 from botocore.exceptions import ClientError
+from dengbase.aws.aws_hook import AwsHook
 
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.logger import logger

@@ -1,10 +1,3 @@
-"""
-Fork of : https://github.com/apache/airflow/blob/master/airflow/contrib/hooks/databricks_hook.py
-Databricks hook.
-This hook enable the submitting and running of jobs to the Databricks platform. Internally the
-operators talk to the ``api/2.0/jobs/runs/submit``
-`endpoint <https://docs.databricks.com/api/latest/jobs.html#runs-submit>`_.
-"""
 import os
 from time import sleep
 from urllib.parse import urlparse

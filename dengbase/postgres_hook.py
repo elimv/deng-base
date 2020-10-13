@@ -18,21 +18,11 @@ class PostgresHook:
         self.login = kwargs.pop("login", None)
         self.password = kwargs.pop("password", None)
         self.port = kwargs.pop("port", None)
-        conn_args = dict(
-            host=self.host,
-            user=self.login,
-            password=self.password,
-            dbname=self.schema,
-            port=self.port,
-        )
-        postgres_url = "postgresql://{user}:{password}@{host}:{port}/{schema}".format(
-            user=self.login,
-            password=self.password,
-            host=self.host,
-            schema=self.schema,
-            port=self.port,
-        )
-        self.conn = self.get_db_engine(postgres_url)
+        self.conn = self.get_db_engine(self.url)
+
+    @property
+    def url(self):
+        return f"postgresql://{self.login}:{self.password}@{self.host}:{self.port}/{self.schema}"
 
     def _prepare_df_for_write(self, df, columns):
         target_columns = columns
@@ -58,7 +48,7 @@ class PostgresHook:
                 "keepalives_idle": 60,
                 "keepalives_interval": 60,
             },
-            **kwargs
+            **kwargs,
         )
 
     def execute(self, sql, commit=False):

@@ -18,22 +18,67 @@ from pathlib import Path
 class Base:
     """Base components: configuration, logging, decryption, metric"""
 
-    BASE_DIR = str(Path(__file__).resolve().parent)
-    LOGGING_FILE = "/var/src/deng-base/for_sonder_deng.log"
-
-    def __init__(self, config_section=None, config_file=None):
+    def __init__(
+        self,
+        config_section=None,
+        config_file=None,
+        logging_file=None,
+        base_dir=None,
+    ):
         """ constructor class"""
-        if config_section is not None:
-            self.config = self.__load_config__(config_section, config_file)
-        self.baseconfig = self.__load_config__("baseconfig")
-        self.logger = self.__set_logging__(Base.LOGGING_FILE)
+        self.logging_file = logging_file
+
+        if base_dir is None:
+            self.base_dir = str(Path(__file__).resolve().parent)
+        else:
+            self.base_dir = base_dir
+
+        self.config_section = config_section
+        self.config_file = config_file
+        self._config = None
+        self._baseconfig = None
+
+        if logging_file is None:
+            self.logging_file = "/var/src/deng-base/for_sonder_deng.log"
+        else:
+            self.logging_file = logging_file
+
+        self._logger = None
+
+    @property
+    def baseconfig(self):
+        if self.base_confing is None:
+            baseconfig = self.__load_config__("baseconfig")
+        else:
+            baseconfig = self._baseconfig
+        return baseconfig
+
+    @property
+    def logger(self):
+        if self._logger is None:
+            logger = self.__set_logging__(self.logging_file)
+        else:
+            logger = self._logger
+        return logger
+
+    @property
+    def config(self):
+        if self._config:
+            config = self._config
+        elif self._config is None and self.config_section:
+            config = self.__load_config__(self.config_section, self.config_file)
+            self._config = config
+        else:
+            raise ValueError("config is only set when config sectiohn is set")
+
+        return config
 
     @staticmethod
     def __set_logging__(
         logging_file, logging_max_bytes=102400000, logging_backup_count=7
     ):
         # create file handler
-        Path(logging_file).parent.mkdir(exist_ok=True, parents=True)
+        Path(logging_file).parent.mkdir(parents=True, exist_ok=True)
         logger = logging.getLogger(os.path.basename(__file__))
         if not len(logger.handlers):
             logger.setLevel(logging.DEBUG)
@@ -106,7 +151,7 @@ class Base:
             conf_files = "single"
         else:
             ### scenario 2: directory contains config files
-            app_specific_conf_dir = Base.BASE_DIR + "/conf/%s/%s" % (
+            app_specific_conf_dir = self.base_dir + "/conf/%s/%s" % (
                 os.environ["CONFIG_ENV"],
                 config_section.replace(".py", ""),
             )
@@ -114,7 +159,7 @@ class Base:
                 conf_files = "multiple"
             else:
                 ### scenario 3: same-name conf file exists
-                app_specific_conf_file = Base.BASE_DIR + "/conf/%s/%s" % (
+                app_specific_conf_file = self.base_dir + "/conf/%s/%s" % (
                     os.environ["CONFIG_ENV"],
                     config_section.replace(".py", ".cnf"),
                 )
@@ -123,7 +168,7 @@ class Base:
                     conf_files = "single"
                 else:
                     ### scenario 4: default to application.cnf
-                    config_file = Base.BASE_DIR + "/conf/%s/application.cnf" % (
+                    config_file = self.base_dir + "/conf/%s/application.cnf" % (
                         os.environ["CONFIG_ENV"]
                     )
                     conf_files = "single"
