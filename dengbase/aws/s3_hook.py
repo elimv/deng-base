@@ -13,6 +13,8 @@ from dengbase.aws.aws_hook import AwsHook
 from botocore.exceptions import ClientError
 from io import StringIO, BytesIO
 
+from dengbase.logger import logger
+
 
 class S3Hook(AwsHook):
     """
@@ -54,7 +56,7 @@ class S3Hook(AwsHook):
             self.get_conn().head_bucket(Bucket=bucket_name)
             return True
         except ClientError as e:
-            self.log.info(e.response["Error"]["Message"])
+            logger.info(e.response["Error"]["Message"])
             return False
 
     def get_bucket(self, bucket_name=None):
@@ -209,7 +211,7 @@ class S3Hook(AwsHook):
             self.get_conn().head_object(Bucket=bucket_name, Key=key)
             return True
         except ClientError as e:
-            self.log.info(e.response["Error"]["Message"])
+            logger.info(e.response["Error"]["Message"])
             return False
 
     def get_key(self, key, bucket_name=None):
