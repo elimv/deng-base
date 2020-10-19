@@ -10,6 +10,7 @@ class Athena(Aws):
 
     DEFAULT_QUERY_MAX_RESULTS = 1000
     FAST_QUERY_LIMIT_SECONDS = 3600
+    SLEEP_DURATION = 2
 
     def __init__(
         self,
@@ -82,7 +83,7 @@ class Athena(Aws):
                 return None
             else:
                 ### query is in RUNNING or QUEUED state
-                time.sleep(2)
-                elapsed_seconds += 2
+                time.sleep(self.SLEEP_DURATION)
+                elapsed_seconds += self.SLEEP_DURATION
                 if elapsed_seconds > Athena.FAST_QUERY_LIMIT_SECONDS:
                     return None

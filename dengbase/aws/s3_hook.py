@@ -29,7 +29,7 @@ class S3Hook(AwsHook):
     @staticmethod
     def parse_s3_url(s3url):
         """
-        Parses the S3 Url into a bucket name and key.
+        Parses the S3 Url into a buckeawt name and key.
         :param s3url: The S3 Url to parse.
         :rtype s3url: str
         :return: the parsed bucket name and key
@@ -484,6 +484,8 @@ class S3Hook(AwsHook):
             with open(download_file, "wb") as f:
                 client = self.get_conn()
                 client.download_fileobj(bucket_name, key, f)
+        else:
+            raise TypeError("download_file takes either a path or a file object")
 
     def copy(
         self,
