@@ -33,13 +33,13 @@ True
 True
 """
 
-import datetime
 import calendar
+import datetime
 
 __all__ = ["CronExpression", "parse_atom", "DEFAULT_EPOCH", "SUBSTITUTIONS"]
 __license__ = "Public Domain"
 
-DAY_NAMES = zip(('sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'), range(7))
+DAY_NAMES = zip(("sun", "mon", "tue", "wed", "thu", "fri", "sat"), range(7))
 MINUTES = (0, 59)
 HOURS = (0, 23)
 DAYS_OF_MONTH = (1, 31)
@@ -47,8 +47,23 @@ MONTHS = (1, 12)
 DAYS_OF_WEEK = (0, 6)
 L_FIELDS = (DAYS_OF_WEEK, DAYS_OF_MONTH)
 FIELD_RANGES = (MINUTES, HOURS, DAYS_OF_MONTH, MONTHS, DAYS_OF_WEEK)
-MONTH_NAMES = zip(('jan', 'feb', 'mar', 'apr', 'may', 'jun',
-                   'jul', 'aug', 'sep', 'oct', 'nov', 'dec'), range(1, 13))
+MONTH_NAMES = zip(
+    (
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
+    ),
+    range(1, 13),
+)
 DEFAULT_EPOCH = (1970, 1, 1, 0, 0, 0)
 SUBSTITUTIONS = {
     "@yearly": "0 0 1 1 *",
@@ -57,7 +72,7 @@ SUBSTITUTIONS = {
     "@weekly": "0 0 * * 0",
     "@daily": "0 0 * * *",
     "@midnight": "0 0 * * *",
-    "@hourly": "0 * * * *"
+    "@hourly": "0 * * * *",
 }
 
 
@@ -77,12 +92,12 @@ class CronExpression(object):
 
         fields = line.split(None, 5)
         if len(fields) == 5:
-            fields.append('')
+            fields.append("")
 
         minutes, hours, dom, months, dow, self.comment = fields
 
-        dow = dow.replace('7', '0').replace('?', '*')
-        dom = dom.replace('?', '*')
+        dow = dow.replace("7", "0").replace("?", "*")
+        dom = dom.replace("?", "*")
 
         for monthstr, monthnum in MONTH_NAMES:
             months = months.lower().replace(monthstr, str(monthnum))
@@ -103,7 +118,7 @@ class CronExpression(object):
         cron_line = self.string_tab + [str(self.comment)]
         if not self.comment:
             cron_line.pop()
-        arguments = '"' + ' '.join(cron_line) + '"'
+        arguments = '"' + " ".join(cron_line) + '"'
         if self.epoch != DEFAULT_EPOCH:
             return base % (arguments + ", epoch=" + repr(self.epoch))
         else:
@@ -122,14 +137,14 @@ class CronExpression(object):
         self.numerical_tab = []
 
         for field_str, span in zip(self.string_tab, FIELD_RANGES):
-            split_field_str = field_str.split(',')
+            split_field_str = field_str.split(",")
             if len(split_field_str) > 1 and "*" in split_field_str:
-                raise ValueError("\"*\" must be alone in a field.")
+                raise ValueError('"*" must be alone in a field.')
 
             unified = set()
             for cron_atom in split_field_str:
                 # parse_atom only handles static cases
-                for special_char in ('%', '#', 'L', 'W'):
+                for special_char in ("%", "#", "L", "W"):
                     if special_char in cron_atom:
                         break
                 else:
@@ -171,9 +186,9 @@ class CronExpression(object):
             (mins, hour, day, month, given_dow),
             self.numerical_tab,
             self.string_tab,
-            (mod_delta_min, mod_delta_hrs, mod_delta_day, mod_delta_mon,
-                mod_delta_day),
-            FIELD_RANGES)
+            (mod_delta_min, mod_delta_hrs, mod_delta_day, mod_delta_mon, mod_delta_day),
+            FIELD_RANGES,
+        )
 
         for value, valid_values, field_str, delta_t, field_type in quintuple:
             # All valid, static values for the fields are stored in sets
@@ -186,18 +201,18 @@ class CronExpression(object):
             # in the outer loop. If there are no matches found, the given date
             # does not match expression constraints, so the function returns
             # False as seen at the end of this for...else... construct.
-            for cron_atom in field_str.split(','):
-                if cron_atom[0] == '%':
-                    if not(delta_t % int(cron_atom[1:])):
+            for cron_atom in field_str.split(","):
+                if cron_atom[0] == "%":
+                    if not (delta_t % int(cron_atom[1:])):
                         break
 
-                elif field_type == DAYS_OF_WEEK and '#' in cron_atom:
+                elif field_type == DAYS_OF_WEEK and "#" in cron_atom:
                     D, N = int(cron_atom[0]), int(cron_atom[2])
                     # Computes Nth occurence of D day of the week
                     if (((D - first_dow) % 7) + 1 + 7 * (N - 1)) == day:
                         break
 
-                elif field_type == DAYS_OF_MONTH and cron_atom[-1] == 'W':
+                elif field_type == DAYS_OF_MONTH and cron_atom[-1] == "W":
                     target = min(int(cron_atom[:-1]), last_dom)
                     lands_on = (first_dow + target - 1) % 7
                     if lands_on == 0:
@@ -211,24 +226,24 @@ class CronExpression(object):
                     if target == day and (first_dow + target - 7) % 7 > 1:
                         break
 
-                elif field_type in L_FIELDS and cron_atom.endswith('L'):
+                elif field_type in L_FIELDS and cron_atom.endswith("L"):
                     # In dom field, L means the last day of the month
                     target = last_dom
 
                     if field_type == DAYS_OF_WEEK:
                         # Calculates the last occurence of given day of week
                         desired_dow = int(cron_atom[:-1])
-                        target = (((desired_dow - first_dow) % 7) + 29)
+                        target = ((desired_dow - first_dow) % 7) + 29
                         target -= 7 if target > last_dom else 0
 
                     if target == day:
                         break
             else:
                 # See 2010.11.15 of CHANGELOG
-                if field_type == DAYS_OF_MONTH and self.string_tab[4] != '*':
+                if field_type == DAYS_OF_MONTH and self.string_tab[4] != "*":
                     dom_matched = False
                     continue
-                elif field_type == DAYS_OF_WEEK and self.string_tab[2] != '*':
+                elif field_type == DAYS_OF_WEEK and self.string_tab[2] != "*":
                     # If we got here, then days of months validated so it does
                     # not matter that days of the week failed.
                     return dom_matched
@@ -262,7 +277,7 @@ def parse_atom(parse, minmax):
     """
     parse = parse.strip()
     increment = 1
-    if parse == '*':
+    if parse == "*":
         return set(range(minmax[0], minmax[1] + 1))
     elif parse.isdigit():
         # A single number still needs to be returned as a set
@@ -270,24 +285,24 @@ def parse_atom(parse, minmax):
         if value >= minmax[0] and value <= minmax[1]:
             return set((value,))
         else:
-            raise ValueError("Invalid bounds: \"%s\"" % parse)
-    elif '-' in parse or '/' in parse:
-        divide = parse.split('/')
+            raise ValueError('Invalid bounds: "%s"' % parse)
+    elif "-" in parse or "/" in parse:
+        divide = parse.split("/")
         subrange = divide[0]
         if len(divide) == 2:
             # Example: 1-3/5 or */7 increment should be 5 and 7 respectively
             increment = int(divide[1])
 
-        if '-' in subrange:
+        if "-" in subrange:
             # Example: a-b
-            prefix, suffix = [int(n) for n in subrange.split('-')]
+            prefix, suffix = [int(n) for n in subrange.split("-")]
             if prefix < minmax[0] or suffix > minmax[1]:
-                raise ValueError("Invalid bounds: \"%s\"" % parse)
-        elif subrange == '*':
+                raise ValueError('Invalid bounds: "%s"' % parse)
+        elif subrange == "*":
             # Include all values with the given range
             prefix, suffix = minmax
         else:
-            raise ValueError("Unrecognized symbol: \"%s\"" % subrange)
+            raise ValueError('Unrecognized symbol: "%s"' % subrange)
 
         if prefix < suffix:
             # Example: 7-10
@@ -295,6 +310,5 @@ def parse_atom(parse, minmax):
         else:
             # Example: 12-4/2; (12, 12 + n, ..., 12 + m*n) U (n_0, ..., 4)
             noskips = list(range(prefix, minmax[1] + 1))
-            noskips+= list(range(minmax[0], suffix + 1))
+            noskips += list(range(minmax[0], suffix + 1))
             return set(noskips[::increment])
-

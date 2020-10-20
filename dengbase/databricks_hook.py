@@ -6,27 +6,30 @@ operators talk to the ``api/2.0/jobs/runs/submit``
 `endpoint <https://docs.databricks.com/api/latest/jobs.html#runs-submit>`_.
 """
 import os
-import requests
-from dengbase.base import Base
 from time import sleep
-from requests.auth import AuthBase
 from urllib.parse import urlparse
+
+import requests
 from requests import exceptions as requests_exceptions
+from requests.auth import AuthBase
+
+from dengbase.base import Base
 
 RESTART_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/restart")
 START_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/start")
 TERMINATE_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/delete")
 
-RUN_NOW_ENDPOINT = ('POST', 'api/2.0/jobs/run-now')
-SUBMIT_RUN_ENDPOINT = ('POST', 'api/2.0/jobs/runs/submit')
-GET_RUN_ENDPOINT = ('GET', 'api/2.0/jobs/runs/get')
-CANCEL_RUN_ENDPOINT = ('POST', 'api/2.0/jobs/runs/cancel')
+RUN_NOW_ENDPOINT = ("POST", "api/2.0/jobs/run-now")
+SUBMIT_RUN_ENDPOINT = ("POST", "api/2.0/jobs/runs/submit")
+GET_RUN_ENDPOINT = ("GET", "api/2.0/jobs/runs/get")
+CANCEL_RUN_ENDPOINT = ("POST", "api/2.0/jobs/runs/cancel")
 
 
 class RunState:
     """
     Utility class for the run state concept of Databricks runs.
     """
+
     def __init__(self, life_cycle_state, result_state, state_message):
         self.life_cycle_state = life_cycle_state
         self.result_state = result_state
@@ -37,29 +40,32 @@ class RunState:
         """True if the current state is a terminal state."""
         if self.life_cycle_state not in RUN_LIFE_CYCLE_STATES:
             raise Exception(
-                ('Unexpected life cycle state: {}: If the state has '
-                 'been introduced recently, please check the Databricks user '
-                 'guide for troubleshooting information').format(
-                     self.life_cycle_state))
-        return self.life_cycle_state in ('TERMINATED', 'SKIPPED',
-                                         'INTERNAL_ERROR')
+                (
+                    "Unexpected life cycle state: {}: If the state has "
+                    "been introduced recently, please check the Databricks user "
+                    "guide for troubleshooting information"
+                ).format(self.life_cycle_state)
+            )
+        return self.life_cycle_state in ("TERMINATED", "SKIPPED", "INTERNAL_ERROR")
 
     @property
     def is_successful(self) -> bool:
         """True if the result state is SUCCESS"""
-        return self.result_state == 'SUCCESS'
+        return self.result_state == "SUCCESS"
 
     def __eq__(self, other):
-        return self.life_cycle_state == other.life_cycle_state and \
-            self.result_state == other.result_state and \
-            self.state_message == other.state_message
+        return (
+            self.life_cycle_state == other.life_cycle_state
+            and self.result_state == other.result_state
+            and self.state_message == other.state_message
+        )
 
     def __repr__(self):
         return str(self.__dict__)
 
 
 # noinspection PyAbstractClass
-class DatabricksHook():
+class DatabricksHook:
     """
     Interact with Databricks.
     :param timeout_seconds: The amount of time in seconds the requests library
@@ -72,10 +78,11 @@ class DatabricksHook():
         might be a floating point number).
     :type retry_delay: float
     """
+
     def __init__(self, timeout_seconds=180, retry_limit=3, retry_delay=1.0):
         self.timeout_seconds = timeout_seconds
         if retry_limit < 1:
-            raise ValueError('Retry limit must be greater than equal to 1')
+            raise ValueError("Retry limit must be greater than equal to 1")
         self.retry_limit = retry_limit
         self.retry_delay = retry_delay
         self.base = Base("databricks")
@@ -83,8 +90,8 @@ class DatabricksHook():
         self.log = self.base.logger
         self.databricks_login = os.getenv("DATABRICKS_LOGIN")
         self.databricks_password = os.getenv("DATABRICKS_PASSWORD")
-        self.databricks_token = os.getenv('DATABRICKS_TOKEN')
-        self.databricks_host = self.gv['default_host']
+        self.databricks_token = os.getenv("DATABRICKS_TOKEN")
+        self.databricks_host = self.gv["default_host"]
 
     @staticmethod
     def _parse_host(host):
@@ -113,26 +120,27 @@ class DatabricksHook():
         Handles the Airflow + Databricks lifecycle logic for a Databricks operator
         """
         run_page_url = self.get_run_page_url(run_id)
-        self.log.info('View run status, Spark UI, and self.logs at %s',
-                      run_page_url)
+        self.log.info("View run status, Spark UI, and self.logs at %s", run_page_url)
         while True:
             run_state = self.get_run_state(run_id)
             if run_state.is_terminal:
                 if run_state.is_successful:
-                    self.log.info('Job is completed successfully.')
+                    self.log.info("Job is completed successfully.")
                     self.log.info(
-                        'View run status, Spark UI, and self.logs at %s',
-                        run_page_url)
+                        "View run status, Spark UI, and self.logs at %s", run_page_url
+                    )
                     return
                 else:
-                    error_message = 'Job failed with terminal state: {s}'.format(
-                        s=run_state)
+                    error_message = "Job failed with terminal state: {s}".format(
+                        s=run_state
+                    )
                     raise Exception(error_message)
             else:
-                self.log.info('in run state: %s', run_state)
-                self.log.info('View run status, Spark UI, and self.logs at %s',
-                              run_page_url)
-                self.log.info('Sleeping for 60 seconds.')
+                self.log.info("in run state: %s", run_state)
+                self.log.info(
+                    "View run status, Spark UI, and self.logs at %s", run_page_url
+                )
+                self.log.info("Sleeping for 60 seconds.")
                 sleep(60)
 
     def _do_api_call(self, endpoint_info, json):
@@ -150,54 +158,61 @@ class DatabricksHook():
         method, endpoint = endpoint_info
 
         if self.databricks_token:
-            self.log.info('Using token auth. ')
+            self.log.info("Using token auth. ")
             auth = _TokenAuth(self.databricks_token)
             host = self._parse_host(self.databricks_host)
         else:
-            self.log.info('Using basic auth. ')
+            self.log.info("Using basic auth. ")
             auth = (self.databricks_login, self.databricks_password)
             host = self.databricks_host
 
-        url = 'https://{host}/{endpoint}'.format(host=self._parse_host(host),
-                                                 endpoint=endpoint)
+        url = "https://{host}/{endpoint}".format(
+            host=self._parse_host(host), endpoint=endpoint
+        )
 
-        if method == 'GET':
+        if method == "GET":
             request_func = requests.get
-        elif method == 'POST':
+        elif method == "POST":
             request_func = requests.post
         else:
-            raise Exception('Unexpected HTTP Method: ' + method)
+            raise Exception("Unexpected HTTP Method: " + method)
 
         attempt_num = 1
         while True:
             try:
-                response = request_func(url,
-                                        json=json,
-                                        auth=auth,
-                                        timeout=self.timeout_seconds)
+                response = request_func(
+                    url, json=json, auth=auth, timeout=self.timeout_seconds
+                )
                 response.raise_for_status()
                 return response.json()
             except requests_exceptions.RequestException as e:
                 if not _retryable_error(e):
                     # In this case, the user probably made a mistake.
                     # Don't retry.
-                    raise Exception('Response: {0}, Status Code: {1}'.format(
-                        e.response.content, e.response.status_code))
+                    raise Exception(
+                        "Response: {0}, Status Code: {1}".format(
+                            e.response.content, e.response.status_code
+                        )
+                    )
 
                 self._log_request_error(attempt_num, e)
 
             if attempt_num == self.retry_limit:
                 raise Exception(
-                    ('API requests to Databricks failed {} times. ' +
-                     'Giving up.').format(self.retry_limit))
+                    (
+                        "API requests to Databricks failed {} times. " + "Giving up."
+                    ).format(self.retry_limit)
+                )
 
             attempt_num += 1
             sleep(self.retry_delay)
 
     def _log_request_error(self, attempt_num, error):
         self.log.error(
-            'Attempt %s API Request to Databricks failed with reason: %s',
-            attempt_num, error)
+            "Attempt %s API Request to Databricks failed with reason: %s",
+            attempt_num,
+            error,
+        )
 
     def run_now(self, json):
         """
@@ -208,7 +223,7 @@ class DatabricksHook():
         :rtype: str
         """
         response = self._do_api_call(RUN_NOW_ENDPOINT, json)
-        run_id = response['run_id']
+        run_id = response["run_id"]
         self._handle_databricks_operator_execution(run_id)
         return run_id
 
@@ -221,7 +236,7 @@ class DatabricksHook():
         :rtype: str
         """
         response = self._do_api_call(SUBMIT_RUN_ENDPOINT, json)
-        return response['run_id']
+        return response["run_id"]
 
     def get_run_page_url(self, run_id: str) -> str:
         """
@@ -229,9 +244,9 @@ class DatabricksHook():
         :param run_id: id of the run
         :return: URL of the run page
         """
-        json = {'run_id': run_id}
+        json = {"run_id": run_id}
         response = self._do_api_call(GET_RUN_ENDPOINT, json)
-        return response['run_page_url']
+        return response["run_page_url"]
 
     def get_run_state(self, run_id: str) -> RunState:
         """
@@ -239,13 +254,13 @@ class DatabricksHook():
         :param run_id: id of the run
         :return: state of the run
         """
-        json = {'run_id': run_id}
+        json = {"run_id": run_id}
         response = self._do_api_call(GET_RUN_ENDPOINT, json)
-        state = response['state']
-        life_cycle_state = state['life_cycle_state']
+        state = response["state"]
+        life_cycle_state = state["life_cycle_state"]
         # result_state may not be in the state if not terminal
-        result_state = state.get('result_state', None)
-        state_message = state['state_message']
+        result_state = state.get("result_state", None)
+        state_message = state["state_message"]
         return RunState(life_cycle_state, result_state, state_message)
 
     def cancel_run(self, run_id: str) -> None:
@@ -253,7 +268,7 @@ class DatabricksHook():
         Cancels the run.
         :param run_id: id of the run
         """
-        json = {'run_id': run_id}
+        json = {"run_id": run_id}
         self._do_api_call(CANCEL_RUN_ENDPOINT, json)
 
     def restart_cluster(self, json: dict) -> None:
@@ -279,13 +294,23 @@ class DatabricksHook():
 
 
 def _retryable_error(exception):
-    return isinstance(exception, (requests_exceptions.ConnectionError, requests_exceptions.Timeout)) \
-        or exception.response is not None and exception.response.status_code >= 500
+    return (
+        isinstance(
+            exception,
+            (requests_exceptions.ConnectionError, requests_exceptions.Timeout),
+        )
+        or exception.response is not None
+        and exception.response.status_code >= 500
+    )
 
 
 RUN_LIFE_CYCLE_STATES = [
-    'PENDING', 'RUNNING', 'TERMINATING', 'TERMINATED', 'SKIPPED',
-    'INTERNAL_ERROR'
+    "PENDING",
+    "RUNNING",
+    "TERMINATING",
+    "TERMINATED",
+    "SKIPPED",
+    "INTERNAL_ERROR",
 ]
 
 
@@ -294,9 +319,10 @@ class _TokenAuth(AuthBase):
     Helper class for requests Auth field. AuthBase requires you to implement the __call__
     magic function.
     """
+
     def __init__(self, token):
         self.token = token
 
     def __call__(self, r):
-        r.headers['Authorization'] = 'Bearer ' + self.token
+        r.headers["Authorization"] = "Bearer " + self.token
         return r

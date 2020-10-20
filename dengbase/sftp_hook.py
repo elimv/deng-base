@@ -1,18 +1,19 @@
-'''
+"""
 Fork of https://github.com/apache/airflow/blob/master/airflow/contrib/operators/sftp_operator.py
-'''
+"""
 
 import os
+
 from dengbase.base import Base
 from dengbase.ssh_hook import SSHHook
 
 
 class SFTPOperation:
-    PUT = 'put'
-    GET = 'get'
+    PUT = "put"
+    GET = "get"
 
 
-class SFTPHook():
+class SFTPHook:
     """
     SFTPHook for transferring files from remote host to local or vice a versa.
     This hook uses ssh_hook to open sftp transport channel that serve as basis
@@ -39,6 +40,7 @@ class SFTPHook():
         does not exist. ::
     :type create_intermediate_dirs: bool
     """
+
     def __init__(self, ssh_hook=None):
 
         self.ssh_hook = ssh_hook
@@ -54,21 +56,27 @@ class SFTPHook():
             dirs = sftp_client.listdir(dir_path)
         return dirs
 
-    def copy(self,
-             remote_host=None,
-             local_filepath=None,
-             remote_filepath=None,
-             operation=SFTPOperation.PUT,
-             confirm=True,
-             create_intermediate_dirs=False,
-             *args,
-             **kwargs):
+    def copy(
+        self,
+        remote_host=None,
+        local_filepath=None,
+        remote_filepath=None,
+        operation=SFTPOperation.PUT,
+        confirm=True,
+        create_intermediate_dirs=False,
+        *args,
+        **kwargs
+    ):
 
-        if not (operation.lower() == SFTPOperation.GET
-                or operation.lower() == SFTPOperation.PUT):
+        if not (
+            operation.lower() == SFTPOperation.GET
+            or operation.lower() == SFTPOperation.PUT
+        ):
             raise TypeError(
                 "unsupported operation value {0}, expected {1} or {2}".format(
-                    operation, SFTPOperation.GET, SFTPOperation.PUT))
+                    operation, SFTPOperation.GET, SFTPOperation.PUT
+                )
+            )
 
         file_msg = None
         try:
@@ -77,9 +85,10 @@ class SFTPHook():
 
             if remote_host is not None:
                 self.log.info(
-                    "remote_host is provided explicitly. " +
-                    "It will replace the remote_host which was defined " +
-                    "in ssh_hook .")
+                    "remote_host is provided explicitly. "
+                    + "It will replace the remote_host which was defined "
+                    + "in ssh_hook ."
+                )
                 self.ssh_hook.remote_host = remote_host
 
             with self.ssh_hook.get_conn() as ssh_client:
@@ -93,8 +102,7 @@ class SFTPHook():
                         except OSError:
                             if not os.path.isdir(local_folder):
                                 raise
-                    file_msg = "from {0} to {1}".format(
-                        remote_filepath, local_filepath)
+                    file_msg = "from {0} to {1}".format(remote_filepath, local_filepath)
                     self.log.info("Starting to transfer %s", file_msg)
                     sftp_client.get(remote_filepath, local_filepath)
                 else:
@@ -104,16 +112,14 @@ class SFTPHook():
                             sftp_client=sftp_client,
                             remote_directory=remote_folder,
                         )
-                    file_msg = "from {0} to {1}".format(
-                        local_filepath, remote_filepath)
+                    file_msg = "from {0} to {1}".format(local_filepath, remote_filepath)
                     self.log.info("Starting to transfer file %s", file_msg)
-                    sftp_client.put(local_filepath,
-                                    remote_filepath,
-                                    confirm=confirm)
+                    sftp_client.put(local_filepath, remote_filepath, confirm=confirm)
 
         except Exception as e:
-            raise Exception("Error while transferring {0}, error: {1}".format(
-                file_msg, str(e)))
+            raise Exception(
+                "Error while transferring {0}, error: {1}".format(file_msg, str(e))
+            )
 
         return local_filepath
 
@@ -125,15 +131,15 @@ def _make_intermediate_dirs(sftp_client, remote_directory):
     :param remote_directory: Absolute Path of the directory containing the file
     :return:
     """
-    if remote_directory == '/':
-        sftp_client.chdir('/')
+    if remote_directory == "/":
+        sftp_client.chdir("/")
         return
-    if remote_directory == '':
+    if remote_directory == "":
         return
     try:
         sftp_client.chdir(remote_directory)
     except OSError:
-        dirname, basename = os.path.split(remote_directory.rstrip('/'))
+        dirname, basename = os.path.split(remote_directory.rstrip("/"))
         _make_intermediate_dirs(sftp_client, dirname)
         sftp_client.mkdir(basename)
         sftp_client.chdir(basename)
