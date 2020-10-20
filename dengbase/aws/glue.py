@@ -4,7 +4,7 @@ from dengbase.aws.aws_hook import AwsHook
 class Glue(AwsHook):
     """ Wrapper for commonly used Glue tasks"""
 
-    csv_serialization_lib = 'org.apache.hadoop.hive.serde2.OpenCSVSerde'
+    csv_serialization_lib = "org.apache.hadoop.hive.serde2.OpenCSVSerde"
 
     def __init__(self, **kwargs):
         AwsHook.__init__(self)
@@ -21,7 +21,7 @@ class Glue(AwsHook):
     def get_crawler_state(self, crawler_name):
         """get crawler info"""
         response = self.get_crawler(crawler_name)
-        return response['Crawler']['State']
+        return response["Crawler"]["State"]
 
     def start_crawler(self, crawler_name):
         """run crawler"""
@@ -30,43 +30,42 @@ class Glue(AwsHook):
     def ret_crawler_status(self, crawler_name):
         """return last status of crawler run as long as it is not currently running or stopping"""
         response = self.client.get_crawler(Name=crawler_name)
-        state = response['Crawler']['State']
-        if state == 'READY':
-            return response['Crawler']['LastCrawl']['Status']
+        state = response["Crawler"]["State"]
+        if state == "READY":
+            return response["Crawler"]["LastCrawl"]["Status"]
         else:
             return state
 
-    def get_tables(self, database, expression=''):
+    def get_tables(self, database, expression=""):
         """return list of all tables in database"""
-        response = self.client.get_tables(DatabaseName=database,
-                                          Expression=expression)
-        return response['TableList']
+        response = self.client.get_tables(DatabaseName=database, Expression=expression)
+        return response["TableList"]
 
     def get_table(self, database, table_name, catalog_id=None):
         """return all metadata about table"""
         if catalog_id:
-            return self.client.get_table(CatalogId=catalog_id,
-                                         DatabaseName=database,
-                                         Name=table_name)
+            return self.client.get_table(
+                CatalogId=catalog_id, DatabaseName=database, Name=table_name
+            )
         else:
-            return self.client.get_table(DatabaseName=database,
-                                         Name=table_name)
+            return self.client.get_table(DatabaseName=database, Name=table_name)
 
     def ret_table_fields(self, database, table_name, catalog_id):
         """return as list of hash columns metadata about table"""
         result = self.get_table(database, table_name, catalog_id)
-        return result['Table']['StorageDescriptor']['Columns']
+        return result["Table"]["StorageDescriptor"]["Columns"]
 
     def create_crawler(self, crawler):
         """create Glue crawler"""
         return self.client.create_crawler(
-            Name=crawler['name'],
-            Role=crawler['role'],
-            DatabaseName=crawler['database'],
-            Description=crawler['description'],
-            Targets=crawler['targets'],
-            SchemaChangePolicy=crawler['schema_change_policy'],
-            Configuration=crawler['configuration'])
+            Name=crawler["name"],
+            Role=crawler["role"],
+            DatabaseName=crawler["database"],
+            Description=crawler["description"],
+            Targets=crawler["targets"],
+            SchemaChangePolicy=crawler["schema_change_policy"],
+            Configuration=crawler["configuration"],
+        )
 
     def delete_crawler(self, crawler):
         """delete Glue crawler"""
@@ -75,33 +74,34 @@ class Glue(AwsHook):
     def get_table_details(self, dbname, table_name):
         """retrieve table details"""
         response = self.client.get_table(DatabaseName=dbname, Name=table_name)
-        #print(response)
+        # print(response)
         # for key, value in response.items():
         #     print(key + '\t' + str(value))
         try:
-            del response['Table']['DatabaseName']
-            del response['Table']['CreateTime']
-            del response['Table']['UpdateTime']
-            del response['Table']['CreatedBy']
+            del response["Table"]["DatabaseName"]
+            del response["Table"]["CreateTime"]
+            del response["Table"]["UpdateTime"]
+            del response["Table"]["CreatedBy"]
         except:
             pass
-        return response['Table']
+        return response["Table"]
 
     def update_table_details_csv(self, table_details, dbname, table_name):
         """update table details in glue catalog"""
         print(table_details)
-        table_details['StorageDescriptor']['SerdeInfo'] = {
-            'SerializationLibrary': Glue.csv_serialization_lib,
-            'Parameters': {
-                'skip.header.line.count': '1',
-                'escapeChar': '\\',
-                'quoteChar': '"',
-                'field.delim': ',',
-                'delimiter': ',',
-                'separatorChar': ','
-            }
+        table_details["StorageDescriptor"]["SerdeInfo"] = {
+            "SerializationLibrary": Glue.csv_serialization_lib,
+            "Parameters": {
+                "skip.header.line.count": "1",
+                "escapeChar": "\\",
+                "quoteChar": '"',
+                "field.delim": ",",
+                "delimiter": ",",
+                "separatorChar": ",",
+            },
         }
-        response = self.client.update_table(DatabaseName=dbname,
-                                            TableInput=table_details)
+        response = self.client.update_table(
+            DatabaseName=dbname, TableInput=table_details
+        )
         print(response)
         return response

@@ -8,11 +8,12 @@ import fnmatch
 import io
 import re
 from functools import wraps
+from io import BytesIO, StringIO
 from urllib.parse import urlparse
-from dengbase.aws.aws_hook import AwsHook
-from botocore.exceptions import ClientError
-from io import StringIO, BytesIO
 
+from botocore.exceptions import ClientError
+
+from dengbase.aws.aws_hook import AwsHook
 from dengbase.logger import logger
 
 
@@ -20,8 +21,9 @@ class S3Hook(AwsHook):
     """
     Interact with AWS S3, using the boto3 library.
     """
+
     def get_conn(self):
-        return self.get_client_type('s3')
+        return self.get_client_type("s3")
 
     @staticmethod
     def parse_s3_url(s3url):
@@ -36,11 +38,11 @@ class S3Hook(AwsHook):
 
         if not parsed_url.netloc:
             raise Exception(
-                'Please provide a bucket_name instead of "{s3url}"'.format(
-                    s3url=s3url))
+                'Please provide a bucket_name instead of "{s3url}"'.format(s3url=s3url)
+            )
 
         bucket_name = parsed_url.netloc
-        key = parsed_url.path.strip('/')
+        key = parsed_url.path.strip("/")
 
         return bucket_name, key
 
@@ -67,7 +69,7 @@ class S3Hook(AwsHook):
         :return: the bucket object to the bucket name.
         :rtype: boto3.S3.Bucket
         """
-        s3_resource = self.get_resource_type('s3')
+        s3_resource = self.get_resource_type("s3")
         return s3_resource.Bucket(bucket_name)
 
     def create_bucket(self, bucket_name=None, region_name=None):
@@ -81,12 +83,13 @@ class S3Hook(AwsHook):
         s3_conn = self.get_conn()
         if not region_name:
             region_name = s3_conn.meta.region_name
-        if region_name == 'us-east-1':
+        if region_name == "us-east-1":
             self.get_conn().create_bucket(Bucket=bucket_name)
         else:
             self.get_conn().create_bucket(
                 Bucket=bucket_name,
-                CreateBucketConfiguration={'LocationConstraint': region_name})
+                CreateBucketConfiguration={"LocationConstraint": region_name},
+            )
 
     def check_for_prefix(self, prefix, delimiter, bucket_name=None):
         """
@@ -101,17 +104,14 @@ class S3Hook(AwsHook):
         :rtype: bool
         """
         prefix = prefix + delimiter if prefix[-1] != delimiter else prefix
-        prefix_split = re.split(r'(\w+[{d}])$'.format(d=delimiter), prefix, 1)
+        prefix_split = re.split(r"(\w+[{d}])$".format(d=delimiter), prefix, 1)
         previous_level = prefix_split[0]
         plist = self.list_prefixes(bucket_name, previous_level, delimiter)
         return False if plist is None else prefix in plist
 
-    def list_prefixes(self,
-                      bucket_name=None,
-                      prefix='',
-                      delimiter='',
-                      page_size=None,
-                      max_items=None):
+    def list_prefixes(
+        self, bucket_name=None, prefix="", delimiter="", page_size=None, max_items=None
+    ):
         """
         Lists prefixes in a bucket under prefix
         :param bucket_name: the name of the bucket
@@ -128,34 +128,33 @@ class S3Hook(AwsHook):
         :rtype: list
         """
         config = {
-            'PageSize': page_size,
-            'MaxItems': max_items,
+            "PageSize": page_size,
+            "MaxItems": max_items,
         }
 
-        paginator = self.get_conn().get_paginator('list_objects_v2')
-        response = paginator.paginate(Bucket=bucket_name,
-                                      Prefix=prefix,
-                                      Delimiter=delimiter,
-                                      PaginationConfig=config)
+        paginator = self.get_conn().get_paginator("list_objects_v2")
+        response = paginator.paginate(
+            Bucket=bucket_name,
+            Prefix=prefix,
+            Delimiter=delimiter,
+            PaginationConfig=config,
+        )
 
         has_results = False
         prefixes = []
         for page in response:
-            if 'CommonPrefixes' in page:
+            if "CommonPrefixes" in page:
                 has_results = True
-                for common_prefix in page['CommonPrefixes']:
-                    prefixes.append(common_prefix['Prefix'])
+                for common_prefix in page["CommonPrefixes"]:
+                    prefixes.append(common_prefix["Prefix"])
 
         if has_results:
             return prefixes
         return None
 
-    def list_keys(self,
-                  bucket_name=None,
-                  prefix='',
-                  delimiter='',
-                  page_size=None,
-                  max_items=None):
+    def list_keys(
+        self, bucket_name=None, prefix="", delimiter="", page_size=None, max_items=None
+    ):
         """
         Lists keys in a bucket under prefix and not containing delimiter
         :param bucket_name: the name of the bucket
@@ -172,23 +171,25 @@ class S3Hook(AwsHook):
         :rtype: list
         """
         config = {
-            'PageSize': page_size,
-            'MaxItems': max_items,
+            "PageSize": page_size,
+            "MaxItems": max_items,
         }
 
-        paginator = self.get_conn().get_paginator('list_objects_v2')
-        response = paginator.paginate(Bucket=bucket_name,
-                                      Prefix=prefix,
-                                      Delimiter=delimiter,
-                                      PaginationConfig=config)
+        paginator = self.get_conn().get_paginator("list_objects_v2")
+        response = paginator.paginate(
+            Bucket=bucket_name,
+            Prefix=prefix,
+            Delimiter=delimiter,
+            PaginationConfig=config,
+        )
 
         has_results = False
         keys = []
         for page in response:
-            if 'Contents' in page:
+            if "Contents" in page:
                 has_results = True
-                for k in page['Contents']:
-                    keys.append(k['Key'])
+                for k in page["Contents"]:
+                    keys.append(k["Key"])
 
         if has_results:
             return keys
@@ -227,7 +228,7 @@ class S3Hook(AwsHook):
         if not bucket_name:
             (bucket_name, key) = self.parse_s3_url(key)
 
-        obj = self.get_resource_type('s3').Object(bucket_name, key)
+        obj = self.get_resource_type("s3").Object(bucket_name, key)
         obj.load()
         return obj
 
@@ -244,15 +245,17 @@ class S3Hook(AwsHook):
 
         obj = self.get_key(key, bucket_name)
 
-        return obj.get()['Body'].read().decode('utf-8')
+        return obj.get()["Body"].read().decode("utf-8")
 
-    def select_key(self,
-                   key,
-                   bucket_name=None,
-                   expression='SELECT * FROM S3Object',
-                   expression_type='SQL',
-                   input_serialization=None,
-                   output_serialization=None):
+    def select_key(
+        self,
+        key,
+        bucket_name=None,
+        expression="SELECT * FROM S3Object",
+        expression_type="SQL",
+        input_serialization=None,
+        output_serialization=None,
+    ):
         """
         Reads a key with S3 Select.
         :param key: S3 key that will point to the file
@@ -274,9 +277,9 @@ class S3Hook(AwsHook):
             http://boto3.readthedocs.io/en/latest/reference/services/s3.html#S3.Client.select_object_content
         """
         if input_serialization is None:
-            input_serialization = {'CSV': {}}
+            input_serialization = {"CSV": {}}
         if output_serialization is None:
-            output_serialization = {'CSV': {}}
+            output_serialization = {"CSV": {}}
         if not bucket_name:
             (bucket_name, key) = self.parse_s3_url(key)
 
@@ -286,15 +289,16 @@ class S3Hook(AwsHook):
             Expression=expression,
             ExpressionType=expression_type,
             InputSerialization=input_serialization,
-            OutputSerialization=output_serialization)
+            OutputSerialization=output_serialization,
+        )
 
-        return ''.join(event['Records']['Payload'].decode('utf-8')
-                       for event in response['Payload'] if 'Records' in event)
+        return "".join(
+            event["Records"]["Payload"].decode("utf-8")
+            for event in response["Payload"]
+            if "Records" in event
+        )
 
-    def check_for_wildcard_key(self,
-                               wildcard_key,
-                               bucket_name=None,
-                               delimiter=''):
+    def check_for_wildcard_key(self, wildcard_key, bucket_name=None, delimiter=""):
         """
         Checks that a key matching a wildcard expression exists in a bucket
         :param wildcard_key: the path to the key
@@ -306,11 +310,14 @@ class S3Hook(AwsHook):
         :return: True if a key exists and False if not.
         :rtype: bool
         """
-        return self.get_wildcard_key(wildcard_key=wildcard_key,
-                                     bucket_name=bucket_name,
-                                     delimiter=delimiter) is not None
+        return (
+            self.get_wildcard_key(
+                wildcard_key=wildcard_key, bucket_name=bucket_name, delimiter=delimiter
+            )
+            is not None
+        )
 
-    def get_wildcard_key(self, wildcard_key, bucket_name=None, delimiter=''):
+    def get_wildcard_key(self, wildcard_key, bucket_name=None, delimiter=""):
         """
         Returns a boto3.s3.Object object matching the wildcard expression
         :param wildcard_key: the path to the key
@@ -325,24 +332,15 @@ class S3Hook(AwsHook):
         if not bucket_name:
             (bucket_name, wildcard_key) = self.parse_s3_url(wildcard_key)
 
-        prefix = re.split(r'[*]', wildcard_key, 1)[0]
-        key_list = self.list_keys(bucket_name,
-                                  prefix=prefix,
-                                  delimiter=delimiter)
+        prefix = re.split(r"[*]", wildcard_key, 1)[0]
+        key_list = self.list_keys(bucket_name, prefix=prefix, delimiter=delimiter)
         if key_list:
-            key_matches = [
-                k for k in key_list if fnmatch.fnmatch(k, wildcard_key)
-            ]
+            key_matches = [k for k in key_list if fnmatch.fnmatch(k, wildcard_key)]
             if key_matches:
                 return self.get_key(key_matches[0], bucket_name)
         return None
 
-    def load_file(self,
-                  filename,
-                  key,
-                  bucket_name=None,
-                  replace=False,
-                  encrypt=False):
+    def load_file(self, filename, key, bucket_name=None, replace=False, encrypt=False):
         """
         Loads a local file to S3
         :param filename: name of the file to load.
@@ -365,20 +363,22 @@ class S3Hook(AwsHook):
         if not replace and self.check_for_key(key, bucket_name):
             raise ValueError("The key {key} already exists.".format(key=key))
 
-        extra_args = {'ACL': 'bucket-owner-full-control'}
+        extra_args = {"ACL": "bucket-owner-full-control"}
         if encrypt:
-            extra_args['ServerSideEncryption'] = "AES256"
+            extra_args["ServerSideEncryption"] = "AES256"
 
         client = self.get_conn()
         client.upload_file(filename, bucket_name, key, ExtraArgs=extra_args)
 
-    def load_string(self,
-                    string_data,
-                    key,
-                    bucket_name=None,
-                    replace=False,
-                    encrypt=False,
-                    encoding='utf-8'):
+    def load_string(
+        self,
+        string_data,
+        key,
+        bucket_name=None,
+        replace=False,
+        encrypt=False,
+        encoding="utf-8",
+    ):
         """
         Loads a string to S3
         This is provided as a convenience to drop a string in S3. It uses the
@@ -398,18 +398,17 @@ class S3Hook(AwsHook):
         :param encoding: The string to byte encoding
         :type encoding: str
         """
-        self.load_bytes(string_data.encode(encoding),
-                        key=key,
-                        bucket_name=bucket_name,
-                        replace=replace,
-                        encrypt=encrypt)
+        self.load_bytes(
+            string_data.encode(encoding),
+            key=key,
+            bucket_name=bucket_name,
+            replace=replace,
+            encrypt=encrypt,
+        )
 
-    def load_bytes(self,
-                   bytes_data,
-                   key,
-                   bucket_name=None,
-                   replace=False,
-                   encrypt=False):
+    def load_bytes(
+        self, bytes_data, key, bucket_name=None, replace=False, encrypt=False
+    ):
         """
         Loads bytes to S3
         This is provided as a convenience to drop a string in S3. It uses the
@@ -433,24 +432,18 @@ class S3Hook(AwsHook):
         if not replace and self.check_for_key(key, bucket_name):
             raise ValueError("The key {key} already exists.".format(key=key))
 
-        extra_args = {'ACL': 'bucket-owner-full-control'}
+        extra_args = {"ACL": "bucket-owner-full-control"}
         if encrypt:
-            extra_args['ServerSideEncryption'] = "AES256"
+            extra_args["ServerSideEncryption"] = "AES256"
 
         filelike_buffer = io.BytesIO(bytes_data)
 
         client = self.get_conn()
-        client.upload_fileobj(filelike_buffer,
-                              bucket_name,
-                              key,
-                              ExtraArgs=extra_args)
+        client.upload_fileobj(filelike_buffer, bucket_name, key, ExtraArgs=extra_args)
 
-    def load_file_obj(self,
-                      file_obj,
-                      key,
-                      bucket_name=None,
-                      replace=False,
-                      encrypt=False):
+    def load_file_obj(
+        self, file_obj, key, bucket_name=None, replace=False, encrypt=False
+    ):
         """
         Copy an object from one S3 location to another.
         This is a managed transfer which will perform a multipart copy in multiple threads if necessary.
@@ -474,30 +467,31 @@ class S3Hook(AwsHook):
         if not replace and self.check_for_key(key, bucket_name):
             raise ValueError("The key {key} already exists.".format(key=key))
 
-        extra_args = {'ACL': 'bucket-owner-full-control'}
+        extra_args = {"ACL": "bucket-owner-full-control"}
         if encrypt:
-            extra_args['ServerSideEncryption'] = "AES256"
+            extra_args["ServerSideEncryption"] = "AES256"
 
         client = self.get_conn()
         client.upload_fileobj(file_obj, bucket_name, key, ExtraArgs=extra_args)
 
     def download_file(self, bucket_name, key, download_file):
         """download s3 object to download_file"""
-        if isinstance(download_file, StringIO) or isinstance(
-                download_file, BytesIO):
+        if isinstance(download_file, StringIO) or isinstance(download_file, BytesIO):
             client = self.get_conn()
             client.download_fileobj(bucket_name, key, download_file)
         elif isinstance(download_file, str):
-            with open(download_file, 'wb') as f:
+            with open(download_file, "wb") as f:
                 client = self.get_conn()
                 client.download_fileobj(bucket_name, key, f)
 
-    def copy(self,
-             source_bucket_key,
-             dest_bucket_key,
-             source_bucket_name=None,
-             dest_bucket_name=None,
-             source_version_id=None):
+    def copy(
+        self,
+        source_bucket_key,
+        dest_bucket_key,
+        source_bucket_name=None,
+        dest_bucket_name=None,
+        source_version_id=None,
+    ):
         """
         Creates a copy of an object that is already stored in S3.
         Note: the S3 connection used here needs to have access to both
@@ -521,42 +515,46 @@ class S3Hook(AwsHook):
         """
 
         if dest_bucket_name is None:
-            dest_bucket_name, dest_bucket_key = self.parse_s3_url(
-                dest_bucket_key)
+            dest_bucket_name, dest_bucket_key = self.parse_s3_url(dest_bucket_key)
         else:
             parsed_url = urlparse(dest_bucket_key)
-            if parsed_url.scheme != '' or parsed_url.netloc != '':
+            if parsed_url.scheme != "" or parsed_url.netloc != "":
                 raise Exception(
-                    'If dest_bucket_name is provided, ' +
-                    'dest_bucket_key should be relative path ' +
-                    'from root level, rather than a full s3:// url')
+                    "If dest_bucket_name is provided, "
+                    + "dest_bucket_key should be relative path "
+                    + "from root level, rather than a full s3:// url"
+                )
 
         if source_bucket_name is None:
-            source_bucket_name, source_bucket_key = self.parse_s3_url(
-                source_bucket_key)
+            source_bucket_name, source_bucket_key = self.parse_s3_url(source_bucket_key)
         else:
             parsed_url = urlparse(source_bucket_key)
-            if parsed_url.scheme != '' or parsed_url.netloc != '':
+            if parsed_url.scheme != "" or parsed_url.netloc != "":
                 raise Exception(
-                    'If source_bucket_name is provided, ' +
-                    'source_bucket_key should be relative path ' +
-                    'from root level, rather than a full s3:// url')
+                    "If source_bucket_name is provided, "
+                    + "source_bucket_key should be relative path "
+                    + "from root level, rather than a full s3:// url"
+                )
 
-        extra_args = {'ACL': 'bucket-owner-full-control'}
+        extra_args = {"ACL": "bucket-owner-full-control"}
 
-        copy_source = {'Bucket': source_bucket_name, 'Key': source_bucket_key}
-        response = self.get_conn().copy(Bucket=dest_bucket_name,
-                                        Key=dest_bucket_key,
-                                        CopySource=copy_source,
-                                        ExtraArgs=extra_args)
+        copy_source = {"Bucket": source_bucket_name, "Key": source_bucket_key}
+        response = self.get_conn().copy(
+            Bucket=dest_bucket_name,
+            Key=dest_bucket_key,
+            CopySource=copy_source,
+            ExtraArgs=extra_args,
+        )
         return response
 
-    def copy_object(self,
-                    source_bucket_key,
-                    dest_bucket_key,
-                    source_bucket_name=None,
-                    dest_bucket_name=None,
-                    source_version_id=None):
+    def copy_object(
+        self,
+        source_bucket_key,
+        dest_bucket_key,
+        source_bucket_name=None,
+        dest_bucket_name=None,
+        source_version_id=None,
+    ):
         """
         Creates a copy of an object that is already stored in S3.
         Note: the S3 connection used here needs to have access to both
@@ -580,36 +578,38 @@ class S3Hook(AwsHook):
         """
 
         if dest_bucket_name is None:
-            dest_bucket_name, dest_bucket_key = self.parse_s3_url(
-                dest_bucket_key)
+            dest_bucket_name, dest_bucket_key = self.parse_s3_url(dest_bucket_key)
         else:
             parsed_url = urlparse(dest_bucket_key)
-            if parsed_url.scheme != '' or parsed_url.netloc != '':
+            if parsed_url.scheme != "" or parsed_url.netloc != "":
                 raise Exception(
-                    'If dest_bucket_name is provided, ' +
-                    'dest_bucket_key should be relative path ' +
-                    'from root level, rather than a full s3:// url')
+                    "If dest_bucket_name is provided, "
+                    + "dest_bucket_key should be relative path "
+                    + "from root level, rather than a full s3:// url"
+                )
 
         if source_bucket_name is None:
-            source_bucket_name, source_bucket_key = self.parse_s3_url(
-                source_bucket_key)
+            source_bucket_name, source_bucket_key = self.parse_s3_url(source_bucket_key)
         else:
             parsed_url = urlparse(source_bucket_key)
-            if parsed_url.scheme != '' or parsed_url.netloc != '':
+            if parsed_url.scheme != "" or parsed_url.netloc != "":
                 raise Exception(
-                    'If source_bucket_name is provided, ' +
-                    'source_bucket_key should be relative path ' +
-                    'from root level, rather than a full s3:// url')
+                    "If source_bucket_name is provided, "
+                    + "source_bucket_key should be relative path "
+                    + "from root level, rather than a full s3:// url"
+                )
 
         copy_source = {
-            'Bucket': source_bucket_name,
-            'Key': source_bucket_key,
-            'VersionId': source_version_id
+            "Bucket": source_bucket_name,
+            "Key": source_bucket_key,
+            "VersionId": source_version_id,
         }
-        response = self.get_conn().copy_object(Bucket=dest_bucket_name,
-                                               Key=dest_bucket_key,
-                                               CopySource=copy_source,
-                                               ACL='bucket-owner-full-control')
+        response = self.get_conn().copy_object(
+            Bucket=dest_bucket_name,
+            Key=dest_bucket_key,
+            CopySource=copy_source,
+            ACL="bucket-owner-full-control",
+        )
         return response
 
     def delete_objects(self, bucket, keys):
@@ -630,7 +630,6 @@ class S3Hook(AwsHook):
             keys = [keys]
 
         delete_dict = {"Objects": [{"Key": k} for k in keys]}
-        response = self.get_conn().delete_objects(Bucket=bucket,
-                                                  Delete=delete_dict)
+        response = self.get_conn().delete_objects(Bucket=bucket, Delete=delete_dict)
 
         return response

@@ -1,8 +1,12 @@
-import os, subprocess, re, csv
-from dengbase.base import Base
-from collections import OrderedDict
+import csv
 import json
+import os
+import re
+import subprocess
+from collections import OrderedDict
+
 from dengbase.aws.secrets_manager import SecretsManager
+from dengbase.base import Base
 
 
 class Pgdb:
@@ -13,31 +17,41 @@ class Pgdb:
         self.gv = self.base.config
         self.log = self.base.logger
         if src_env_file is None:
-            self.src_env_file = self.gv['src_env_file']
+            self.src_env_file = self.gv["src_env_file"]
         else:
             self.src_env_file = src_env_file
         self.dbid = dbid.lower()
-        self.dbhost = self.gv[self.dbid + '_db_host']
-        self.dbport = self.gv[self.dbid + '_db_port']
-        self.dbuser = self.gv[self.dbid + '_db_username']
+        self.dbhost = self.gv[self.dbid + "_db_host"]
+        self.dbport = self.gv[self.dbid + "_db_port"]
+        self.dbuser = self.gv[self.dbid + "_db_username"]
         self.dbname = dbname
 
         # get password from Secrets manager
         sm = SecretsManager(
-            aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
-            aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
-            aws_default_region=os.environ['AWS_DEFAULT_REGION'])
-        secret = json.loads(
-            sm.get_secret(self.gv[self.dbid + '_db_userpass']))
+            aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
+            aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+            aws_default_region=os.environ["AWS_DEFAULT_REGION"],
+        )
+        secret = json.loads(sm.get_secret(self.gv[self.dbid + "_db_userpass"]))
         self.dbpass = secret[self.dbuser]
 
-        self.psql = self.gv['psql'].replace("{{DBHOST}}", self.dbhost).replace("{{DBPORT}}", self.dbport).replace(
-            "{{DBNAME}}", self.dbname).replace("{{DBUSER}}", self.dbuser).replace("{{DBPASS}}", self.dbpass)
-        print(__file__, "User is %s. DB is %s@%s" % (self.dbuser, dbname, self.dbhost.split(".")[0]))
+        self.psql = (
+            self.gv["psql"]
+            .replace("{{DBHOST}}", self.dbhost)
+            .replace("{{DBPORT}}", self.dbport)
+            .replace("{{DBNAME}}", self.dbname)
+            .replace("{{DBUSER}}", self.dbuser)
+            .replace("{{DBPASS}}", self.dbpass)
+        )
+        print(
+            __file__,
+            "User is %s. DB is %s@%s"
+            % (self.dbuser, dbname, self.dbhost.split(".")[0]),
+        )
 
     def output_to_csv(self, sql, output_file, quote_mode="QUOTE_MINIMAL"):
         """output sql query results to csv"""
-        m = re.search(r'(.*);$', sql, re.M | re.S)
+        m = re.search(r"(.*);$", sql, re.M | re.S)
         if m:
             sql = m.group(1)
         rows = self.ret_query(sql)
@@ -59,7 +73,7 @@ class Pgdb:
                 quoting = csv.QUOTE_NONNUMERIC
             else:
                 quoting = csv.QUOTE_NONE
-            csvw = csv.writer(f, delimiter=',', lineterminator='\n', quoting=quoting)
+            csvw = csv.writer(f, delimiter=",", lineterminator="\n", quoting=quoting)
             for row in rows:
                 new_row = []
                 for key, val in row.items():
@@ -70,8 +84,20 @@ class Pgdb:
         """return query result as list of hash"""
         delimiter = "{#}"
         # print "source " + self.src_env_file + "; " + self.psql + " --no-align -F " + delimiter + " -c \"" + sql + "\""
-        cmd = "source " + self.src_env_file + "; " + self.psql + " --pset footer --no-align -F " + delimiter + " -c \"" + sql + "\""
-        x = subprocess.Popen([cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+        cmd = (
+            "source "
+            + self.src_env_file
+            + "; "
+            + self.psql
+            + " --pset footer --no-align -F "
+            + delimiter
+            + ' -c "'
+            + sql
+            + '"'
+        )
+        x = subprocess.Popen(
+            [cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True
+        )
         output, error = x.communicate()
         if error:
             self.base.log(__file__, error)
@@ -80,10 +106,10 @@ class Pgdb:
         records = list(filter(None, records))  # filter out empty items
         if len(records) <= 1:  # no records found
             self.base.log(__file__, sql.replace("\$", "$"))
-            self.base.log(__file__, 'No rows found.')
+            self.base.log(__file__, "No rows found.")
             return []
         # save header column names
-        col_names = records[0].split(delimiter) # grab header
+        col_names = records[0].split(delimiter)  # grab header
         records.pop(0)  # remove header
         # print col_names
         # convert returned records into list of hashes
@@ -98,7 +124,9 @@ class Pgdb:
             row = OrderedDict()
         return biglist
 
-    def get_passthru_sql(self, sql_or_filename, is_arg_filename=False, echo_query=True, html_output=False):
+    def get_passthru_sql(
+        self, sql_or_filename, is_arg_filename=False, echo_query=True, html_output=False
+    ):
         """ return query result as-is """
         if echo_query:
             psql_option = " -e"
@@ -107,10 +135,29 @@ class Pgdb:
         if html_output:
             psql_option = psql_option + " -H"
         if not is_arg_filename:
-            cmd = "source " + self.src_env_file + "; " + self.psql + psql_option + " -c \"" + sql_or_filename + "\""
+            cmd = (
+                "source "
+                + self.src_env_file
+                + "; "
+                + self.psql
+                + psql_option
+                + ' -c "'
+                + sql_or_filename
+                + '"'
+            )
         else:
-            cmd = "source " + self.src_env_file + "; " + self.psql + psql_option + " -f " + sql_or_filename
-        x = subprocess.Popen([cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+            cmd = (
+                "source "
+                + self.src_env_file
+                + "; "
+                + self.psql
+                + psql_option
+                + " -f "
+                + sql_or_filename
+            )
+        x = subprocess.Popen(
+            [cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True
+        )
         output, error = x.communicate()
         if error:
             return error
@@ -119,28 +166,35 @@ class Pgdb:
 
     def ret_databases(self):
         """return list of databases"""
-        system_dbs = ['name', 'padb_harvest', 'rdsadmin', 'template0', 'template1', 'postgres']
+        system_dbs = [
+            "name",
+            "padb_harvest",
+            "rdsadmin",
+            "template0",
+            "template1",
+            "postgres",
+        ]
         databases = []
-        output = self.get_passthru_sql('\l').split('\n')
+        output = self.get_passthru_sql("\l").split("\n")
         for line in output:
-            dbname = line.split('|')[0].strip(' ')
-            if dbname != '':
+            dbname = line.split("|")[0].strip(" ")
+            if dbname != "":
                 ### our database names are in small caps
-                if dbname[0:1] in 'abcdefghijklmnopqrstuvwxyz':
+                if dbname[0:1] in "abcdefghijklmnopqrstuvwxyz":
                     if dbname not in system_dbs:
                         databases.append(dbname)
         return databases
 
     def ret_schemas(self):
         """return list of schemas in database"""
-        filter = ['name']
-        output = self.get_passthru_sql('\dn').split('\n')
+        filter = ["name"]
+        output = self.get_passthru_sql("\dn").split("\n")
         schemas = []
         for line in output:
-            schema = line.split('|')[0].strip(' ')
-            if schema != '':
+            schema = line.split("|")[0].strip(" ")
+            if schema != "":
                 ### our schema names are in small caps
-                if schema[0:1] in 'abcdefghijklmnopqrstuvwxyz':
+                if schema[0:1] in "abcdefghijklmnopqrstuvwxyz":
                     if schema not in filter:
                         schemas.append(schema)
         return schemas

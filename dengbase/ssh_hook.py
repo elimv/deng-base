@@ -3,13 +3,15 @@
 """
 import getpass
 import os
-from dengbase.base import Base
+
 import paramiko
 from paramiko.config import SSH_PORT
 from sshtunnel import SSHTunnelForwarder
 
+from dengbase.base import Base
 
-class SSHHook():
+
+class SSHHook:
     """
     Hook for ssh remote execution using Paramiko.
     ref: https://github.com/paramiko/paramiko
@@ -30,14 +32,17 @@ class SSHHook():
         keepalive_interval seconds
     :type keepalive_interval: int
     """
-    def __init__(self,
-                 remote_host=None,
-                 username=None,
-                 password=None,
-                 key_file=None,
-                 port=None,
-                 timeout=10,
-                 keepalive_interval=30):
+
+    def __init__(
+        self,
+        remote_host=None,
+        username=None,
+        password=None,
+        key_file=None,
+        port=None,
+        timeout=10,
+        keepalive_interval=30,
+    ):
         self.remote_host = remote_host
         self.username = username
         self.password = password
@@ -71,22 +76,23 @@ class SSHHook():
         # Auto detecting username values from system
         if not self.username:
             self.log.debug(
-                "username to ssh to host: {} is not specified. Using system's default provided by getpass.getuser()"
-                .format(self.remote_host))
+                "username to ssh to host: {} is not specified. Using system's default provided by getpass.getuser()".format(
+                    self.remote_host
+                )
+            )
             self.username = getpass.getuser()
 
-        user_ssh_config_filename = os.path.expanduser('~/.ssh/config')
+        user_ssh_config_filename = os.path.expanduser("~/.ssh/config")
         if os.path.isfile(user_ssh_config_filename):
             ssh_conf = paramiko.SSHConfig()
             ssh_conf.parse(open(user_ssh_config_filename))
             host_info = ssh_conf.lookup(self.remote_host)
-            if host_info and host_info.get('proxycommand'):
-                self.host_proxy = paramiko.ProxyCommand(
-                    host_info.get('proxycommand'))
+            if host_info and host_info.get("proxycommand"):
+                self.host_proxy = paramiko.ProxyCommand(host_info.get("proxycommand"))
 
             if not (self.password or self.key_file):
-                if host_info and host_info.get('identityfile'):
-                    self.key_file = host_info.get('identityfile')[0]
+                if host_info and host_info.get("identityfile"):
+                    self.key_file = host_info.get("identityfile")[0]
 
         self.port = self.port or SSH_PORT
 
@@ -96,25 +102,30 @@ class SSHHook():
         :rtype: paramiko.client.SSHClient
         """
 
-        self.log.debug('Creating SSH client')
+        self.log.debug("Creating SSH client")
         client = paramiko.SSHClient()
 
         if not self.allow_host_key_change:
             self.log.warning(
-                'Remote Identification Change is not verified. '
-                'This wont protect against Man-In-The-Middle attacks')
+                "Remote Identification Change is not verified. "
+                "This wont protect against Man-In-The-Middle attacks"
+            )
             client.load_system_host_keys()
         if self.no_host_key_check:
-            self.log.warning('No Host Key Verification. This wont protect '
-                             'against Man-In-The-Middle attacks')
+            self.log.warning(
+                "No Host Key Verification. This wont protect "
+                "against Man-In-The-Middle attacks"
+            )
             # Default is RejectPolicy
             client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        connect_kwargs = dict(hostname=self.remote_host,
-                              username=self.username,
-                              timeout=self.timeout,
-                              compress=self.compress,
-                              port=self.port,
-                              sock=self.host_proxy)
+        connect_kwargs = dict(
+            hostname=self.remote_host,
+            username=self.username,
+            timeout=self.timeout,
+            compress=self.compress,
+            port=self.port,
+            sock=self.host_proxy,
+        )
 
         if self.password:
             password = self.password.strip()
@@ -139,8 +150,7 @@ class SSHHook():
             self.client.close()
             self.client = None
 
-    def get_tunnel(self, remote_port, remote_host="localhost",
-                   local_port=None):
+    def get_tunnel(self, remote_port, remote_host="localhost", local_port=None):
         """
         Creates a tunnel between two hosts. Like ssh -L <LOCAL_PORT>:host:<REMOTE_PORT>.
         :param remote_port: The remote port to create a tunnel to
@@ -153,23 +163,29 @@ class SSHHook():
         """
 
         if local_port:
-            local_bind_address = ('localhost', local_port)
+            local_bind_address = ("localhost", local_port)
         else:
-            local_bind_address = ('localhost', )
+            local_bind_address = ("localhost",)
 
-        tunnel_kwargs = dict(ssh_port=self.port,
-                             ssh_username=self.username,
-                             ssh_pkey=self.key_file or self.pkey,
-                             ssh_proxy=self.host_proxy,
-                             local_bind_address=local_bind_address,
-                             remote_bind_address=(remote_host, remote_port),
-                             logger=self.log)
+        tunnel_kwargs = dict(
+            ssh_port=self.port,
+            ssh_username=self.username,
+            ssh_pkey=self.key_file or self.pkey,
+            ssh_proxy=self.host_proxy,
+            local_bind_address=local_bind_address,
+            remote_bind_address=(remote_host, remote_port),
+            logger=self.log,
+        )
 
         if self.password:
             password = self.password.strip()
-            tunnel_kwargs.update(ssh_password=password, )
+            tunnel_kwargs.update(
+                ssh_password=password,
+            )
         else:
-            tunnel_kwargs.update(host_pkey_directories=[], )
+            tunnel_kwargs.update(
+                host_pkey_directories=[],
+            )
 
         client = SSHTunnelForwarder(self.remote_host, **tunnel_kwargs)
 

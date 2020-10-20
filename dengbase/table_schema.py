@@ -1,25 +1,26 @@
 import copy
 import json
+
 from jinja2 import Template
 
 SPECIAL_TYPES = ["ARRAY", "JSONB"]
 DATABASE = {
-    'dwh': 'redshift',
-    'dwh_dev': 'redshift',
-    'prod': 'postgres',
-    'flatbook_staging': 'postgres',
-    'airdna': 'redshift',
-    'airdna-2': 'redshift',
-    'everbooked': 'redshift',
-    'internalscraper': 'postgres',
-    'crystalball': 'postgres',
-    'pricing_backup': 'postgres',
-    'backbone': 'postgres',
-    'growth': 'postgres',
-    'rm_platform': 'redshift',
-    'dragonfly': 'postgres'
+    "dwh": "redshift",
+    "dwh_dev": "redshift",
+    "prod": "postgres",
+    "flatbook_staging": "postgres",
+    "airdna": "redshift",
+    "airdna-2": "redshift",
+    "everbooked": "redshift",
+    "internalscraper": "postgres",
+    "crystalball": "postgres",
+    "pricing_backup": "postgres",
+    "backbone": "postgres",
+    "growth": "postgres",
+    "rm_platform": "redshift",
+    "dragonfly": "postgres",
 }
-DB_ACCESS_LEVELS = ['readonly', 'master']
+DB_ACCESS_LEVELS = ["readonly", "master"]
 
 
 class TableSchema(object):
@@ -48,11 +49,13 @@ class TableSchema(object):
         :param schema_dict: dict
         :return: TableSchema instance
         """
-        return cls(tablename=schema_dict['tablename'],
-                   schema=schema_dict['schema'],
-                   database=schema_dict['database'],
-                   columns=schema_dict['columns'],
-                   metadata=schema_dict.get('metadata', dict()))
+        return cls(
+            tablename=schema_dict["tablename"],
+            schema=schema_dict["schema"],
+            database=schema_dict["database"],
+            columns=schema_dict["columns"],
+            metadata=schema_dict.get("metadata", dict()),
+        )
 
     @classmethod
     def from_file(cls, dir_path, file_tablename):
@@ -72,11 +75,11 @@ class TableSchema(object):
         :return: dict
         """
         return {
-            'tablename': self.tablename,
-            'schema': self.schema,
-            'database': self.database,
-            'columns': self.columns,
-            'metadata': self.metadata
+            "tablename": self.tablename,
+            "schema": self.schema,
+            "database": self.database,
+            "columns": self.columns,
+            "metadata": self.metadata,
         }
 
     def to_file(self, json_file_path):
@@ -85,7 +88,7 @@ class TableSchema(object):
         :param json_file_path:
         :return: None
         """
-        with open(json_file_path, mode='w') as f:
+        with open(json_file_path, mode="w") as f:
             json.dump(self.to_dict(), f, indent=True)
 
     def get_copy(self, tablename, schema):
@@ -100,12 +103,14 @@ class TableSchema(object):
         new_obj.schema = schema
         return new_obj
 
-    def generate_snowflake_create_sql(self,
-                                      database=None,
-                                      schema=None,
-                                      tablename=None,
-                                      columns=None,
-                                      if_not_exists=False):
+    def generate_snowflake_create_sql(
+        self,
+        database=None,
+        schema=None,
+        tablename=None,
+        columns=None,
+        if_not_exists=False,
+    ):
         # check if the schema is valid
         if schema is None:
             schema = self.schema
@@ -116,16 +121,20 @@ class TableSchema(object):
         print(database, schema, tablename, columns)
         self.is_valid()
         self.convert_postgres_to_snowflake_type()
-        sql = Template("""
+        sql = Template(
+            """
         create table {% if if_not_exists %}if not exists{% endif %} 
         {% if database   %}{{database}}.{% endif  %}{{ schema }}.{{ tablename }} ({% for c in columns %}
             {{ c[0] }} {{ c[1] }}{% if not loop.last %}, {% endif %}{% endfor %}
         )
-        """).render(if_not_exists=if_not_exists,
-                    schema=schema,
-                    tablename=tablename,
-                    columns=columns,
-                    database=database)
+        """
+        ).render(
+            if_not_exists=if_not_exists,
+            schema=schema,
+            tablename=tablename,
+            columns=columns,
+            database=database,
+        )
         return sql
 
     def is_valid(self, raise_exception=True):
@@ -144,12 +153,14 @@ class TableSchema(object):
             if len(col) != 2:
                 is_valid = False
                 reason = "Column length should be 2 (tablename, data type): {}".format(
-                    col)
+                    col
+                )
             for datum in col:
                 if not (isinstance(datum, str) or isinstance(datum, unicode)):
                     is_valid = False
                     reason = "Column attributes should all be strings or unicode: column={}".format(
-                        col)
+                        col
+                    )
         # database is valid
         if self.database not in DATABASE:
             is_valid = False
@@ -162,15 +173,15 @@ class TableSchema(object):
         return column_type[1].upper() in SPECIAL_TYPES
 
     def _cast_column(self, column_type):
-        if column_type == 'time without time zone':
-            column_type = 'time'
-        elif column_type == 'date':
-            column_type = 'TIMESTAMP'
-        elif column_type == 'time':
-            column_type = 'time'
-        elif column_type == 'numeric':
+        if column_type == "time without time zone":
+            column_type = "time"
+        elif column_type == "date":
+            column_type = "TIMESTAMP"
+        elif column_type == "time":
+            column_type = "time"
+        elif column_type == "numeric":
             print("casting column type to FLOAT")
-            column_type = 'NUMERIC(38, 2)'
+            column_type = "NUMERIC(38, 2)"
         return column_type
 
     def convert_postgres_to_snowflake_type(self):
