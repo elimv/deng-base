@@ -367,15 +367,19 @@ class SonderSnowflake:
                 )
                 return success
         # query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
-        query = '''GRANT ROLE "{}" TO USER "{}"'''.format(role, username)
         try:
-            self.execute(query)
-            self.log.info("Granted role {} to {}!".format(role, username))
+            self.grant_snowflake_privileges(login, role)
         except:
-            self.log.error("Could not grant role {} to {}!".format(role, username))
+            self.log.error('Could not grant role {} to {}!'.format(role, login))
             return success
         success = True
         return success
+
+    def grant_snowflake_privileges(self, login: str, role: str) -> None:
+        query = '''GRANT ROLE "{}"  TO USER "{}"'''.format(role, login)
+        self.log.info(query)
+        self.execute(query)
+
 
     def list_tables(self, schema="public", database=None):
         schema_upper = schema.upper()
