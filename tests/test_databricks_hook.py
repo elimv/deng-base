@@ -161,9 +161,13 @@ class DatabricksHookTest(TestCase):
         )
         self.patched_os_environ = self.environ_patch.start()
 
+        self.sleep_patch = patch("dengbase.databricks_hook.sleep")
+        self.patched_sleep = self.sleep_patch.start()
+
     def tearDown(self):
         self.base_patch.stop()
         self.environ_patch.stop()
+        self.sleep_patch.stop()
 
     def test_parse_host_with_proper_host(self):
         hook = DatabricksHook()
@@ -232,8 +236,7 @@ class DatabricksHookTest(TestCase):
                     self.assertEqual(mock_errors.call_count, 2)
                     self.assertEqual(response, {"run_id": "1"})
 
-    @patch("dengbase.databricks_hook.sleep")
-    def test_do_api_call_waits_between_retries(self, mock_sleep):
+    def test_do_api_call_waits_between_retries(self):
         retry_delay = 5
         hook = DatabricksHook()
         hook.retry_delay = 5
@@ -246,15 +249,16 @@ class DatabricksHookTest(TestCase):
             requests_exceptions.HTTPError,
         ]:
             with patch("dengbase.databricks_hook.requests") as mock_requests:
-                with patch.object(hook.log, "error"):
-                    mock_sleep.reset_mock()
-                    setup_mock_requests(mock_requests, exception)
+                self.patched_sleep.reset_mock()
+                setup_mock_requests(mock_requests, exception)
 
-                    with self.assertRaises(Exception):
-                        hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
+                with self.assertRaises(Exception):
+                    hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
 
-                    self.assertEqual(len(mock_sleep.mock_calls), hook.retry_limit - 1)
-                    mock_sleep.assert_called_with(retry_delay)
+                self.assertEqual(
+                    len(self.patched_sleep.mock_calls), hook.retry_limit - 1
+                )
+                self.patched_sleep.assert_called_with(retry_delay)
 
     @patch("dengbase.databricks_hook.requests")
     def test_submit_run(self, mock_requests):
