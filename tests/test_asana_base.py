@@ -1,6 +1,13 @@
 from unittest import TestCase, mock
-from dengbase.asana_base import AsanaBase
+
 from asana.error import NoAuthorizationError
+from dengbase.asana_base import AsanaBase
+
+from tests.resources.asana import (
+    CUSTOM_FIELDS,
+    CUSTOM_FIELDS_SKIPPED_ENUM,
+    GET_TASK_RESPONSE,
+)
 
 
 class TestAsanaBase(TestCase):
@@ -132,165 +139,10 @@ class TestAsanaBase(TestCase):
         client.workspaces.find_all.return_value = iter(self.workspace_response)
         client.users.me.return_value = self.user_response
 
-        get_task_response = {
-            "gid": "12345",
-            "resource_type": "task",
-            "name": "Buy catnip",
-            "approval_status": "pending",
-            "assignee_status": "upcoming",
-            "completed": False,
-            "completed_at": "2012-02-22T02:06:58.147Z",
-            "completed_by": {
-                "gid": "12345",
-                "resource_type": "user",
-                "name": "Greg Sanchez",
-            },
-            "created_at": "2012-02-22T02:06:58.147Z",
-            "dependencies": [{"gid": "12345", "resource_type": "task"}],
-            "dependents": [{"gid": "12345", "resource_type": "task"}],
-            "due_at": "2019-09-15T02:06:58.147Z",
-            "due_on": "2019-09-15",
-            "external": {"data": "A blob of information", "gid": "my_gid"},
-            "hearted": True,
-            "hearts": [
-                {
-                    "gid": "12345",
-                    "user": {
-                        "gid": "12345",
-                        "resource_type": "user",
-                        "name": "Greg Sanchez",
-                    },
-                }
-            ],
-            "html_notes": "<body>Mittens <em>really</em> likes the stuff from Humboldt.</body>",
-            "is_rendered_as_separator": False,
-            "liked": True,
-            "likes": [
-                {
-                    "gid": "12345",
-                    "user": {
-                        "gid": "12345",
-                        "resource_type": "user",
-                        "name": "Greg Sanchez",
-                    },
-                }
-            ],
-            "memberships": [
-                {
-                    "project": {
-                        "gid": "12345",
-                        "resource_type": "project",
-                        "name": "Stuff to buy",
-                    },
-                    "section": {
-                        "gid": "12345",
-                        "resource_type": "section",
-                        "name": "Next Actions",
-                    },
-                }
-            ],
-            "modified_at": "2012-02-22T02:06:58.147Z",
-            "notes": "Mittens really likes the stuff from Humboldt.",
-            "num_hearts": 5,
-            "num_likes": 5,
-            "num_subtasks": 3,
-            "resource_subtype": "default_task",
-            "start_on": "2019-09-14",
-            "assignee": {
-                "gid": "12345",
-                "resource_type": "user",
-                "name": "Greg Sanchez",
-            },
-            "custom_fields": [
-                {
-                    "gid": "12345",
-                    "resource_type": "custom_field",
-                    "currency_code": "EUR",
-                    "custom_label": "gold pieces",
-                    "custom_label_position": "suffix",
-                    "description": "Development team priority",
-                    "enabled": True,
-                    "enum_options": [
-                        {
-                            "gid": "12345",
-                            "resource_type": "enum_option",
-                            "color": "blue",
-                            "enabled": True,
-                            "name": "Low",
-                        }
-                    ],
-                    "enum_value": {
-                        "gid": "12345",
-                        "resource_type": "enum_option",
-                        "color": "blue",
-                        "enabled": True,
-                        "name": "Low",
-                    },
-                    "format": "custom",
-                    "has_notifications_enabled": True,
-                    "is_global_to_workspace": True,
-                    "name": "Status",
-                    "number_value": 5.2,
-                    "precision": 2,
-                    "resource_subtype": "text",
-                    "text_value": "Some Value",
-                    "type": "text",
-                },
-                {
-                    "gid": "123456",
-                    "resource_type": "custom_field",
-                    "currency_code": "EUR",
-                    "custom_label": "gold pieces",
-                    "custom_label_position": "suffix",
-                    "description": "Development team priority",
-                    "enabled": True,
-                    "enum_options": [
-                        {
-                            "gid": "12345",
-                            "resource_type": "enum_option",
-                            "color": "blue",
-                            "enabled": True,
-                            "name": "Low",
-                        }
-                    ],
-                    "enum_value": {
-                        "gid": "12345",
-                        "resource_type": "enum_option",
-                        "color": "blue",
-                        "enabled": True,
-                        "name": "Low",
-                    },
-                    "format": "custom",
-                    "has_notifications_enabled": True,
-                    "is_global_to_workspace": True,
-                    "name": "Status",
-                    "number_value": 5.2,
-                    "precision": 2,
-                    "resource_subtype": "text",
-                    "text_value": "Some Value",
-                    "type": "text",
-                },
-            ],
-            "followers": [
-                {"gid": "12345", "resource_type": "user", "name": "Greg Sanchez"}
-            ],
-            "parent": {"gid": "12345", "resource_type": "task", "name": "Bug Task"},
-            "permalink_url": "https://app.asana.com/0/resource/123456789/list",
-            "projects": [
-                {"gid": "12345", "resource_type": "project", "name": "Stuff to buy"}
-            ],
-            "tags": [{"gid": "59746", "name": "Grade A"}],
-            "workspace": {
-                "gid": "12345",
-                "resource_type": "workspace",
-                "name": "My Company Workspace",
-            },
-        }
-
-        gid = 12345
-        custom_field_ids = [12345]
+        gid = 1234
+        custom_field_ids = [1121126701493376]
         params = {"param": "param"}
-        client.tasks.find_by_id.return_value = get_task_response
+        client.tasks.find_by_id.return_value = GET_TASK_RESPONSE["data"]
 
         hook = AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
 
@@ -299,240 +151,62 @@ class TestAsanaBase(TestCase):
         )
 
         client.tasks.find_by_id.assert_called_once_with(gid, params)
-
         expected_response = [
             {
-                "gid": "12345",
-                "resource_type": "custom_field",
-                "currency_code": "EUR",
-                "custom_label": "gold pieces",
-                "custom_label_position": "suffix",
-                "description": "Development team priority",
+                "created_by": {
+                    "gid": "386418980099518",
+                    "name": "Liam Dickson",
+                    "resource_type": "user",
+                },
                 "enabled": True,
                 "enum_options": [
                     {
-                        "gid": "12345",
-                        "resource_type": "enum_option",
-                        "color": "blue",
+                        "color": "red",
                         "enabled": True,
-                        "name": "Low",
-                    }
+                        "gid": "1121126701493377",
+                        "name": "P0",
+                        "resource_type": "enum_option",
+                    },
+                    {
+                        "color": "yellow-orange",
+                        "enabled": True,
+                        "gid": "1121126701493378",
+                        "name": "P1",
+                        "resource_type": "enum_option",
+                    },
+                    {
+                        "color": "yellow",
+                        "enabled": True,
+                        "gid": "1121126701493379",
+                        "name": "P2",
+                        "resource_type": "enum_option",
+                    },
+                    {
+                        "color": "yellow-green",
+                        "enabled": True,
+                        "gid": "1156076379922132",
+                        "name": "P3",
+                        "resource_type": "enum_option",
+                    },
                 ],
                 "enum_value": {
-                    "gid": "12345",
-                    "resource_type": "enum_option",
-                    "color": "blue",
+                    "color": "red",
                     "enabled": True,
-                    "name": "Low",
+                    "gid": "1121126701493377",
+                    "name": "P0",
+                    "resource_type": "enum_option",
                 },
-                "format": "custom",
-                "has_notifications_enabled": True,
-                "is_global_to_workspace": True,
-                "name": "Status",
-                "number_value": 5.2,
-                "precision": 2,
-                "resource_subtype": "text",
-                "text_value": "Some Value",
-                "type": "text",
+                "gid": "1121126701493376",
+                "name": "MRO Priority:",
+                "resource_subtype": "enum",
+                "resource_type": "custom_field",
+                "type": "enum",
             }
         ]
-
         self.assertListEqual(expected_response, task_custom_fields)
 
     def test_parse_custom_fields_to_value_success(self):
-        custom_fields = [
-            {
-                "gid": "1134349199788709",
-                "enabled": True,
-                "name": "sonder-gmail",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "text",
-                "resource_type": "custom_field",
-                "text_value": "tuhin.ghosh@sonder.com",
-                "type": "text",
-            },
-            {
-                "gid": "1134349199788712",
-                "enabled": True,
-                "name": "firstname",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "text",
-                "resource_type": "custom_field",
-                "text_value": "Tuhin",
-                "type": "text",
-            },
-            {
-                "gid": "1134349199788715",
-                "enabled": True,
-                "name": "lastname",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "text",
-                "resource_type": "custom_field",
-                "text_value": "Ghosh",
-                "type": "text",
-            },
-            {
-                "gid": "1134349199788739",
-                "enabled": True,
-                "enum_options": [
-                    {
-                        "gid": "1134349199788740",
-                        "color": "green",
-                        "enabled": True,
-                        "name": "IA",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788741",
-                        "color": "red",
-                        "enabled": True,
-                        "name": "YM",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788742",
-                        "color": "orange",
-                        "enabled": True,
-                        "name": "DS",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788743",
-                        "color": "yellow-orange",
-                        "enabled": True,
-                        "name": "DEng",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788744",
-                        "color": "yellow",
-                        "enabled": True,
-                        "name": "Eng",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788745",
-                        "color": "yellow-green",
-                        "enabled": True,
-                        "name": "BI",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788746",
-                        "color": "blue-green",
-                        "enabled": True,
-                        "name": "Business Operations",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788747",
-                        "color": "aqua",
-                        "enabled": True,
-                        "name": "People",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788748",
-                        "color": "blue",
-                        "enabled": True,
-                        "name": "Other ",
-                        "resource_type": "enum_option",
-                    },
-                ],
-                "enum_value": {
-                    "gid": "1134349199788742",
-                    "color": "orange",
-                    "enabled": True,
-                    "name": "DS",
-                    "resource_type": "enum_option",
-                },
-                "name": "team",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "enum",
-                "resource_type": "custom_field",
-                "type": "enum",
-            },
-            {
-                "gid": "1134349199788719",
-                "enabled": True,
-                "enum_options": [
-                    {
-                        "gid": "1134349199788720",
-                        "color": "green",
-                        "enabled": True,
-                        "name": "INVESTMENT_ANALYSIS",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788721",
-                        "color": "red",
-                        "enabled": True,
-                        "name": "BI_TEAM",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788722",
-                        "color": "orange",
-                        "enabled": True,
-                        "name": "ENGINEERING",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788723",
-                        "color": "yellow-orange",
-                        "enabled": True,
-                        "name": "DATA",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788724",
-                        "color": "yellow",
-                        "enabled": True,
-                        "name": "BUSINESS_OPS",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788725",
-                        "color": "yellow-green",
-                        "enabled": True,
-                        "name": "YIELD_MANAGEMENT",
-                        "resource_type": "enum_option",
-                    },
-                ],
-                "enum_value": {
-                    "gid": "1134349199788723",
-                    "color": "yellow-orange",
-                    "enabled": True,
-                    "name": "DATA",
-                    "resource_type": "enum_option",
-                },
-                "name": "default-role",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "enum",
-                "resource_type": "custom_field",
-                "type": "enum",
-            },
-        ]
+
         expected_custom_fields = {
             "sonder-gmail": "tuhin.ghosh@sonder.com",
             "firstname": "Tuhin",
@@ -541,205 +215,10 @@ class TestAsanaBase(TestCase):
             "default-role": "DATA",
         }
 
-        parsed_custom_fields = AsanaBase.parse_custom_field_to_value(custom_fields)
+        parsed_custom_fields = AsanaBase.parse_custom_field_to_value(CUSTOM_FIELDS)
         self.assertDictEqual(parsed_custom_fields, expected_custom_fields)
 
     def test_parse_custom_fields_to_value_skipped_enum(self):
-        custom_fields = [
-            {
-                "gid": "1134349199788709",
-                "enabled": True,
-                "name": "sonder-gmail",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "text",
-                "resource_type": "custom_field",
-                "text_value": None,
-                "type": "text",
-            },
-            {
-                "gid": "1134349199788712",
-                "enabled": True,
-                "name": "firstname",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "text",
-                "resource_type": "custom_field",
-                "text_value": None,
-                "type": "text",
-            },
-            {
-                "gid": "1134349199788715",
-                "enabled": True,
-                "name": "lastname",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "text",
-                "resource_type": "custom_field",
-                "text_value": None,
-                "type": "text",
-            },
-            {
-                "gid": "1134349199788739",
-                "enabled": True,
-                "enum_options": [
-                    {
-                        "gid": "1134349199788740",
-                        "color": "green",
-                        "enabled": True,
-                        "name": "IA",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788741",
-                        "color": "red",
-                        "enabled": True,
-                        "name": "YM",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788742",
-                        "color": "orange",
-                        "enabled": True,
-                        "name": "DS",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788743",
-                        "color": "yellow-orange",
-                        "enabled": True,
-                        "name": "DEng",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788744",
-                        "color": "yellow",
-                        "enabled": True,
-                        "name": "Eng",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788745",
-                        "color": "yellow-green",
-                        "enabled": True,
-                        "name": "BI",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788746",
-                        "color": "blue-green",
-                        "enabled": True,
-                        "name": "Business Operations",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788747",
-                        "color": "aqua",
-                        "enabled": True,
-                        "name": "People",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788748",
-                        "color": "blue",
-                        "enabled": True,
-                        "name": "Other ",
-                        "resource_type": "enum_option",
-                    },
-                ],
-                "enum_value": None,
-                "name": "team",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "enum",
-                "resource_type": "custom_field",
-                "type": "enum",
-            },
-            {
-                "gid": "1134349199788719",
-                "enabled": True,
-                "enum_options": [
-                    {
-                        "gid": "1134349199788720",
-                        "color": "green",
-                        "enabled": True,
-                        "name": "INVESTMENT_ANALYSIS",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788721",
-                        "color": "red",
-                        "enabled": True,
-                        "name": "BI_TEAM",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788722",
-                        "color": "orange",
-                        "enabled": True,
-                        "name": "ENGINEERING",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788723",
-                        "color": "yellow-orange",
-                        "enabled": True,
-                        "name": "DATA",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788724",
-                        "color": "yellow",
-                        "enabled": True,
-                        "name": "BUSINESS_OPS",
-                        "resource_type": "enum_option",
-                    },
-                    {
-                        "gid": "1134349199788725",
-                        "color": "yellow-green",
-                        "enabled": True,
-                        "name": "YIELD_MANAGEMENT",
-                        "resource_type": "enum_option",
-                    },
-                ],
-                "enum_value": None,
-                "name": "default-role",
-                "created_by": {
-                    "gid": "1167863032016063",
-                    "name": "Prabal Tiwaree",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "enum",
-                "resource_type": "custom_field",
-                "type": "enum",
-            },
-            {
-                "gid": "608506147389430",
-                "enabled": False,
-                "name": "Completion Date",
-                "created_by": {
-                    "gid": "1146882296569990",
-                    "name": "Eli Bailey",
-                    "resource_type": "user",
-                },
-                "resource_subtype": "text",
-                "resource_type": "custom_field",
-                "text_value": "2019-11-08",
-                "type": "text",
-            },
-        ]
 
         expected_custom_fields = {
             "sonder-gmail": None,
@@ -750,6 +229,8 @@ class TestAsanaBase(TestCase):
             "Completion Date": "2019-11-08",
         }
 
-        parsed_custom_fields = AsanaBase.parse_custom_field_to_value(custom_fields)
+        parsed_custom_fields = AsanaBase.parse_custom_field_to_value(
+            CUSTOM_FIELDS_SKIPPED_ENUM
+        )
 
         self.assertDictEqual(expected_custom_fields, parsed_custom_fields)
