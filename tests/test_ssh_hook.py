@@ -5,18 +5,6 @@ import paramiko
 
 from dengbase.ssh_hook import SSHHook
 
-HELLO_SERVER_CMD = """
-import socket, sys
-listener = socket.socket()
-listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-listener.bind(('localhost', 2134))
-listener.listen(1)
-sys.stdout.write('ready')
-sys.stdout.flush()
-conn = listener.accept()[0]
-conn.sendall(b'hello')
-"""
-
 
 def generate_key_string(pkey):
     key_fh = StringIO()
