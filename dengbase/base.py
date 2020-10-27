@@ -73,7 +73,9 @@ class Base:
             config = self.__load_config__(self.config_section, self.config_file)
             self._config = config
         else:
-            raise ValueError("config is only set when config sectiohn is set")
+            raise ValueError(
+                "The `config` property is only set when `self.config_section` is set"
+            )
 
         return config
 
