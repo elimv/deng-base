@@ -91,7 +91,7 @@ class AsanaBase:
 
         custom_fields = task["custom_fields"]
         logger.info(custom_fields)
-        logger.warn(custom_field_ids)
+        logger.info(custom_field_ids)
         custom_fields = [c for c in custom_fields if int(c["gid"]) in custom_field_ids]
         return custom_fields
 
@@ -109,7 +109,7 @@ class AsanaBase:
                 else:
                     custom_field_to_value[custom_field["name"]] = value["name"]
             else:
-                logger.warning(
+                logger.info(
                     "Custom field of type neither text nor enum found for following!"
                 )
                 print(json.dumps(custom_field, indent=4))

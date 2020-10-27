@@ -12,73 +12,76 @@ AUTH_HEADERS = {
     "cache-control": "no-cache",
 }
 
+BASE_CONFIG = {}
+
 
 class TestAsana(TestCase):
     def setUp(self):
-        base_config_patch = mock.patch("dengbase.asana_api.Base.config", {})
-        self.base_config_patcher = base_config_patch.start()
+        self.base_patch = mock.patch("dengbase.asana_api.Base")
+        self.patched_base = self.base_patch.start()
+        type(self.patched_base()).config = BASE_CONFIG
+        type(self.patched_base()).logger = mock.MagicMock()
 
-        base_logger_patch = mock.patch("dengbase.asana_api.Base.logger")
-        self.base_logger_patcher = base_logger_patch.start()
+        self.request_patch = mock.patch("dengbase.asana_api.requests.request")
+        self.mock_request = self.request_patch.start()
+
         self.hook = Asana(access_token=ACCESS_TOKEN)
+
+    def tearDown(self):
+        self.base_patch.stop()
+        self.request_patch.stop()
 
     def test_auth_token(self):
         self.assertDictEqual(AUTH_HEADERS, self.hook.headers)
 
-    @mock.patch("dengbase.asana_api.requests.request")
-    def test_type_ahead(self, mock_request):
+    def test_type_ahead(self):
         query = "query"
         self.hook.typeahead(query_string=query)
 
         request_type = "GET"
         expected_url = f"{BASE_URL}/workspaces/{SONDER_GID}/typeahead?{query}"
-        mock_request.assert_called_once_with(
+        self.mock_request.assert_called_once_with(
             request_type, expected_url, headers=AUTH_HEADERS
         )
 
-    @mock.patch("dengbase.asana_api.requests.request")
-    def test_get_project(self, mock_request):
+    def test_get_project(self):
         self.hook.get_project(project_gid=1)
 
         request_type = "GET"
         expected_url = f"{BASE_URL}/projects/1"
-        mock_request.assert_called_once_with(
+        self.mock_request.assert_called_once_with(
             request_type, expected_url, headers=AUTH_HEADERS
         )
 
-    @mock.patch("dengbase.asana_api.requests.request")
-    def test_get_tasks(self, mock_request):
+    def test_get_tasks(self):
         self.hook.get_tasks(project_gid=1)
 
         request_type = "GET"
         expected_url = f"{BASE_URL}/projects/1/tasks"
-        mock_request.assert_called_once_with(
+        self.mock_request.assert_called_once_with(
             request_type, expected_url, headers=AUTH_HEADERS
         )
 
-    @mock.patch("dengbase.asana_api.requests.request")
-    def test_get_stories(self, mock_request):
+    def test_get_stories(self):
         self.hook.get_stories(task_gid=1)
 
         request_type = "GET"
         expected_url = f"{BASE_URL}/tasks/1/stories"
-        mock_request.assert_called_once_with(
+        self.mock_request.assert_called_once_with(
             request_type, expected_url, headers=AUTH_HEADERS
         )
 
-    @mock.patch("dengbase.asana_api.requests.request")
-    def test_tasks_search(self, mock_request):
+    def test_tasks_search(self):
         query = "query"
         self.hook.tasks_search(query_string=query)
 
         request_type = "GET"
         expected_url = f"{BASE_URL}/workspaces/{SONDER_GID}/tasks/search?{query}"
-        mock_request.assert_called_once_with(
+        self.mock_request.assert_called_once_with(
             request_type, expected_url, headers=AUTH_HEADERS
         )
 
-    @mock.patch("dengbase.asana_api.requests.request")
-    def test_add_comment(self, mock_request):
+    def test_add_comment(self):
         comment = "comment"
         self.hook.add_comment(task_gid=1, comment=comment)
 
@@ -86,19 +89,18 @@ class TestAsana(TestCase):
         expected_url = f"{BASE_URL}/tasks/1/stories"
         payload = {"data": {"text": comment}}
         payload = json.dumps(payload)
-        mock_request.assert_called_once_with(
+        self.mock_request.assert_called_once_with(
             request_type, expected_url, data=payload, headers=AUTH_HEADERS
         )
 
-    @mock.patch("dengbase.asana_api.requests.request")
-    def test_complete_comment(self, mock_request):
+    def test_complete_comment(self):
         self.hook.complete_task(task_gid=1)
 
         request_type = "PUT"
         expected_url = f"{BASE_URL}/tasks/1"
         payload = {"data": {"completed": True}}
         payload = json.dumps(payload)
-        mock_request.assert_called_once_with(
+        self.mock_request.assert_called_once_with(
             request_type, expected_url, data=payload, headers=AUTH_HEADERS
         )
 

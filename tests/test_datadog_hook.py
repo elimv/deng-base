@@ -24,14 +24,21 @@ RELATED_EVENT_ID = 7
 DEVICE_NAME = "device-name"
 HOST = "xxx.datadog.com"
 
+BASE_CONFIG = {}
+
 
 class TestDatadogHook(TestCase):
     def setUp(self):
 
-        env_patcher = mock.patch("dengbase.datadog_hook.os.environ", DEFAULT_ENV)
-        self.env_patcher = env_patcher.start()
+        self.env_patch = mock.patch.dict(
+            "dengbase.datadog_hook.os.environ", DEFAULT_ENV
+        )
+        self.patched_os_env = self.env_patch.start()
 
         self.hook = DatadogHook()
+
+    def tearDown(self):
+        self.env_patch.stop()
 
     def test_validate_response_valid(self):
         try:

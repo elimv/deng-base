@@ -2,6 +2,7 @@ import os
 
 from datadog import api, initialize
 
+
 class DatadogHook:
     """
     Thin wrapper around https://docs.datadoghq.com/api/

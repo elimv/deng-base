@@ -16,22 +16,18 @@ def generate_key_string(pkey):
 
 TEST_PKEY = paramiko.RSAKey.generate(4096)
 TEST_PRIVATE_KEY = generate_key_string(pkey=TEST_PKEY)
-DEFAULT_ENV = {"CONFIG_ENV": "xxx"}
+BASE_CONFIG = {}
 
 
 class TestSSHHook(TestCase):
     def setUp(self):
-        base_config_patch = mock.patch("dengbase.ssh_hook.Base.config", {})
-        self.base_config_patcher = base_config_patch.start()
-
-        base_logger_patch = mock.patch("dengbase.ssh_hook.Base.logger")
-        self.base_logger_patcher = base_logger_patch.start()
-
-        self.env_patcher = mock.patch("dengbase.ssh_hook.os.environ", DEFAULT_ENV)
-        self.env_patcher.start()
+        self.base_patch = mock.patch("dengbase.ssh_hook.Base")
+        self.patched_base = self.base_patch.start()
+        type(self.patched_base()).config = BASE_CONFIG
+        type(self.patched_base()).logger = mock.MagicMock()
 
     def tearDown(self):
-        self.base_logger_patcher.stop()
+        self.base_patch.stop()
 
     @mock.patch("dengbase.ssh_hook.paramiko.SSHClient")
     def test_ssh_connection_with_password(self, mocked_ssh):

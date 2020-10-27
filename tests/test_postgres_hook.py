@@ -10,9 +10,6 @@ from psycopg2 import (
     ProgrammingError,
 )
 
-DEFAULT_ENV = {}
-DEFAULT_BASE_CONFIG = {}
-
 PG2_ERRORS = (
     DatabaseError,
     DataError,
@@ -21,19 +18,15 @@ PG2_ERRORS = (
     ProgrammingError,
 )
 
+BASE_CONFIG = {}
+
 
 class TestPostgresHook(TestCase):
     def setUp(self):
-        base_config_patch = mock.patch(
-            "dengbase.postgres_hook.Base.config", DEFAULT_BASE_CONFIG
-        )
-        self.base_config_patcher = base_config_patch.start()
-
-        base_logger_patch = mock.patch("dengbase.postgres_hook.Base.logger")
-        self.base_logger_patcher = base_logger_patch.start()
-
-        self.env_patcher = mock.patch("dengbase.postgres_hook.os.environ", DEFAULT_ENV)
-        self.env_patcher.start()
+        self.base_patch = mock.patch("dengbase.postgres_hook.Base")
+        self.patched_base = self.base_patch.start()
+        type(self.patched_base()).config = BASE_CONFIG
+        type(self.patched_base()).logger = mock.MagicMock()
 
         self.hook = PostgresHook(
             schema="schema",
@@ -44,7 +37,7 @@ class TestPostgresHook(TestCase):
         )
 
     def tearDown(self):
-        self.base_logger_patcher.stop()
+        self.base_patch.stop()
 
     def test_url(self):
         url = "postgresql://login:password@host:5000/schema"
@@ -66,16 +59,10 @@ class TestPostgresHook(TestCase):
 
 class TestPatchedPostgresHook(TestCase):
     def setUp(self):
-        base_config_patch = mock.patch(
-            "dengbase.postgres_hook.Base.config", DEFAULT_BASE_CONFIG
-        )
-        self.base_config_patcher = base_config_patch.start()
-
-        base_logger_patch = mock.patch("dengbase.postgres_hook.Base.logger")
-        self.base_logger_patcher = base_logger_patch.start()
-
-        self.env_patcher = mock.patch("dengbase.postgres_hook.os.environ", DEFAULT_ENV)
-        self.env_patcher.start()
+        self.base_patch = mock.patch("dengbase.postgres_hook.Base")
+        self.patched_base = self.base_patch.start()
+        type(self.patched_base()).config = BASE_CONFIG
+        type(self.patched_base()).logger = mock.MagicMock()
 
         self.engine = engine = mock.MagicMock()
 
@@ -98,7 +85,7 @@ class TestPatchedPostgresHook(TestCase):
         )
 
     def tearDown(self):
-        self.base_logger_patcher.stop()
+        self.base_patch.stop()
 
     def test_execute_success(self):
         sql = "sql"

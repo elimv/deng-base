@@ -6,7 +6,7 @@ import traceback
 
 import googleapiclient
 import httplib2
-from googleapiclient import discovery, http
+from googleapiclient import discovery, http  # needed for patching
 from oauth2client import client
 
 from dengbase.base import Base

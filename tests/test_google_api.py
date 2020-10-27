@@ -4,20 +4,16 @@ from unittest import TestCase, mock
 
 from dengbase.google_api import Drive
 
-DEFAULT_ENV = {"CONFIG_ENV": "xxx"}
 ACCESS_TOKEN = '{"access_token": "access_token", "client_id": "client_id", "client_secret": "client_secret","refresh_token": "refresh_token", "token_expiry": "token_expiry", "token_uri": "token_uri", "user_agent": "user_agent", "invalid": "False"}'
+BASE_CONFIG = {}
 
 
 class TestGoogleApiHook(TestCase):
     def setUp(self):
-        base_config_patch = mock.patch("dengbase.google_api.Base.config", {})
-        self.base_config_patcher = base_config_patch.start()
-
-        base_logger_patch = mock.patch("dengbase.google_api.Base.logger")
-        self.base_logger_patcher = base_logger_patch.start()
-
-        self.env_patcher = mock.patch("dengbase.google_api.os.environ", DEFAULT_ENV)
-        self.env_patcher.start()
+        self.base_patch = mock.patch("dengbase.google_api.Base")
+        self.patched_base = self.base_patch.start()
+        type(self.patched_base()).config = BASE_CONFIG
+        type(self.patched_base()).logger = mock.MagicMock()
 
         self.access_token_file = "/tmp/access_token_file.json"
         Path(self.access_token_file).touch()
@@ -34,7 +30,7 @@ class TestGoogleApiHook(TestCase):
         )
 
     def tearDown(self):
-        self.base_logger_patcher.stop()
+        self.base_patch.stop()
         Path(self.access_token_file).unlink()
         Path(self.client_secrets).unlink()
 

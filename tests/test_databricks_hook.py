@@ -39,11 +39,10 @@ NOTEBOOK_PARAMS = {"dry-run": "true", "oldest-time-to-consider": "1457570074236"
 JAR_PARAMS = ["param1", "param2"]
 RESULT_STATE = None
 
-DEFAULT_BASE_CONFIG = {"default_token": TOKEN, "default_host": HOST}
+BASE_CONFIG = {"default_token": TOKEN, "default_host": HOST}
 DEFAULT_ENV = {
     "DATABRICKS_LOGIN": LOGIN,
     "DATABRICKS_PASSWORD": PASSWORD,
-    "CONFIG_ENV": "xxx",
 }
 
 
@@ -152,19 +151,19 @@ class RunStateTest(TestCase):
 
 class DatabricksHookTest(TestCase):
     def setUp(self):
-        base_config_patch = patch(
-            "dengbase.databricks_hook.Base.config", DEFAULT_BASE_CONFIG
+        self.base_patch = patch("dengbase.databricks_hook.Base")
+        self.patched_base = self.base_patch.start()
+        type(self.patched_base()).config = BASE_CONFIG
+        type(self.patched_base()).logger = MagicMock()
+
+        self.environ_patch = patch.dict(
+            "dengbase.databricks_hook.os.environ", DEFAULT_ENV
         )
-        self.base_config_patcher = base_config_patch.start()
-
-        base_logger_patch = patch("dengbase.databricks_hook.Base.logger")
-        self.base_logger_patcher = base_logger_patch.start()
-
-        env_patcher = patch("dengbase.databricks_hook.os.environ", DEFAULT_ENV)
-        self.env_patcher = env_patcher.start()
+        self.patched_os_environ = self.environ_patch.start()
 
     def tearDown(self):
-        self.base_logger_patcher.stop()
+        self.base_patch.stop()
+        self.environ_patch.stop()
 
     def test_parse_host_with_proper_host(self):
         hook = DatabricksHook()
