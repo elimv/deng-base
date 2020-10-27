@@ -14,6 +14,8 @@ from email.utils import formataddr
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
+DEFAULT_LOGGING_FILE_PATH = "/var/src/deng-base/for_sonder_deng.log"
+
 
 class Base:
     """Base components: configuration, logging, decryption, metric"""
@@ -39,7 +41,7 @@ class Base:
         self._baseconfig = None
 
         if logging_file is None:
-            self.logging_file = "/var/src/deng-base/for_sonder_deng.log"
+            self.logging_file = DEFAULT_LOGGING_FILE_PATH
         else:
             self.logging_file = logging_file
 
