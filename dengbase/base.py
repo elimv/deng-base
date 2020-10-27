@@ -49,7 +49,7 @@ class Base:
 
     @property
     def baseconfig(self):
-        if self.base_confing is None:
+        if self._baseconfig is None:
             baseconfig = self.__load_config__("baseconfig")
         else:
             baseconfig = self._baseconfig
