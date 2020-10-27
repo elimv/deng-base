@@ -51,6 +51,7 @@ class Base:
     def baseconfig(self):
         if self._baseconfig is None:
             baseconfig = self.__load_config__("baseconfig")
+            self._baseconfig = baseconfig
         else:
             baseconfig = self._baseconfig
         return baseconfig
@@ -59,6 +60,7 @@ class Base:
     def logger(self):
         if self._logger is None:
             logger = self.__set_logging__(self.logging_file)
+            self._logger = logger
         else:
             logger = self._logger
         return logger
