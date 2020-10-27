@@ -93,6 +93,25 @@ class TestAsana(TestCase):
             request_type, expected_url, data=payload, headers=AUTH_HEADERS
         )
 
+    def test_add_comment_with_quotes_and_new_lines(self):
+
+        comment = """a multi line comment
+ with new lines and\" quotes and ends with a new line
+"""
+
+        self.hook.add_comment(task_gid=1, comment=comment)
+
+        request_type = "POST"
+        expected_url = f"{BASE_URL}/tasks/1/stories"
+        expected_payload = (
+            '{"data": {"text": "a multi line comment\n'
+            ' with new lines and quotes and ends with a new line"}}'
+        )
+
+        self.mock_request.assert_called_once_with(
+            request_type, expected_url, data=expected_payload, headers=AUTH_HEADERS
+        )
+
     def test_complete_comment(self):
         self.hook.complete_task(task_gid=1)
 
