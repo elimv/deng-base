@@ -1,11 +1,22 @@
+import json
 import os
 from pathlib import Path
-from unittest import TestCase, mock
 from tempfile import NamedTemporaryFile
+from unittest import TestCase, mock
 
 from dengbase.google_api import Drive
 
-ACCESS_TOKEN = '{"access_token": "access_token", "client_id": "client_id", "client_secret": "client_secret","refresh_token": "refresh_token", "token_expiry": "token_expiry", "token_uri": "token_uri", "user_agent": "user_agent", "invalid": "False"}'
+ACCESS_TOKEN_RAW = {
+    "access_token": "access_token",
+    "client_id": "client_id",
+    "client_secret": "client_secret",
+    "refresh_token": "refresh_token",
+    "token_expiry": "token_expiry",
+    "token_uri": "token_uri",
+    "user_agent": "user_agent",
+    "invalid": "False",
+}
+ACCESS_TOKEN = json.dumps(ACCESS_TOKEN_RAW)
 BASE_CONFIG = {}
 
 
