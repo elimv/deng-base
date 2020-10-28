@@ -122,7 +122,7 @@ class TestPatchedPostgresHook(TestCase):
             assert self.cur.close.call_count == 1
             assert self.conn.commit.call_count == 1
             self.cur.copy_expert.assert_called_once_with(sql, m.return_value)
-            self.assertEqual(m.call_args[0], (filename, "r+"))
+            m.assert_called_with(filename, "r+")
 
     def test_df_to_table(self):
         data = {"letters": ["a", "b"], "numbers": [1, 2]}
