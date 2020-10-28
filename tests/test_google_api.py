@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from unittest import TestCase, mock
+from tempfile import NamedTemporaryFile
 
 from dengbase.google_api import Drive
 
@@ -15,24 +16,29 @@ class TestGoogleApiHook(TestCase):
         type(self.patched_base()).config = BASE_CONFIG
         type(self.patched_base()).logger = mock.MagicMock()
 
-        self.access_token_file = "/tmp/access_token_file.json"
-        Path(self.access_token_file).touch()
+        # create temporary files
+        self.temp_access_token_file = NamedTemporaryFile()
+        self.access_token_file = self.temp_access_token_file.name
 
-        self.client_secrets = "/tmp/client_secrets.json"
-        Path(self.client_secrets).touch()
+        self.temp_client_secrets = NamedTemporaryFile()
+        self.client_secrets = self.temp_client_secrets.name
 
-        self.local_file_path = "/tmp/local_file"
+        self.temp_local_file_path = NamedTemporaryFile()
+        self.local_file_path = self.temp_local_file_path.name
 
         self.oauth_scope = "https://www.googleapis.com/auth/drive"
 
         self.hook = Drive(
-            client_secrets=self.client_secrets, access_token_file=self.access_token_file
+            client_secrets=self.client_secrets,
+            access_token_file=self.access_token_file,
         )
 
     def tearDown(self):
         self.base_patch.stop()
-        Path(self.access_token_file).unlink()
-        Path(self.client_secrets).unlink()
+
+        self.temp_access_token_file.close()
+        self.temp_client_secrets.close()
+        self.temp_local_file_path.close()
 
     def test_default_init(self):
         hook = Drive()
