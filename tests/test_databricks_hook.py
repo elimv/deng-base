@@ -126,6 +126,18 @@ def setup_mock_requests_with_exceptions(
         ]
 
 
+def setup_mock_request_successful(
+    mock_requests, status_code=200, response_content=None
+):
+    response = MagicMock()
+    response.status_code = status_code
+    response.json.return_value = response_content
+
+    mock_requests.codes.ok = status_code
+
+    mock_requests.post.return_value = response
+
+
 class RunStateTest(TestCase):
     def test_is_terminal_true(self):
         terminal_states = ["TERMINATED", "SKIPPED", "INTERNAL_ERROR"]
@@ -327,11 +339,7 @@ class DatabricksHookTest(TestCase):
     @patch("dengbase.databricks_hook.requests")
     def test_start_cluster(self, mock_requests):
         hook = DatabricksHook()
-        mock_requests.codes.ok = 200
-        mock_requests.post.return_value.json.return_value = {}
-        status_code_mock = PropertyMock(return_value=200)
-        type(mock_requests.post.return_value).status_code = status_code_mock
-
+        setup_mock_request_successful(mock_requests, response_content={})
         hook.start_cluster({"cluster_id": CLUSTER_ID})
 
         mock_requests.post.assert_called_once_with(
@@ -344,10 +352,7 @@ class DatabricksHookTest(TestCase):
     @patch("dengbase.databricks_hook.requests")
     def test_restart_cluster(self, mock_requests):
         hook = DatabricksHook()
-        mock_requests.codes.ok = 200
-        mock_requests.post.return_value.json.return_value = {}
-        status_code_mock = PropertyMock(return_value=200)
-        type(mock_requests.post.return_value).status_code = status_code_mock
+        setup_mock_request_successful(mock_requests, response_content={})
 
         hook.restart_cluster({"cluster_id": CLUSTER_ID})
 
@@ -361,10 +366,7 @@ class DatabricksHookTest(TestCase):
     @patch("dengbase.databricks_hook.requests")
     def test_terminate_cluster(self, mock_requests):
         hook = DatabricksHook()
-        mock_requests.codes.ok = 200
-        mock_requests.post.return_value.json.return_value = {}
-        status_code_mock = PropertyMock(return_value=200)
-        type(mock_requests.post.return_value).status_code = status_code_mock
+        setup_mock_request_successful(mock_requests, response_content={})
 
         hook.terminate_cluster({"cluster_id": CLUSTER_ID})
 
@@ -378,10 +380,8 @@ class DatabricksHookTest(TestCase):
     @patch("dengbase.databricks_hook.requests")
     def test_run_now(self, mock_requests):
         hook = DatabricksHook()
-        mock_requests.codes.ok = 200
-        mock_requests.post.return_value.json.return_value = {"run_id": "1"}
-        status_code_mock = PropertyMock(return_value=200)
-        type(mock_requests.post.return_value).status_code = status_code_mock
+        setup_mock_request_successful(mock_requests, response_content={"run_id": "1"})
+
         _json = {
             "notebook_params": NOTEBOOK_PARAMS,
             "jar_params": JAR_PARAMS,
