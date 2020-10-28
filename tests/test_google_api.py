@@ -327,6 +327,7 @@ class TestGoogleApiHook(TestCase):
 
         team_drive_name = "team_drive_name"
         search = "search"
+        file_extension = "csv"
 
         responses = [
             {
@@ -356,7 +357,7 @@ class TestGoogleApiHook(TestCase):
         )
 
         matching_files = self.hook.ret_search_teamdrive_files(
-            mock_service, team_drive_name, search
+            mock_service, team_drive_name, search, file_extension
         )
 
         self.assertEqual(mock_service.files.return_value.list.call_count, 3)
@@ -427,7 +428,7 @@ class TestGoogleApiHook(TestCase):
         mock_service.assert_called_once()
         mock_drive_id.assert_called_once_with(mock_service.return_value, "team_drive")
         self.assertEqual(mock_team_drive_file_id.call_count, 3)
-        mock_sleep.assert_called_once_with(15)
+        mock_sleep.assert_called_once_with(Drive.UPLOAD_SLEEP_TIME)
 
         mock_upload.assert_called_once_with(
             mock_service.return_value,

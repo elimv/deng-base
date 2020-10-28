@@ -32,6 +32,7 @@ class Drive:
         "text": "text/plain",
         "stream": "application/octet-stream",
     }
+    UPLOAD_SLEEP_TIME = 15
 
     def __init__(self, client_secrets=None, access_token_file=None):
         self.base = Base()
@@ -215,7 +216,9 @@ class Drive:
         )
         print("Folder ID: %s" % file.get("id"))
 
-    def ret_search_teamdrive_files(self, service, team_drive_name, search):
+    def ret_search_teamdrive_files(
+        self, service, team_drive_name, search, file_extension="csv"
+    ):
         """Return list of files searched"""
         team_drive_id = self.ret_team_drive_id(service, team_drive_name)
         page_token = None
@@ -237,7 +240,7 @@ class Drive:
             for file in response.get("files", []):
                 # Process change
                 # print ('Found file: %s (%s) (%s)' % (file.get('name'), file.get('id'), file.get('fileExtension')))
-                if file.get("fileExtension") == "csv":
+                if file.get("fileExtension") == file_extension:
                     files_found.append(file)
             page_token = response.get("nextPageToken", None)
             if page_token is None:
@@ -263,7 +266,7 @@ class Drive:
                     svc, team_drive_id, parent_folder_id, sub_folder_name
                 )
                 ### sleep first so we can successfully get folder_id of newly created folder
-                time.sleep(15)
+                time.sleep(self.UPLOAD_SLEEP_TIME)
                 folder_id = self.ret_team_drive_file_id(
                     svc, team_drive_id, sub_folder_name
                 )
