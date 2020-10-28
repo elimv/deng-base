@@ -110,9 +110,7 @@ class TestGoogleApiHook(TestCase):
             ]
         }
         mock_service = mock.MagicMock()
-        mock_service.teamdrives.return_value.list.return_value.execute.return_value = (
-            response
-        )
+        mock_service.teamdrives().list().execute.return_value = response
 
         self.assertEqual(self.hook.ret_team_drive_id(mock_service, "foo"), "bar")
 
@@ -124,9 +122,7 @@ class TestGoogleApiHook(TestCase):
             ]
         }
         mock_service = mock.MagicMock()
-        mock_service.teamdrives.return_value.list.return_value.execute.return_value = (
-            response
-        )
+        mock_service.teamdrives().list().execute.return_value = response
 
         self.assertEqual(self.hook.ret_team_drive_id(mock_service, "doot"), None)
 
