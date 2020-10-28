@@ -31,7 +31,7 @@ class TestDatadogHook(TestCase):
     def setUp(self):
 
         self.env_patch = mock.patch.dict(
-            "dengbase.datadog_hook.os.environ", DEFAULT_ENV
+            "dengbase.datadog_hook.os.environ", DEFAULT_ENV, clear=True
         )
         self.patched_os_env = self.env_patch.start()
 

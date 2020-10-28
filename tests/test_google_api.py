@@ -28,13 +28,13 @@ class TestGoogleApiHook(TestCase):
         type(self.patched_base()).logger = mock.MagicMock()
 
         # create temporary files
-        self.temp_access_token_file = NamedTemporaryFile()
+        self.temp_access_token_file = NamedTemporaryFile(delete=True)
         self.access_token_file = self.temp_access_token_file.name
 
-        self.temp_client_secrets = NamedTemporaryFile()
+        self.temp_client_secrets = NamedTemporaryFile(delete=True)
         self.client_secrets = self.temp_client_secrets.name
 
-        self.temp_local_file_path = NamedTemporaryFile()
+        self.temp_local_file_path = NamedTemporaryFile(delete=True)
         self.local_file_path = self.temp_local_file_path.name
 
         self.oauth_scope = "https://www.googleapis.com/auth/drive"

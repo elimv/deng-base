@@ -169,7 +169,7 @@ class DatabricksHookTest(TestCase):
         type(self.patched_base()).logger = MagicMock()
 
         self.environ_patch = patch.dict(
-            "dengbase.databricks_hook.os.environ", DEFAULT_ENV
+            "dengbase.databricks_hook.os.environ", DEFAULT_ENV, clear=True
         )
         self.patched_os_environ = self.environ_patch.start()
 
