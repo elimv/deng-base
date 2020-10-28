@@ -105,32 +105,34 @@ class TestGoogleApiHook(TestCase):
     def test_ret_team_drive_id_exist(self):
         response = {
             "teamDrives": [
-                {"name": "xy", "id": "zzy"},
-                {"name": "foo", "id": "bar"},
+                {"name": "team-a", "id": "t1"},
+                {"name": "team-b", "id": "t2"},
             ]
         }
         mock_service = mock.MagicMock()
         mock_service.teamdrives().list().execute.return_value = response
 
-        self.assertEqual(self.hook.ret_team_drive_id(mock_service, "foo"), "bar")
+        self.assertEqual(self.hook.ret_team_drive_id(mock_service, "team-a"), "t1")
 
     def test_ret_team_drive_id_not_exist(self):
         response = {
             "teamDrives": [
-                {"name": "xy", "id": "zzy"},
-                {"name": "foo", "id": "bar"},
+                {"name": "team-a", "id": "t1"},
+                {"name": "team-b", "id": "t2"},
             ]
         }
         mock_service = mock.MagicMock()
         mock_service.teamdrives().list().execute.return_value = response
 
-        self.assertEqual(self.hook.ret_team_drive_id(mock_service, "doot"), None)
+        self.assertEqual(
+            self.hook.ret_team_drive_id(mock_service, "non-existing-team"), None
+        )
 
     def test_ret_team_drive_file_id_single_parent(self):
         response = {
             "files": [
-                {"name": "xy", "id": "zzy"},
-                {"name": "foo", "id": "bar"},
+                {"name": "file-a", "id": "f1"},
+                {"name": "file-b", "id": "f2"},
             ]
         }
 
@@ -140,7 +142,10 @@ class TestGoogleApiHook(TestCase):
         )
 
         file_id = self.hook.ret_team_drive_file_id(
-            service=mock_service, team_drive_id=1, file_name="foo", parent_folder_id=1
+            service=mock_service,
+            team_drive_id=1,
+            file_name="file-a",
+            parent_folder_id=1,
         )
 
         query = "'1' in parents"
@@ -154,13 +159,13 @@ class TestGoogleApiHook(TestCase):
             pageToken=None,
         )
 
-        self.assertEqual(file_id, "bar")
+        self.assertEqual(file_id, "f1")
 
     def test_ret_team_drive_file_id_single_no_parent_exists(self):
         response = {
             "files": [
-                {"name": "xy", "id": "zzy"},
-                {"name": "foo", "id": "bar"},
+                {"name": "file-a", "id": "f1"},
+                {"name": "file-b", "id": "f2"},
             ]
         }
 
@@ -170,7 +175,7 @@ class TestGoogleApiHook(TestCase):
         )
 
         file_id = self.hook.ret_team_drive_file_id(
-            service=mock_service, team_drive_id=1, file_name="foo"
+            service=mock_service, team_drive_id=1, file_name="file-a"
         )
 
         mock_service.files.return_value.list.assert_called_once_with(
@@ -182,13 +187,13 @@ class TestGoogleApiHook(TestCase):
             pageToken=None,
         )
 
-        self.assertEqual(file_id, "bar")
+        self.assertEqual(file_id, "f1")
 
     def test_ret_team_drive_file_id_single_no_parent_not_exists(self):
         response = {
             "files": [
-                {"name": "xy", "id": "zzy"},
-                {"name": "foo", "id": "bar"},
+                {"name": "file-a", "id": "f1"},
+                {"name": "file-b", "id": "f2"},
             ]
         }
 
@@ -198,7 +203,7 @@ class TestGoogleApiHook(TestCase):
         )
 
         file_id = self.hook.ret_team_drive_file_id(
-            service=mock_service, team_drive_id=1, file_name="doot"
+            service=mock_service, team_drive_id=1, file_name="non-existant-file-name"
         )
 
         mock_service.files.return_value.list.assert_called_once_with(
@@ -216,15 +221,15 @@ class TestGoogleApiHook(TestCase):
         responses = [
             {
                 "files": [
-                    {"name": "xy", "id": "zzy"},
-                    {"name": "foo", "id": "bar"},
+                    {"name": "file-a", "id": "f1"},
+                    {"name": "file-b", "id": "f2"},
                 ],
                 "nextPageToken": "nextPageToken",
             },
             {
                 "files": [
-                    {"name": "doot", "id": "moot"},
-                    {"name": "soot", "id": "toot"},
+                    {"name": "file-c", "id": "f3"},
+                    {"name": "file-d", "id": "f4"},
                 ]
             },
         ]
@@ -234,25 +239,25 @@ class TestGoogleApiHook(TestCase):
         mock_execute.side_effect = responses
 
         file_id = self.hook.ret_team_drive_file_id(
-            service=mock_service, team_drive_id=1, file_name="doot"
+            service=mock_service, team_drive_id=1, file_name="file-c"
         )
 
-        self.assertEqual(file_id, "moot")
+        self.assertEqual(file_id, "f3")
         self.assertEqual(mock_execute.call_count, 2)
 
     def test_ret_team_drive_file_id_pagination_no_parent_not_exists(self):
         responses = [
             {
                 "files": [
-                    {"name": "xy", "id": "zzy"},
-                    {"name": "foo", "id": "bar"},
+                    {"name": "file-a", "id": "f1"},
+                    {"name": "file-b", "id": "f2"},
                 ],
                 "nextPageToken": "nextPageToken",
             },
             {
                 "files": [
-                    {"name": "doot", "id": "moot"},
-                    {"name": "soot", "id": "toot"},
+                    {"name": "file-c", "id": "f3"},
+                    {"name": "file-d", "id": "f4"},
                 ]
             },
         ]
@@ -263,7 +268,7 @@ class TestGoogleApiHook(TestCase):
         )
 
         file_id = self.hook.ret_team_drive_file_id(
-            service=mock_service, team_drive_id=1, file_name="root"
+            service=mock_service, team_drive_id=1, file_name="non-existant-file"
         )
 
         self.assertEqual(file_id, None)
