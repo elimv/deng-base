@@ -197,43 +197,49 @@ class TestPatchedPostgresHook(TestCase):
             self.hook.query_to_df(query=sql)
             mock_read.assert_called_once_with(sql, self.engine)
 
-    # def test_create_table_exists(self):
-    #     schema = {
-    #         "database": "database",
-    #         "schema": "schema",
-    #         "tablename": "tablename",
-    #         "columns": [["letters", "varchar(128)"], ["numbers", "bigint"]],
-    #     }
+    @mock.patch("dengbase.postgres_hook.PostgresHook.execute")
+    def test_create_table_exists(self, mock_execute):
+        schema = {
+            "database": "database",
+            "schema": "schema",
+            "tablename": "tablename",
+            "columns": [["letters", "varchar(128)"], ["numbers", "bigint"]],
+        }
 
-    #     env = "staging"
+        env = "staging"
 
-    #     sql = """
-    #     create table databasestaging.schema.tablename if
-    #         (
-    #             letters varchar(128),
-    #             numbers bigint
-    #         )
-    #     """
+        expected_sql = """
+        create table if not exists
+        databasestaging.schema.tablename (
+            letters varchar(128),
+            numbers bigint
+        )
+        """
 
-    #     self.hook.create_table(schema, env, True)
-    #     self.engine.execute.assert_called_once_with(sql)
+        self.hook.create_table(table_schema=schema, env=env, if_not_exists=True)
+        mock_execute.assert_called_once_with(expected_sql)
 
-    # def test_create_table_not_exist(self):
-    #     schema = {
-    #         "database": "database",
-    #         "schema": "schema",
-    #         "tablename": "tablename",
-    #         "columns": [["letters", "varchar(128)"], ["numbers", "bigint"]],
-    #     }
+    @mock.patch("dengbase.postgres_hook.PostgresHook.execute")
+    def test_create_table_not_exists(self, mock_execute):
+        schema = {
+            "database": "database",
+            "schema": "schema",
+            "tablename": "tablename",
+            "columns": [["letters", "varchar(128)"], ["numbers", "bigint"]],
+        }
 
-    #     env = "staging"
+        env = "staging"
 
-    #     sql = """
-    #     create table databasestaging.schema.tablename
-    #     (letters varchar(128), numbers bigint)
-    #     """
-    #     self.hook.create_table(schema, env, False)
-    #     self.engine.execute.assert_called_once_with(sql)
+        expected_sql = """
+        create table
+        databasestaging.schema.tablename (
+            letters varchar(128),
+            numbers bigint
+        )
+        """
+
+        self.hook.create_table(table_schema=schema, env=env, if_not_exists=False)
+        mock_execute.assert_called_once_with(expected_sql)
 
     def test_vacuum(self):
         sql = "sql"

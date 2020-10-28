@@ -100,9 +100,9 @@ class PostgresHook:
     def create_table(self, table_schema, env, if_not_exists=True):
         sql = Template(
             """
-        create table {% if if_not_exists %}if not exists{% endif %}
+        create table{% if if_not_exists %} if not exists{% endif %}
         {{ database }}{{env}}.{{ schema }}.{{ tablename }} ({% for c in columns %}
-            {{ c[0] }} {{ c[1] }}{% if not loop.last %}, {% endif %}{% endfor %}
+            {{ c[0] }} {{ c[1] }}{% if not loop.last %},{% endif %}{% endfor %}
         )
         """
         ).render(
@@ -113,7 +113,7 @@ class PostgresHook:
             columns=table_schema["columns"],
             if_not_exists=if_not_exists,
         )
-        print(sql)
+
         self.execute(sql)
 
     def _vacuum(self, sql_vacuum):
