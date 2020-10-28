@@ -26,8 +26,7 @@ jobs:
       - run: python -m pytest tests/test_s3.py
       - run: python -m pytest tests/test_s3_hook.py
       - run: python -m pytest tests/test_secrets_manager.py
-      - run: python -m pytest tests/test_sftp_hook.py
-      - run: python -m pytest tests/test_sftp_hook_pytest.py
+      - run: python -m pytest tests/test_sftp_hook_unittest.py
       - run: python -m pytest tests/test_ssh_hook.py
 
 workflows:
