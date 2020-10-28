@@ -111,7 +111,7 @@ def create_post_side_effect(exception, status_code=500):
         return response
 
 
-def setup_mock_requests(
+def setup_mock_requests_with_exceptions(
     mock_requests, exception, status_code=500, error_count=None, response_content=None
 ):
     side_effect = create_post_side_effect(exception, status_code)
@@ -194,7 +194,7 @@ class DatabricksHookTest(TestCase):
         ]:
             with patch("dengbase.databricks_hook.requests") as mock_requests:
                 with patch.object(hook.log, "error") as mock_errors:
-                    setup_mock_requests(mock_requests, exception)
+                    setup_mock_requests_with_exceptions(mock_requests, exception)
 
                     with self.assertRaises(Exception):
                         hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
@@ -203,7 +203,7 @@ class DatabricksHookTest(TestCase):
 
     @patch("dengbase.databricks_hook.requests")
     def test_do_api_call_does_not_retry_with_non_retryable_error(self, mock_requests):
-        setup_mock_requests(
+        setup_mock_requests_with_exceptions(
             mock_requests, requests_exceptions.HTTPError, status_code=400
         )
         hook = DatabricksHook()
@@ -224,7 +224,7 @@ class DatabricksHookTest(TestCase):
         ]:
             with patch("dengbase.databricks_hook.requests") as mock_requests:
                 with patch.object(hook.log, "error") as mock_errors:
-                    setup_mock_requests(
+                    setup_mock_requests_with_exceptions(
                         mock_requests,
                         exception,
                         error_count=2,
@@ -250,7 +250,7 @@ class DatabricksHookTest(TestCase):
         ]:
             with patch("dengbase.databricks_hook.requests") as mock_requests:
                 self.patched_sleep.reset_mock()
-                setup_mock_requests(mock_requests, exception)
+                setup_mock_requests_with_exceptions(mock_requests, exception)
 
                 with self.assertRaises(Exception):
                     hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
