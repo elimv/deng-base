@@ -13,22 +13,26 @@ class AsanaBase:
     }
 
     def __init__(self, access_token_env, workspace="sonder.com"):
-        try:
-            self._client = asana.Client.access_token(access_token_env)
-            self._me = self._client.users.me()
-            logger.info(f"Initializing Asana base class for user {self._me['name']}")
-            workspaces = self._client.workspaces.find_all()
-            self._workspace = next(w for w in workspaces if w["name"] == workspace)
-            logger.info(
-                f'Asana client initialized for workspace {self._workspace["name"]}'
-            )
-        except Exception as e:
-            logger.error("Error reading Asana Personal Access Token variable!")
-            logger.error(e.args)
+        self._client = asana.Client.access_token(access_token_env)
+        self._me = self._client.users.me()
+        logger.info(f"Initializing Asana base class for user {self._me['name']}")
+        workspaces = self._client.workspaces.find_all()
+        self._workspace = next(w for w in workspaces if w["name"] == workspace)
+        logger.info(f'Asana client initialized for workspace {self._workspace["name"]}')
 
     @property
     def client(self):
         return self._client
+
+    @property
+    def workspace_id(self):
+        # in old code it was by id, I can't find any documentation for previous asana versions
+        # I strongly believe it should have been gid
+        try:
+            workspace_id = self._workspace["id"]
+        except KeyError:
+            workspace_id = self._workspace["gid"]
+        return workspace_id
 
     def get_tasks_by_project(self, project_name, **params):
         project_id = None
@@ -45,10 +49,11 @@ class AsanaBase:
             logger.info(f'Retrieving projects from workspace {self._workspace["name"]}')
             # - TODO: Pass in team name to speed it up?
             projects = self._client.projects.find_by_workspace(
-                workspace=self._workspace["id"]
+                workspace=self.workspace_id
             )
             for project in projects:
                 if project["name"] == project_name:
+
                     project_id = project["id"]
                     logger.info(
                         f"Found {project_name} in workspace! Its project id is {project_id}! "
@@ -66,7 +71,15 @@ class AsanaBase:
             raise
         return tasks
 
-    def get_task_custom_fields(self, gid, custom_field_ids=[], params={}, **options):
+    def get_task_custom_fields(
+        self, gid, custom_field_ids=None, params=None, **options
+    ):
+        if custom_field_ids is None:
+            custom_field_ids = []
+
+        if params is None:
+            params = {}
+
         try:
             task = self._client.tasks.find_by_id(gid, params, **options)
             logger.info(f"Obtaining custom fields for task gid {gid}")
@@ -78,7 +91,7 @@ class AsanaBase:
 
         custom_fields = task["custom_fields"]
         logger.info(custom_fields)
-        logger.warn(custom_field_ids)
+        logger.info(custom_field_ids)
         custom_fields = [c for c in custom_fields if int(c["gid"]) in custom_field_ids]
         return custom_fields
 
@@ -89,11 +102,14 @@ class AsanaBase:
             if custom_field["type"] == "text":  # text based custom field option
                 custom_field_to_value[custom_field["name"]] = custom_field["text_value"]
             elif custom_field["type"] == "enum":  # dropdown custom field option
-                custom_field_to_value[custom_field["name"]] = custom_field[
-                    "enum_value"
-                ]["name"]
+                value = custom_field["enum_value"]
+                # enum custom fields may not necessairly be filled out, i.e can be None
+                if value is None:
+                    custom_field_to_value[custom_field["name"]] = value
+                else:
+                    custom_field_to_value[custom_field["name"]] = value["name"]
             else:
-                logger.warning(
+                logger.info(
                     "Custom field of type neither text nor enum found for following!"
                 )
                 print(json.dumps(custom_field, indent=4))

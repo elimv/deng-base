@@ -2,7 +2,6 @@ import datetime
 import time
 
 import boto3
-
 from dengbase.aws.aws import Aws
 
 
