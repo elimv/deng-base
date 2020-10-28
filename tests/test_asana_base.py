@@ -9,19 +9,28 @@ from tests.resources.asana import (
     GET_TASK_RESPONSE,
 )
 
+ACCESS_TOKEN = "xxxxxxx"
+WORKSPACE = "test.testcase.com"
+
+TARGET_WORKSSPACE_RESPONSE = {
+    "gid": 12345,
+    "name": WORKSPACE,
+    "resource_type": "workspace",
+}
+
+NON_TARGET_WORKSPACE_RESPONSE = {
+    "gid": "123456",
+    "name": "Eng",
+    "resource_type": "workspace",
+}
+
 
 class TestAsanaBase(TestCase):
     def setUp(self):
-        self.access_token = "xxxxxxx"
-        self.workspace = "test.testcase.com"
 
         self.workspace_response = (
-            {"gid": "123456", "name": "Eng", "resource_type": "workspace"},
-            {
-                "gid": 12345,
-                "name": self.workspace,
-                "resource_type": "workspace",
-            },
+            NON_TARGET_WORKSPACE_RESPONSE,
+            TARGET_WORKSSPACE_RESPONSE,
         )
 
         self.user_response = {
@@ -36,18 +45,7 @@ class TestAsanaBase(TestCase):
                 "image_128x128": "https://s3.amazonaws.com/profile_photos/1127226885541827.q5BjtIKYQIEIzzNVGzHw_128x128.png",
             },
             "resource_type": "user",
-            "workspaces": [
-                {
-                    "gid": 12345,
-                    "name": self.workspace,
-                    "resource_type": "workspace",
-                },
-                {
-                    "gid": 123456,
-                    "name": "Eng",
-                    "resource_type": "workspace",
-                },
-            ],
+            "workspaces": self.workspace_response,
         }
 
     @mock.patch("dengbase.asana_base.asana.Client.access_token")
@@ -58,23 +56,27 @@ class TestAsanaBase(TestCase):
         client.workspaces.find_all.return_value = iter(self.workspace_response)
         client.users.me.return_value = self.user_response
 
-        hook = AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
-        mock_client.assert_called_once_with(self.access_token)
-        self.assertDictEqual(hook._workspace, self.workspace_response[1])
+        hook = AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
+        mock_client.assert_called_once_with(ACCESS_TOKEN)
+
+        self.assertDictEqual(hook._workspace, TARGET_WORKSSPACE_RESPONSE)
 
     @mock.patch("dengbase.asana_base.asana.Client.access_token")
-    def test_init_client_no_workspace(self, mock_client):
+    def test_init_client_raises_exception_when_no_matching_workspace_exists(
+        self, mock_client
+    ):
         client = mock.MagicMock()
         mock_client.return_value = client
 
-        client.workspaces.find_all.return_value = iter([self.workspace_response[0]])
+        workspace_response = [NON_TARGET_WORKSPACE_RESPONSE]
+        client.workspaces.find_all.return_value = iter(workspace_response)
 
         with self.assertRaises(StopIteration):
-            AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
+            AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
     def test_init_client_bad_credentials(self):
         with self.assertRaises(NoAuthorizationError):
-            AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
+            AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
     @mock.patch("dengbase.asana_base.asana.Client.access_token")
     def test_get_task_by_project_in_map(self, mock_client):
@@ -84,7 +86,7 @@ class TestAsanaBase(TestCase):
         client.workspaces.find_all.return_value = iter(self.workspace_response)
         client.users.me.return_value = self.user_response
 
-        hook = AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
+        hook = AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
         project_name = "Data Engineering"
         project_id = AsanaBase.project_name_to_id_map[project_name]
@@ -104,7 +106,7 @@ class TestAsanaBase(TestCase):
             {"name": "Testing", "id": 12345689}
         ]
 
-        hook = AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
+        hook = AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
         project_name = "Testing"
 
@@ -113,7 +115,9 @@ class TestAsanaBase(TestCase):
         client.projects.find_by_workspace.assert_called_once_with(workspace=12345)
 
     @mock.patch("dengbase.asana_base.asana.Client.access_token")
-    def test_get_task_by_project_does_not_exist(self, mock_client):
+    def test_get_task_by_project_raises_exception_if_project_does_not_exist(
+        self, mock_client
+    ):
         client = mock.MagicMock()
         mock_client.return_value = client
 
@@ -124,7 +128,7 @@ class TestAsanaBase(TestCase):
             {"name": "Testing", "id": 12345689}
         ]
 
-        hook = AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
+        hook = AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
         project_name = "ProjectDoesNotExist"
 
@@ -144,7 +148,7 @@ class TestAsanaBase(TestCase):
         params = {"param": "param"}
         client.tasks.find_by_id.return_value = GET_TASK_RESPONSE["data"]
 
-        hook = AsanaBase(access_token_env=self.access_token, workspace=self.workspace)
+        hook = AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
         task_custom_fields = hook.get_task_custom_fields(
             gid=gid, custom_field_ids=custom_field_ids, params=params
