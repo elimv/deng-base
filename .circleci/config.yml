@@ -11,9 +11,23 @@ jobs:
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
-      - run: pip install -r requirements.txt && pip install pytest
-      - run: pytest .
-
+      - run: pip install -r requirements.txt && pip install moto pytest
+      - run: python -m pytest tests/test_asana_api.py
+      - run: python -m pytest tests/test_asana_base.py
+      - run: python -m pytest tests/test_athena.py
+      - run: python -m pytest tests/test_aws.py
+      - run: python -m pytest tests/test_aws_hook.py
+      - run: python -m pytest tests/test_databricks_hook.py
+      - run: python -m pytest tests/test_datadog_hook.py
+      - run: python -m pytest tests/test_dms.py
+      - run: python -m pytest tests/test_glue.py
+      - run: python -m pytest tests/test_google_api.py
+      - run: python -m pytest tests/test_postgres_hook.py
+      - run: python -m pytest tests/test_s3.py
+      - run: python -m pytest tests/test_s3_hook.py
+      - run: python -m pytest tests/test_secrets_manager.py
+      - run: python -m pytest tests/test_sftp_hook_unittest.py
+      - run: python -m pytest tests/test_ssh_hook.py
 
 workflows:
   version: 2
