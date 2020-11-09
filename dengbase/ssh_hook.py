@@ -39,6 +39,7 @@ class SSHHook:
         username=None,
         password=None,
         key_file=None,
+        pkey=None,
         port=None,
         timeout=10,
         keepalive_interval=30,
@@ -47,7 +48,7 @@ class SSHHook:
         self.username = username
         self.password = password
         self.key_file = key_file
-        self.pkey = None
+        self.pkey = pkey
         self.port = port
         self.timeout = timeout
         self.keepalive_interval = keepalive_interval

@@ -2,6 +2,8 @@ import csv
 import os
 import re
 from datetime import datetime
+from textwrap import dedent
+from typing import Optional
 
 import pandas as pd
 import snowflake.connector
@@ -17,8 +19,14 @@ DEFAULT_FILE_FORMAT = """
             ESCAPE_UNENCLOSED_FIELD = NONE
             ESCAPE = NONE
             FIELD_DELIMITER = ','
-            ENCODING = 'UTF-8' """
+            ENCODING = 'UTF-8'
+            """
 
+DEFAULT_ADDITIONAL_FILE_FORMAT = """
+            SKIP_HEADER=1
+            TRIM_SPACE=TRUE
+            FIELD_OPTIONALLY_ENCLOSED_BY='\\042'
+            """
 
 class SonderSnowflake:
     """Base class for interfacing with Snowflake"""
@@ -80,9 +88,11 @@ class SonderSnowflake:
         )
         self.cs = self.ctx.cursor()
 
-    def execute(self, sql):
+    def execute(self, sql, sql_params=None):
+        if sql_params is None:
+            sql_params = {}
         try:
-            return self.cs.execute(sql)
+            return self.cs.execute(sql, sql_params)
         except Exception as e:
             self.log.error(e)
             raise e
@@ -235,36 +245,58 @@ class SonderSnowflake:
         aws_secret_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
         aws_session_token=os.getenv("AWS_SESSION_TOKEN"),
         file_format=DEFAULT_FILE_FORMAT,
-        addl_file_format="""SKIP_HEADER=1
-                                            TRIM_SPACE=TRUE
-                                            FIELD_OPTIONALLY_ENCLOSED_BY='\\042'""",
+        addl_file_format=DEFAULT_ADDITIONAL_FILE_FORMAT,
+        storage_integration_name: Optional[str] = None,
     ):
-        load_query = """
-        copy into {database}.{schema}.{tablename}
-        from 's3://{s3_bucket}/{s3_key}'
-        credentials=(aws_key_id='{aws_key_id}' aws_secret_key='{aws_secret_key}' aws_token='{aws_session_token}')
-        file_format=({file_format}
-                    COMPRESSION={compression}
-                    DATE_FORMAT={date_format}
-                    TIME_FORMAT={time_format}
-                    {addl_file_format})
-        """.format(
-            database=table_schema["database"],
-            schema=table_schema["schema"],
-            tablename=table_schema["tablename"],
-            s3_key=s3_key,
-            s3_bucket=s3_bucket,
-            aws_key_id=aws_key_id,
-            aws_secret_key=aws_secret_key,
-            aws_session_token=aws_session_token,
-            file_format=file_format,
-            compression=compression,
-            date_format=date_format,
-            time_format=time_format,
-            addl_file_format=addl_file_format,
-        )
-        self.log.info(load_query)
-        self.execute(load_query)
+
+        if aws_key_id is not None or aws_secret_key is not None or aws_session_token is not None:
+            aws_credentials = dedent("""
+                credentials=(
+                    aws_key_id=%(aws_key_id)s
+                    aws_secret_key=%(aws_secret_key)s
+                    aws_token=%(aws_session_token)s
+                )
+                 """
+            )
+
+        elif storage_integration_name is not None:
+            aws_credentials = f"STORAGE_INTEGRATION = {storage_integration_name}"
+            # note that identifier(%(storage_integration_name)s) does not work and must remain unquoted
+        else:
+            raise ValueError("Either AWS keys or a storage integration needs to be specified")
+
+        database = table_schema["database"]
+        schema = table_schema["schema"]
+        tablename = table_schema["tablename"]
+
+        database_schema_path = f"{database}.{schema}.{tablename}"
+        s3_path = f"s3://{s3_bucket}/{s3_key}"
+
+        load_query = f"""
+        copy into identifier(%(database_schema_path)s)
+        from %(s3_path)s
+        {aws_credentials}
+        file_format=(   {file_format}
+                        COMPRESSION=%(compression)s
+                        DATE_FORMAT=%(date_format)s
+                        TIME_FORMAT=%(time_format)s
+                        {addl_file_format}
+                    )
+        """
+
+        query_params =  {
+            "database_schema_path": database_schema_path,
+            "s3_path": s3_path,
+            "aws_key_id": aws_key_id,
+            "aws_secret_key": aws_secret_key,
+            "aws_session_token": aws_session_token,
+            "storage_integration_name": storage_integration_name,
+            "compression": compression,
+            "date_format": date_format,
+            "time_format": time_format
+        }
+
+        self.execute(load_query, query_params)
 
     def ret_query(self, sql):
         """return all rows as list of dict"""

@@ -7,7 +7,7 @@ class Glue(AwsHook):
     csv_serialization_lib = "org.apache.hadoop.hive.serde2.OpenCSVSerde"
 
     def __init__(self, **kwargs):
-        AwsHook.__init__(self)
+        super().__init__(**kwargs)
         self.client = self.get_client_type("glue")
 
     def get_crawler(self, crawler_name):

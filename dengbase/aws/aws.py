@@ -36,7 +36,7 @@ class Aws:
     def ret_aws_env_vars(self):
         """return aws environment credentials"""
         export_env_vars = ""
-        for key, val in self.gv.iteritems():
+        for key, val in self.gv.items():
             if "aws" in key.lower() and key.lower() not in [
                 "aws_access_key_id",
                 "aws_secret_access_key",

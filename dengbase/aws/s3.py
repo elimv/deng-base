@@ -3,7 +3,6 @@ import re
 from itertools import groupby
 
 import boto3
-
 from dengbase.aws.aws import Aws
 
 
@@ -36,7 +35,7 @@ class S3(Aws):
         return obj
 
     def read_key(self, bucket_name, key_name):
-        obj = self.get_key(key_name, bucket_name)
+        obj = self.get_key(bucket_name, key_name)
         return obj.get()["Body"].read().decode("utf-8")
 
     def ret_list_file_names(self, bucket_name, prefix=""):
