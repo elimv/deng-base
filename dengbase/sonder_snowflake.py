@@ -407,10 +407,16 @@ class SonderSnowflake:
         success = True
         return success
 
-    def grant_snowflake_privileges(self, login: str, role: str) -> None:
-        query = '''GRANT ROLE "{}"  TO USER "{}"'''.format(role, login)
+    def grant_snowflake_privileges(self, login: str, role: str, set_default_role_flag=False) -> None:
+        query = '''GRANT ROLE "{}"  TO USER "{}"'''.format(role, login.upper())
         self.log.info(query)
         self.execute(query)
+
+        #Set default role only if flag is set True
+        if set_default_role_flag==True:
+            query_default = '''ALTER USER "{}"  set default_role = "{}"'''.format(login.upper(),role)
+            self.log.info(query_default)
+            self.execute(query_default)
 
 
     def list_tables(self, schema="public", database=None):
