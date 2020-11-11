@@ -412,6 +412,15 @@ class SonderSnowflake:
         self.log.info(query)
         self.execute(query)
 
+    def grant_snowflake_privileges_default(self, login: str, role: str) -> None:
+        #first assign the role
+        self.grant_snowflake_privileges(login, role)
+
+        #then make it default role
+        query = '''ALTER USER "{}"  set default_role = "{}"'''.format(login,role)
+        self.log.info(query)
+        self.execute(query)
+
 
     def list_tables(self, schema="public", database=None):
         schema_upper = schema.upper()
