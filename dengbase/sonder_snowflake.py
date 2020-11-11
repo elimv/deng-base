@@ -408,7 +408,7 @@ class SonderSnowflake:
         return success
 
     def grant_snowflake_privileges(self, login: str, role: str) -> None:
-        query = '''GRANT ROLE "{}"  TO USER "{}"'''.format(role, login)
+        query = '''GRANT ROLE "{}"  TO USER "{}"'''.format(role, login.upper())
         self.log.info(query)
         self.execute(query)
 
@@ -417,7 +417,7 @@ class SonderSnowflake:
         self.grant_snowflake_privileges(login, role)
 
         #then make it default role
-        query = '''ALTER USER "{}"  set default_role = "{}"'''.format(login,role)
+        query = '''ALTER USER "{}"  set default_role = "{}"'''.format(login.upper(),role)
         self.log.info(query)
         self.execute(query)
 
