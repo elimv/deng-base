@@ -20,6 +20,14 @@ class TestGlue(TestCase):
         Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
         self.mock_get_client_type.assert_called_once_with("glue")
 
+    def test_init_when_providing_aws_default_region(self):
+        Glue(
+            aws_access_key_id="access-key",
+            aws_secret_access_key="secret-key",
+            aws_default_region="region",
+        )
+        self.mock_get_client_type.assert_called_once_with("glue")
+
     def test_get_crawler(self):
         hook = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
         hook.get_crawler(crawler_name="crawler")
