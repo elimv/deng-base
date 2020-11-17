@@ -1,3 +1,5 @@
+from typing import Optional, Union
+
 from dengbase.aws.aws_hook import AwsHook
 
 
@@ -6,8 +8,21 @@ class Glue(AwsHook):
 
     csv_serialization_lib = "org.apache.hadoop.hive.serde2.OpenCSVSerde"
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
+    def __init__(
+        self,
+        aws_access_key_id: Optional[str] = None,
+        aws_secret_access_key: Optional[str] = None,
+        aws_session_token: Optional[str] = None,
+        aws_default_region: Optional[str] = None,
+        verify: Optional[Union[str, bool]] = None,
+    ):
+        super().__init__(
+            aws_access_key_id=aws_access_key_id,
+            aws_secret_access_key=aws_secret_access_key,
+            aws_session_token=aws_session_token,
+            region_name=aws_default_region,
+            verify=verify,
+        )
         self.client = self.get_client_type("glue")
 
     def get_crawler(self, crawler_name):
