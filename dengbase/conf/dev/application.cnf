@@ -39,6 +39,11 @@ default_priv_key_info       = { 'priv_key_aws_secret_name': 'prod/snowflake/pass
                                 'aws_default_region': 'us-east-1'
                                 }
 
+#### Asana
+
+[asana]
+dummy = None
+
 #### AWS
 
 [aws]

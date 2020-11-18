@@ -11,7 +11,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
-      - run: pip install -r requirements.txt && pip install moto pytest
+      - run: pip install -r requirements.txt && pip install -r requirements-dev.txt
       - run: python -m pytest tests/test_asana_api.py
       - run: python -m pytest tests/test_asana_base.py
       - run: python -m pytest tests/test_athena.py
