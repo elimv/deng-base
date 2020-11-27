@@ -35,5 +35,6 @@ setup(
         "pandas",
         "boto3<1.12,>=1.4.4",  # dbt and snowflake compat
         "requests<2.23.0",  # dbt and snowflake compat
+        "tenacity",
     ],
 )

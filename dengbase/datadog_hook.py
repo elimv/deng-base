@@ -1,6 +1,10 @@
 import os
 
 from datadog import api, initialize
+from datadog.api.exceptions import HTTPError
+from tenacity import retry, retry_if_exception_type, stop_after_attempt
+
+RETRY_LIMIT = 5
 
 
 class DatadogHook:
@@ -56,6 +60,11 @@ class DatadogHook:
         response = api.Monitor.delete(monitor_id)
         return response
 
+    @retry(
+        reraise=True,
+        retry=retry_if_exception_type(HTTPError),
+        stop=stop_after_attempt(RETRY_LIMIT),
+    )
     def send_metric(
         self, metric_name, datapoint, host=None, tags=None, type_=None, interval=None
     ):
@@ -72,6 +81,8 @@ class DatadogHook:
         :param interval: If the type of the metric is rate or count, define the corresponding interval
         :type interval: int
         """
+
+        # ocassionally datadog returns a 504 that needs to be retried
         response = api.Metric.send(
             metric=metric_name,
             points=datapoint,

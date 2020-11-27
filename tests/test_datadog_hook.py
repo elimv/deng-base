@@ -1,5 +1,8 @@
-from dengbase.datadog_hook import DatadogHook
-from unittest import mock, TestCase
+import itertools
+from unittest import TestCase, mock
+
+from datadog.api.exceptions import HTTPError
+from dengbase.datadog_hook import RETRY_LIMIT, DatadogHook
 
 DEFAULT_ENV = {
     "DATA_ENG_DATADOG_API_KEY": "apikey",
@@ -51,7 +54,7 @@ class TestDatadogHook(TestCase):
             self.hook.validate_response({"status": "error"})
 
     @mock.patch("dengbase.datadog_hook.api.Metric.send")
-    def test_send_metric(self, mock_send):
+    def test_send_metric_success(self, mock_send):
         mock_send.return_value = {"status": "ok"}
         self.hook.send_metric(
             METRIC_NAME,
@@ -69,6 +72,38 @@ class TestDatadogHook(TestCase):
             type=TYPE,
             interval=INTERVAL,
         )
+
+    @mock.patch("dengbase.datadog_hook.api.Metric.send")
+    def test_send_metric_failure_after_retry(self, mock_send):
+        mock_send.side_effect = itertools.repeat(HTTPError)
+
+        with self.assertRaises(HTTPError):
+            self.hook.send_metric(
+                METRIC_NAME,
+                DATAPOINT,
+                host=HOST,
+                tags=TAGS,
+                type_=TYPE,
+                interval=INTERVAL,
+            )
+
+        self.assertEqual(mock_send.call_count, RETRY_LIMIT)
+
+    @mock.patch("dengbase.datadog_hook.api.Metric.send")
+    def test_send_metric_success_after_retry(self, mock_send):
+        mock_send.side_effect = [HTTPError, HTTPError, mock.DEFAULT]
+        mock_send.return_value = {"status": "ok"}
+
+        self.hook.send_metric(
+            METRIC_NAME,
+            DATAPOINT,
+            host=HOST,
+            tags=TAGS,
+            type_=TYPE,
+            interval=INTERVAL,
+        )
+
+        self.assertEqual(mock_send.call_count, 3)
 
     @mock.patch("dengbase.datadog_hook.api.Monitor.create")
     def test_create_monitor(self, mock_create):
