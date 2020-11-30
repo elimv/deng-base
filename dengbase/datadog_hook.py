@@ -2,9 +2,10 @@ import os
 
 from datadog import api, initialize
 from datadog.api.exceptions import HTTPError
-from tenacity import retry, retry_if_exception_type, stop_after_attempt
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
 RETRY_LIMIT = 5
+RETRY_WAIT = 5
 
 
 class DatadogHook:
@@ -64,6 +65,7 @@ class DatadogHook:
         reraise=True,
         retry=retry_if_exception_type(HTTPError),
         stop=stop_after_attempt(RETRY_LIMIT),
+        wait=wait_fixed(RETRY_WAIT),
     )
     def send_metric(
         self, metric_name, datapoint, host=None, tags=None, type_=None, interval=None
