@@ -28,6 +28,7 @@ DEFAULT_ADDITIONAL_FILE_FORMAT = """
             FIELD_OPTIONALLY_ENCLOSED_BY='\\042'
             """
 
+
 class SonderSnowflake:
     """Base class for interfacing with Snowflake"""
 
@@ -81,6 +82,7 @@ class SonderSnowflake:
             user=self.user,
             password=self.password,
             account=self.account,
+            role=self.role,
             warehouse=self.warehouse,
             database=self.database,
             schema=self.schema,
@@ -249,8 +251,13 @@ class SonderSnowflake:
         storage_integration_name: Optional[str] = None,
     ):
 
-        if aws_key_id is not None or aws_secret_key is not None or aws_session_token is not None:
-            aws_credentials = dedent("""
+        if (
+            aws_key_id is not None
+            or aws_secret_key is not None
+            or aws_session_token is not None
+        ):
+            aws_credentials = dedent(
+                """
                 credentials=(
                     aws_key_id=%(aws_key_id)s
                     aws_secret_key=%(aws_secret_key)s
@@ -263,7 +270,9 @@ class SonderSnowflake:
             aws_credentials = f"STORAGE_INTEGRATION = {storage_integration_name}"
             # note that identifier(%(storage_integration_name)s) does not work and must remain unquoted
         else:
-            raise ValueError("Either AWS keys or a storage integration needs to be specified")
+            raise ValueError(
+                "Either AWS keys or a storage integration needs to be specified"
+            )
 
         database = table_schema["database"]
         schema = table_schema["schema"]
@@ -284,7 +293,7 @@ class SonderSnowflake:
                     )
         """
 
-        query_params =  {
+        query_params = {
             "database_schema_path": database_schema_path,
             "s3_path": s3_path,
             "aws_key_id": aws_key_id,
@@ -293,7 +302,7 @@ class SonderSnowflake:
             "storage_integration_name": storage_integration_name,
             "compression": compression,
             "date_format": date_format,
-            "time_format": time_format
+            "time_format": time_format,
         }
 
         self.execute(load_query, query_params)
@@ -402,22 +411,25 @@ class SonderSnowflake:
         try:
             self.grant_snowflake_privileges(login, role)
         except:
-            self.log.error('Could not grant role {} to {}!'.format(role, login))
+            self.log.error("Could not grant role {} to {}!".format(role, login))
             return success
         success = True
         return success
 
-    def grant_snowflake_privileges(self, login: str, role: str, set_default_role_flag=False) -> None:
+    def grant_snowflake_privileges(
+        self, login: str, role: str, set_default_role_flag=False
+    ) -> None:
         query = '''GRANT ROLE "{}"  TO USER "{}"'''.format(role, login.upper())
         self.log.info(query)
         self.execute(query)
 
-        #Set default role only if flag is set True
-        if set_default_role_flag==True:
-            query_default = '''ALTER USER "{}"  set default_role = "{}"'''.format(login.upper(),role)
+        # Set default role only if flag is set True
+        if set_default_role_flag == True:
+            query_default = '''ALTER USER "{}"  set default_role = "{}"'''.format(
+                login.upper(), role
+            )
             self.log.info(query_default)
             self.execute(query_default)
-
 
     def list_tables(self, schema="public", database=None):
         schema_upper = schema.upper()
