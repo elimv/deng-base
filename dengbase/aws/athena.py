@@ -11,28 +11,24 @@ class Athena(Aws):
     DEFAULT_QUERY_MAX_RESULTS = 1000
     FAST_QUERY_LIMIT_SECONDS = 3600
     SLEEP_DURATION = 2
+    SERVICE_NAME = "athena"
 
     def __init__(
         self,
         aws_access_key_id=None,
         aws_secret_access_key=None,
         aws_default_region=None,
+        athena_output_location=None,
+        context=None,
     ):
-        Aws.__init__(self, aws_access_key_id, aws_secret_access_key, aws_default_region)
-        self.client = boto3.client(
-            service_name="athena",
-            region_name=self.aws_default_region,
-            aws_access_key_id=self.aws_access_key_id,
-            aws_secret_access_key=self.aws_secret_access_key,
+        super().__init__(
+            aws_access_key_id=aws_access_key_id,
+            aws_secret_access_key=aws_secret_access_key,
+            aws_default_region=aws_default_region,
+            context=context,
         )
-        self.today = datetime.datetime.utcnow().strftime("%Y-%m-%d-%H").split("-")
-        self.athena_output_location = (
-            self.gv["athena_output_location"]
-            .replace("{{YYYY}}", self.today[0])
-            .replace("{{MM}}", self.today[1])
-            .replace("{{DD}}", self.today[2])
-            .replace("{{HH}}", self.today[3])
-        )
+
+        self.athena_output_location = athena_output_location
 
     def start_query(self, database, sql):
         """run sql query and return name of query"""

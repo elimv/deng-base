@@ -5,10 +5,6 @@ from unittest import TestCase, mock
 
 from dengbase.datadog_hook import RETRY_LIMIT, DatadogHook
 
-DEFAULT_ENV = {
-    "DATA_ENG_DATADOG_API_KEY": "apikey",
-    "DATA_ENG_DATADOG_APP_KEY": "appkey",
-}
 
 APP_KEY = "app_key"
 API_KEY = "api_key"
@@ -28,23 +24,13 @@ RELATED_EVENT_ID = 7
 DEVICE_NAME = "device-name"
 HOST = "xxx.datadog.com"
 
-BASE_CONFIG = {}
-
 
 class TestDatadogHook(TestCase):
     def setUp(self):
 
-        self.env_patch = mock.patch.dict(
-            "dengbase.datadog_hook.os.environ", DEFAULT_ENV, clear=True
-        )
-        self.patched_os_env = self.env_patch.start()
-
-        self.hook = DatadogHook()
+        self.hook = DatadogHook(api_key=API_KEY, app_key=APP_KEY)
         self.hook.send_metric.retry.wait = wait_none()  # disable waits for unittests
         # https://stackoverflow.com/questions/47906671/python-retry-with-tenacity-disable-wait-for-unittest
-
-    def tearDown(self):
-        self.env_patch.stop()
 
     def test_validate_response_valid(self):
         try:

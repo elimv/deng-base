@@ -1,6 +1,5 @@
 import json
 import os
-from pathlib import Path
 from tempfile import NamedTemporaryFile
 from unittest import TestCase, mock
 
@@ -17,16 +16,10 @@ ACCESS_TOKEN_RAW = {
     "invalid": "False",
 }
 ACCESS_TOKEN = json.dumps(ACCESS_TOKEN_RAW)
-BASE_CONFIG = {}
 
 
 class TestGoogleApiHook(TestCase):
     def setUp(self):
-        self.base_patch = mock.patch("dengbase.google_api.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = mock.MagicMock()
-
         # create temporary files
         self.temp_access_token_file = NamedTemporaryFile(delete=True)
         self.access_token_file = self.temp_access_token_file.name
@@ -45,7 +38,6 @@ class TestGoogleApiHook(TestCase):
         )
 
     def tearDown(self):
-        self.base_patch.stop()
 
         self.temp_access_token_file.close()
         self.temp_client_secrets.close()

@@ -9,25 +9,7 @@ from dengbase.aws.aws import Aws
 class S3(Aws):
     """ Wrapper for commonly used s3 tasks"""
 
-    def __init__(
-        self,
-        aws_access_key_id=None,
-        aws_secret_access_key=None,
-        aws_default_region=None,
-    ):
-        Aws.__init__(self, aws_access_key_id, aws_secret_access_key, aws_default_region)
-        self.client = boto3.client(
-            service_name="s3",
-            region_name=self.aws_default_region,
-            aws_access_key_id=self.aws_access_key_id,
-            aws_secret_access_key=self.aws_secret_access_key,
-        )
-        self.resource = boto3.resource(
-            service_name="s3",
-            region_name=self.aws_default_region,
-            aws_access_key_id=self.aws_access_key_id,
-            aws_secret_access_key=self.aws_secret_access_key,
-        )
+    SERVICE_NAME = "s3"
 
     def get_key(self, bucket_name, key_name):
         obj = self.resource.Object(bucket_name, key_name)

@@ -7,10 +7,10 @@ import paramiko
 from paramiko.config import SSH_PORT
 from sshtunnel import SSHTunnelForwarder
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 
-class SSHHook:
+class SSHHook(BaseHook):
     """
     Hook for ssh remote execution using Paramiko.
     ref: https://github.com/paramiko/paramiko
@@ -42,7 +42,11 @@ class SSHHook:
         port=None,
         timeout=10,
         keepalive_interval=30,
+        context=None,
     ):
+
+        super().__init__(context=context)
+
         self.remote_host = remote_host
         self.username = username
         self.password = password
@@ -51,11 +55,6 @@ class SSHHook:
         self.port = port
         self.timeout = timeout
         self.keepalive_interval = keepalive_interval
-
-        # Base
-        self.base = Base("ssh")
-        self.gv = self.base.config
-        self.log = self.base.logger
 
         # Default values, overridable from Connection
         self.compress = True

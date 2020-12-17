@@ -24,7 +24,6 @@ setup(
         "google-api-python-client",
         "oauth2client",
         "enlighten",
-        "coloredlogs",
         "asana",
         "datadog==0.30.0",
         "asn1crypto",

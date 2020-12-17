@@ -17,11 +17,6 @@ BASE_CONFIG = {}
 
 class TestPostgresHook(TestCase):
     def setUp(self):
-        self.base_patch = mock.patch("dengbase.postgres_hook.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = mock.MagicMock()
-
         self.hook = PostgresHook(
             schema="schema",
             host="host",
@@ -29,9 +24,6 @@ class TestPostgresHook(TestCase):
             password="password",
             port="5000",
         )
-
-    def tearDown(self):
-        self.base_patch.stop()
 
     def test_url(self):
         url = "postgresql://login:password@host:5000/schema"
@@ -53,10 +45,6 @@ class TestPostgresHook(TestCase):
 
 class TestPatchedPostgresHook(TestCase):
     def setUp(self):
-        self.base_patch = mock.patch("dengbase.postgres_hook.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = mock.MagicMock()
 
         self.engine = engine = mock.MagicMock()
 
@@ -78,9 +66,6 @@ class TestPatchedPostgresHook(TestCase):
             port="5000",
         )
 
-    def tearDown(self):
-        self.base_patch.stop()
-
     def test_execute_success(self):
         sql = "sql"
         self.hook.execute(sql)
@@ -91,7 +76,8 @@ class TestPatchedPostgresHook(TestCase):
         self.hook.execute(sql, commit=True)
         self.engine.execute.assert_called_once_with(f"{sql};COMMIT;")
 
-    def test_execute_error(self):
+    @mock.patch("dengbase.postgres_hook.PostgresHook.log")
+    def test_execute_error(self, mocked_log):
         sql = "sql"
 
         for error in PG2_ERRORS:
@@ -100,7 +86,7 @@ class TestPatchedPostgresHook(TestCase):
             with self.assertRaises(error):
                 self.hook.execute(sql)
 
-        self.assertEqual(self.hook.log.error.call_count, len(PG2_ERRORS))
+        self.assertEqual(mocked_log.error.call_count, len(PG2_ERRORS))
 
     def test_copy_expert(self):
         m = mock.mock_open(read_data="foo")

@@ -21,8 +21,6 @@ AUTH_HEADERS = {
     "cache-control": "no-cache",
 }
 
-BASE_CONFIG = {}
-
 
 @pytest.fixture
 def mocked_request(mocker):
@@ -30,42 +28,8 @@ def mocked_request(mocker):
     return mocked_request
 
 
-def create_pagination_response(is_paginated: bool, response_content):
-    if is_paginated:
-        pagination_blob = {"next_page": PAGINATION_RESPONSE}
-    else:
-        pagination_blob = {"next_page": None}
-
-    response_content_copy = deepcopy(response_content)
-    paginated_response = {**response_content_copy, **pagination_blob}
-
-    response = MagicMock()
-    response.status_code = 200
-    response.json.return_value = paginated_response
-    return response
-
-
-def setup_mocked_request_stories(mocked_request, paginated_response_count: int = 5):
-    paginated_response = create_pagination_response(
-        is_paginated=True, response_content=GET_STORIES_RESPONSE
-    )
-    successful_response = create_pagination_response(
-        is_paginated=False, response_content=GET_STORIES_RESPONSE
-    )
-
-    side_effects = [paginated_response] * paginated_response_count + [successful_response]
-
-    mocked_request.side_effect = side_effects
-
-
-@pytest.fixture(autouse=True)
-def setup_environment(mocker, monkeypatch, mocked_request):
-    mocker.patch("dengbase.asana_api.Base.logger")
-    monkeypatch.setenv("CONFIG_ENV", "dev")
-
-
 @pytest.fixture
-def asana_hook(setup_environment):
+def asana_hook(mocked_request):
     asana = Asana(access_token=ACCESS_TOKEN)
     return asana
 

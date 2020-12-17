@@ -7,11 +7,10 @@ Interact with AWS S3, using the boto3 library.
 import fnmatch
 import io
 import re
-from botocore.exceptions import ClientError
-from functools import wraps
 from io import BytesIO, StringIO
 from urllib.parse import urlparse
 
+from botocore.exceptions import ClientError
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.logger import logger
 
@@ -21,8 +20,7 @@ class S3Hook(AwsHook):
     Interact with AWS S3, using the boto3 library.
     """
 
-    def get_conn(self):
-        return self.get_client_type("s3")
+    SERVICE_NAME = "s3"
 
     @staticmethod
     def parse_s3_url(s3url):
@@ -36,7 +34,9 @@ class S3Hook(AwsHook):
         parsed_url = urlparse(s3url)
 
         if not parsed_url.netloc:
-            raise Exception('Please provide a bucket_name instead of "{s3url}"'.format(s3url=s3url))
+            raise Exception(
+                'Please provide a bucket_name instead of "{s3url}"'.format(s3url=s3url)
+            )
 
         bucket_name = parsed_url.netloc
         key = parsed_url.path.strip("/")
@@ -52,7 +52,7 @@ class S3Hook(AwsHook):
         :rtype: bool
         """
         try:
-            self.get_conn().head_bucket(Bucket=bucket_name)
+            self.client.head_bucket(Bucket=bucket_name)
             return True
         except ClientError as e:
             logger.info(e.response["Error"]["Message"])
@@ -77,13 +77,13 @@ class S3Hook(AwsHook):
         :param region_name: The name of the aws region in which to create the bucket.
         :type region_name: str
         """
-        s3_conn = self.get_conn()
+        s3_conn = self.client
         if not region_name:
             region_name = s3_conn.meta.region_name
         if region_name == "us-east-1":
-            self.get_conn().create_bucket(Bucket=bucket_name)
+            self.client.create_bucket(Bucket=bucket_name)
         else:
-            self.get_conn().create_bucket(
+            self.client.create_bucket(
                 Bucket=bucket_name,
                 CreateBucketConfiguration={"LocationConstraint": region_name},
             )
@@ -129,7 +129,7 @@ class S3Hook(AwsHook):
             "MaxItems": max_items,
         }
 
-        paginator = self.get_conn().get_paginator("list_objects_v2")
+        paginator = self.client.get_paginator("list_objects_v2")
         response = paginator.paginate(
             Bucket=bucket_name,
             Prefix=prefix,
@@ -149,7 +149,9 @@ class S3Hook(AwsHook):
             return prefixes
         return None
 
-    def list_keys(self, bucket_name=None, prefix="", delimiter="", page_size=None, max_items=None):
+    def list_keys(
+        self, bucket_name=None, prefix="", delimiter="", page_size=None, max_items=None
+    ):
         """
         Lists keys in a bucket under prefix and not containing delimiter
         :param bucket_name: the name of the bucket
@@ -170,7 +172,7 @@ class S3Hook(AwsHook):
             "MaxItems": max_items,
         }
 
-        paginator = self.get_conn().get_paginator("list_objects_v2")
+        paginator = self.client.get_paginator("list_objects_v2")
         response = paginator.paginate(
             Bucket=bucket_name,
             Prefix=prefix,
@@ -204,7 +206,7 @@ class S3Hook(AwsHook):
             (bucket_name, key) = self.parse_s3_url(key)
 
         try:
-            self.get_conn().head_object(Bucket=bucket_name, Key=key)
+            self.client.head_object(Bucket=bucket_name, Key=key)
             return True
         except ClientError as e:
             logger.info(e.response["Error"]["Message"])
@@ -278,7 +280,7 @@ class S3Hook(AwsHook):
         if not bucket_name:
             (bucket_name, key) = self.parse_s3_url(key)
 
-        response = self.get_conn().select_object_content(
+        response = self.client.select_object_content(
             Bucket=bucket_name,
             Key=key,
             Expression=expression,
@@ -362,7 +364,7 @@ class S3Hook(AwsHook):
         if encrypt:
             extra_args["ServerSideEncryption"] = "AES256"
 
-        client = self.get_conn()
+        client = self.client
         client.upload_file(filename, bucket_name, key, ExtraArgs=extra_args)
 
     def load_string(
@@ -401,7 +403,9 @@ class S3Hook(AwsHook):
             encrypt=encrypt,
         )
 
-    def load_bytes(self, bytes_data, key, bucket_name=None, replace=False, encrypt=False):
+    def load_bytes(
+        self, bytes_data, key, bucket_name=None, replace=False, encrypt=False
+    ):
         """
         Loads bytes to S3
         This is provided as a convenience to drop a string in S3. It uses the
@@ -431,10 +435,12 @@ class S3Hook(AwsHook):
 
         filelike_buffer = io.BytesIO(bytes_data)
 
-        client = self.get_conn()
+        client = self.client
         client.upload_fileobj(filelike_buffer, bucket_name, key, ExtraArgs=extra_args)
 
-    def load_file_obj(self, file_obj, key, bucket_name=None, replace=False, encrypt=False):
+    def load_file_obj(
+        self, file_obj, key, bucket_name=None, replace=False, encrypt=False
+    ):
         """
         Copy an object from one S3 location to another.
         This is a managed transfer which will perform a multipart copy in multiple threads if necessary.
@@ -462,17 +468,17 @@ class S3Hook(AwsHook):
         if encrypt:
             extra_args["ServerSideEncryption"] = "AES256"
 
-        client = self.get_conn()
+        client = self.client
         client.upload_fileobj(file_obj, bucket_name, key, ExtraArgs=extra_args)
 
     def download_file(self, bucket_name, key, download_file):
         """download s3 object to download_file"""
         if isinstance(download_file, StringIO) or isinstance(download_file, BytesIO):
-            client = self.get_conn()
+            client = self.client
             client.download_fileobj(bucket_name, key, download_file)
         elif isinstance(download_file, str):
             with open(download_file, "wb") as f:
-                client = self.get_conn()
+                client = self.client
                 client.download_fileobj(bucket_name, key, f)
         else:
             raise TypeError("download_file takes either a path or a file object")
@@ -532,7 +538,7 @@ class S3Hook(AwsHook):
         extra_args = {"ACL": "bucket-owner-full-control"}
 
         copy_source = {"Bucket": source_bucket_name, "Key": source_bucket_key}
-        response = self.get_conn().copy(
+        response = self.client.copy(
             Bucket=dest_bucket_name,
             Key=dest_bucket_key,
             CopySource=copy_source,
@@ -597,7 +603,7 @@ class S3Hook(AwsHook):
             "Key": source_bucket_key,
             "VersionId": source_version_id,
         }
-        response = self.get_conn().copy_object(
+        response = self.client.copy_object(
             Bucket=dest_bucket_name,
             Key=dest_bucket_key,
             CopySource=copy_source,
@@ -623,6 +629,6 @@ class S3Hook(AwsHook):
             keys = [keys]
 
         delete_dict = {"Objects": [{"Key": k} for k in keys]}
-        response = self.get_conn().delete_objects(Bucket=bucket, Delete=delete_dict)
+        response = self.client.delete_objects(Bucket=bucket, Delete=delete_dict)
 
         return response

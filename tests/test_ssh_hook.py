@@ -15,19 +15,9 @@ def generate_key_string(pkey):
 
 TEST_PKEY = paramiko.RSAKey.generate(4096)
 TEST_PRIVATE_KEY = generate_key_string(pkey=TEST_PKEY)
-BASE_CONFIG = {}
 
 
 class TestSSHHook(TestCase):
-    def setUp(self):
-        self.base_patch = mock.patch("dengbase.ssh_hook.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = mock.MagicMock()
-
-    def tearDown(self):
-        self.base_patch.stop()
-
     @mock.patch("dengbase.ssh_hook.paramiko.SSHClient")
     def test_ssh_connection_with_password(self, mocked_ssh):
 

@@ -2,17 +2,20 @@
 This code was borrowed from https://github.com/apache/airflow/blob/master/airflow/contrib/hooks/aws_hook.py
 Updated the code accordingly to work for Sonder
 """
-import boto3
-import configparser
-import logging
+
 import os
 
+import boto3
+from dengbase.base import BaseHook
 
-class AwsHook:
+
+class AwsHook(BaseHook):
     """
     Interact with AWS.
     This class is a thin wrapper around the boto3 python library.
     """
+
+    SERVICE_NAME = "aws"
 
     def __init__(
         self,
@@ -21,7 +24,10 @@ class AwsHook:
         aws_session_token=None,
         region_name="us-east-1",
         verify=None,
+        context=None,
     ):
+        super().__init__(context=context)
+
         self.aws_access_key_id = aws_access_key_id
         self.aws_secret_access_key = aws_secret_access_key
         self.aws_session_token = aws_session_token
@@ -34,6 +40,18 @@ class AwsHook:
             os.environ["AWS_SECRET_ACCESS_KEY"] = creds[1]
             os.environ["AWS_SESSION_TOKEN"] = creds[2]
             os.environ["AWS_DEFAULT_REGION"] = self.region_name
+
+        self._client = None
+        self._resource = None
+
+    @property
+    def client(self):
+        if self._client is None:
+            client = self.get_client_type(self.SERVICE_NAME, self.region_name)
+            self._client = client
+        else:
+            client = self._client
+        return client
 
     def _get_credentials(self, region_name, endpoint_url=None):
 

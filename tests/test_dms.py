@@ -2,19 +2,7 @@ from unittest import TestCase, mock
 
 from dengbase.aws.dms import Dms
 
-BASE_CONFIG = {"aws_default_region": "us-east-1"}
-
-
 class TestDMS(TestCase):
-    def setUp(self):
-        self.base_patch = mock.patch("dengbase.aws.aws.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = mock.MagicMock()
-
-    def tearDown(self):
-        self.base_patch.stop()
-
     @mock.patch("dengbase.aws.dms.boto3.client")
     def test_describe_replication_tasks(self, mock_aws_client):
         mock_client = mock.MagicMock()
