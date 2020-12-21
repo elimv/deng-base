@@ -56,7 +56,7 @@ class SonderSnowflake(BaseHook):
         self._cs = None
 
     @property
-    def ctx(self):
+    def cs(self):
         if self._cs is None:
             cs = self.ctx.cursor()
             self._cs = cs
