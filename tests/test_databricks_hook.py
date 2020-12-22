@@ -240,7 +240,7 @@ class DatabricksHookTest(TestCase):
 
     def test_do_api_call_waits_between_retries(self):
         retry_delay = 5
-        hook.retry_delay = 5
+        self.hook.retry_delay = 5
 
         for exception in [
             requests_exceptions.ConnectionError,
@@ -254,7 +254,7 @@ class DatabricksHookTest(TestCase):
                 setup_mock_requests_with_exceptions(mock_requests, exception)
 
                 with self.assertRaises(Exception):
-                    selfhook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
+                    self.hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
 
                 self.assertEqual(
                     len(self.patched_sleep.mock_calls), self.hook.retry_limit - 1
