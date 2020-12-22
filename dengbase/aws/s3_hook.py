@@ -364,8 +364,7 @@ class S3Hook(AwsHook):
         if encrypt:
             extra_args["ServerSideEncryption"] = "AES256"
 
-        client = self.client
-        client.upload_file(filename, bucket_name, key, ExtraArgs=extra_args)
+        self.client.upload_file(filename, bucket_name, key, ExtraArgs=extra_args)
 
     def load_string(
         self,
@@ -435,8 +434,7 @@ class S3Hook(AwsHook):
 
         filelike_buffer = io.BytesIO(bytes_data)
 
-        client = self.client
-        client.upload_fileobj(filelike_buffer, bucket_name, key, ExtraArgs=extra_args)
+        self.client.upload_fileobj(filelike_buffer, bucket_name, key, ExtraArgs=extra_args)
 
     def load_file_obj(
         self, file_obj, key, bucket_name=None, replace=False, encrypt=False
@@ -468,18 +466,15 @@ class S3Hook(AwsHook):
         if encrypt:
             extra_args["ServerSideEncryption"] = "AES256"
 
-        client = self.client
-        client.upload_fileobj(file_obj, bucket_name, key, ExtraArgs=extra_args)
+        self.client.upload_fileobj(file_obj, bucket_name, key, ExtraArgs=extra_args)
 
     def download_file(self, bucket_name, key, download_file):
         """download s3 object to download_file"""
         if isinstance(download_file, StringIO) or isinstance(download_file, BytesIO):
-            client = self.client
-            client.download_fileobj(bucket_name, key, download_file)
+            self.client.download_fileobj(bucket_name, key, download_file)
         elif isinstance(download_file, str):
             with open(download_file, "wb") as f:
-                client = self.client
-                client.download_fileobj(bucket_name, key, f)
+                self.client.download_fileobj(bucket_name, key, f)
         else:
             raise TypeError("download_file takes either a path or a file object")
 

@@ -16,14 +16,13 @@ class TestAthena(TestCase):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
 
-        hook = self.hook
-        hook.start_query(database="database", sql="sql")
+        self.hook.start_query(database="database", sql="sql")
 
         mock_client.start_query_execution.called_once_with(
             QueryString="sql",
             QueryExecutionContext={"Database": "database"},
             ResultConfiguration={
-                "OutputLocation": hook.athena_output_location,
+                "OutputLocation": self.hook.athena_output_location,
                 "EncryptionConfiguration": {"EncryptionOption": "SSE_S3"},
             },
         )
@@ -33,8 +32,7 @@ class TestAthena(TestCase):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
 
-        hook = self.hook
-        hook.ret_query_execution(query_execution_id="query_execution_id")
+        self.hook.ret_query_execution(query_execution_id="query_execution_id")
 
         mock_client.get_query_execution.called_once_with(
             QueryExecutionId="query_execution_id"
@@ -45,8 +43,7 @@ class TestAthena(TestCase):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
 
-        hook = self.hook
-        hook.ret_next_query_result(
+        self.hook.ret_next_query_result(
             query_execution_id="query_execution_id", next_token=None
         )
 
@@ -55,7 +52,7 @@ class TestAthena(TestCase):
             MaxResults=Athena.DEFAULT_QUERY_MAX_RESULTS,
         )
 
-        hook.ret_next_query_result(
+        self.hook.ret_next_query_result(
             query_execution_id="query_execution_id", next_token="next-token"
         )
         mock_client.get_query_results.called_once_with(
@@ -92,8 +89,7 @@ class TestAthena(TestCase):
         mock_ret_query_execution.side_effect = query_execution_side_effects
         mock_ret_next_query_result.return_value = {"ResultSet": {"Rows": "rows"}}
 
-        hook = self.hook
-        results = hook.ret_fast_query(database="database", sql="sql")
+        results = self.hook.ret_fast_query(database="database", sql="sql")
 
         mock_start_query.assert_called_once_with("database", "sql")
         mock_ret_query_execution.assert_called_with("execution-id")
@@ -129,8 +125,7 @@ class TestAthena(TestCase):
         mock_ret_query_execution.side_effect = query_execution_side_effects
         mock_ret_next_query_result.return_value = {"ResultSet": {"Rows": "rows"}}
 
-        hook = self.hook
-        results = hook.ret_fast_query(database="database", sql="sql")
+        results = self.hook.ret_fast_query(database="database", sql="sql")
 
         mock_start_query.assert_called_once_with("database", "sql")
         mock_ret_query_execution.assert_called_with("execution-id")
@@ -163,8 +158,7 @@ class TestAthena(TestCase):
         mock_ret_query_execution.side_effect = query_execution_side_effects
         mock_ret_next_query_result.return_value = {"ResultSet": {"Rows": "rows"}}
 
-        hook = self.hook
-        results = hook.ret_fast_query(database="database", sql="sql")
+        results = self.hook.ret_fast_query(database="database", sql="sql")
         time_out_limit = Athena.FAST_QUERY_LIMIT_SECONDS
 
         self.assertAlmostEqual(
