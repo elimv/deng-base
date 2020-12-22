@@ -56,7 +56,6 @@ class RunState:
         return str(self.__dict__)
 
 
-# noinspection PyAbstractClass
 class DatabricksHook(BaseHook):
     """
     Interact with Databricks.
