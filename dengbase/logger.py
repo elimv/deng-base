@@ -31,7 +31,7 @@ class LoggingMixin:
     @property
     def log(self):
         """
-        to remain backwards compat
+        To remain backwards compatible
         """
         return self.logger
 
