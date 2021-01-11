@@ -5,6 +5,9 @@ import requests
 from dengbase.base import Base
 
 
+REQUEST_LIMT = 50
+
+
 class Asana:
     """Base class for interfacing with Asana"""
 
@@ -56,9 +59,34 @@ class Asana:
     def get_stories(self, task_gid):
         """get stories for single task"""
         url = self.url + "/tasks/%s/stories" % task_gid
-        response = requests.request("GET", url, headers=self.headers)
-        # print(response.json)
-        return response.json()
+
+        stories = []
+        params = {"limit": REQUEST_LIMT}
+
+        while True:
+            response = requests.request("GET", url, headers=self.headers, params=params)
+            response.raise_for_status()
+
+            try:
+                data = response.json()["data"]
+            except KeyError:
+                raise ValueError("Invalid response received")
+            else:
+                stories.extend(data)
+
+            # sometimes next_page returns none in the response
+            # if there are no more responses
+
+            next_page = response.json().get("next_page")
+
+            if next_page:
+                offset_token = next_page["offset"]
+                params.update({"offset": offset_token})
+            else:
+                break
+
+        stories_response = {"data": stories}
+        return stories_response
 
     def tasks_search(self, query_string):
         """search asana tasks"""

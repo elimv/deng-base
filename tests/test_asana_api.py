@@ -1,12 +1,16 @@
 import json
+from copy import deepcopy
+from typing import Any, Dict
+from unittest.mock import MagicMock
 
 import pytest
-from dengbase.asana_api import Asana
+from dengbase.asana_api import Asana, REQUEST_LIMT
 
 from tests.resources.asana import (
     GET_COMMENT_THREAD,
     GET_STORIES_RESPONSE,
     GET_TASK_RESPONSE,
+    PAGINATION_RESPONSE,
 )
 
 SONDER_GID = Asana.SONDER_GID
@@ -25,6 +29,36 @@ BASE_CONFIG = {}
 def mocked_request(mocker):
     mocked_request = mocker.patch("dengbase.asana_api.requests.request")
     return mocked_request
+
+
+def create_pagination_response(is_paginated: bool, response_content):
+    if is_paginated:
+        pagination_blob = {"next_page": PAGINATION_RESPONSE}
+    else:
+        pagination_blob = {"next_page": None}
+
+    response_content_copy = deepcopy(response_content)
+    paginated_response = {**response_content_copy, **pagination_blob}
+
+    response = MagicMock()
+    response.status_code = 200
+    response.json.return_value = paginated_response
+    return response
+
+
+def setup_mocked_request_stories(mocked_request, paginated_response_count: int = 5):
+    paginated_response = create_pagination_response(
+        is_paginated=True, response_content=GET_STORIES_RESPONSE
+    )
+    successful_response = create_pagination_response(
+        is_paginated=False, response_content=GET_STORIES_RESPONSE
+    )
+
+    side_effects = [paginated_response] * paginated_response_count + [
+        successful_response
+    ]
+
+    mocked_request.side_effect = side_effects
 
 
 @pytest.fixture(autouse=True)
@@ -75,13 +109,33 @@ def test_get_tasks(asana_hook, mocked_request):
 
 
 def test_get_stories(asana_hook, mocked_request):
-    asana_hook.get_stories(task_gid=1)
+    PAGINATED_RESPONSE_COUNT = 0
+    PARAMS = {"limit": REQUEST_LIMT}
 
+    setup_mocked_request_stories(
+        mocked_request=mocked_request,
+        paginated_response_count=PAGINATED_RESPONSE_COUNT,
+    )
     request_type = "GET"
     expected_url = f"{BASE_URL}/tasks/1/stories"
+
+    asana_hook.get_stories(task_gid=1)
     mocked_request.assert_called_once_with(
-        request_type, expected_url, headers=AUTH_HEADERS
+        request_type, expected_url, headers=AUTH_HEADERS, params=PARAMS
     )
+
+
+def test_get_stories_paginated(asana_hook, mocked_request):
+    PAGINATED_RESPONSE_COUNT = 5
+    TOTAL_CALLS = PAGINATED_RESPONSE_COUNT + 1
+
+    setup_mocked_request_stories(
+        mocked_request=mocked_request,
+        paginated_response_count=PAGINATED_RESPONSE_COUNT,
+    )
+
+    asana_hook.get_stories(task_gid=1)
+    assert mocked_request.call_count == TOTAL_CALLS
 
 
 def test_tasks_search(asana_hook, mocked_request):
