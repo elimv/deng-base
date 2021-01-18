@@ -1,8 +1,8 @@
+import boto3
 import os
 import re
 from itertools import groupby
 
-import boto3
 from dengbase.aws.aws import Aws
 
 

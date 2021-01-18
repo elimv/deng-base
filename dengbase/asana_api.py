@@ -1,9 +1,7 @@
 import re
-
 import requests
 
 from dengbase.base import Base
-
 
 REQUEST_LIMT = 50
 
@@ -116,9 +114,7 @@ class Asana:
         values = {"gid": task_gid}
         if task_data_fields:
             for data_field in task_data_fields:
-                cleansed_field = (
-                    str(task["data"][data_field]).replace('"', "").replace("'", "")
-                )
+                cleansed_field = str(task["data"][data_field]).replace('"', "").replace("'", "")
                 values.update({data_field: cleansed_field})
         for field in task["data"]["custom_fields"]:
             field_name = self.ret_cleansed_name(field["name"].lower())
@@ -132,17 +128,13 @@ class Asana:
                         values[field_name] = ""
                     else:
                         values[field_name] = (
-                            field["enum_value"]["name"]
-                            .replace('"', "")
-                            .replace("'", "")
+                            field["enum_value"]["name"].replace('"', "").replace("'", "")
                         )
             elif "text_value" in field.keys():
                 if field["text_value"] is None:
                     values[field_name] = ""
                 else:
-                    values[field_name] = (
-                        field["text_value"].replace('"', "").replace("'", "")
-                    )
+                    values[field_name] = field["text_value"].replace('"', "").replace("'", "")
             else:
                 values[field_name] = ""
             if values[field_name] is None:

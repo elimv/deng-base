@@ -73,16 +73,12 @@ class Base:
             config = self.__load_config__(self.config_section, self.config_file)
             self._config = config
         else:
-            raise ValueError(
-                "The `config` property is only set when `self.config_section` is set"
-            )
+            raise ValueError("The `config` property is only set when `self.config_section` is set")
 
         return config
 
     @staticmethod
-    def __set_logging__(
-        logging_file, logging_max_bytes=102400000, logging_backup_count=7
-    ):
+    def __set_logging__(logging_file, logging_max_bytes=102400000, logging_backup_count=7):
         # create file handler
         Path(logging_file).parent.mkdir(parents=True, exist_ok=True)
         logger = logging.getLogger(os.path.basename(__file__))
@@ -225,12 +221,10 @@ class Base:
 
         if attachment_filename:
             with open(attachment_filename, "rb") as fil:
-                part = MIMEApplication(
-                    fil.read(), Name=os.path.basename(attachment_filename)
-                )
-            part[
-                "Content-Disposition"
-            ] = 'attachment; filename="%s"' % os.path.basename(attachment_filename)
+                part = MIMEApplication(fil.read(), Name=os.path.basename(attachment_filename))
+            part["Content-Disposition"] = 'attachment; filename="%s"' % os.path.basename(
+                attachment_filename
+            )
             msg.attach(part)
 
         server = smtplib.SMTP_SSL(

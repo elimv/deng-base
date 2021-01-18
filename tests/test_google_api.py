@@ -75,9 +75,7 @@ class TestGoogleApiHook(TestCase):
 
         self.hook.perform_oauth2_auth_flow()
 
-        mock_client_secrets.assert_called_once_with(
-            self.client_secrets, self.oauth_scope
-        )
+        mock_client_secrets.assert_called_once_with(self.client_secrets, self.oauth_scope)
 
         mock_flow.step1_get_authorize_url.assert_called_once()
         mock_flow.step2_exchange.assert_called_once_with(VERIFICATION)
@@ -124,9 +122,7 @@ class TestGoogleApiHook(TestCase):
         mock_service = mock.MagicMock()
         mock_service.teamdrives().list().execute.return_value = response
 
-        self.assertEqual(
-            self.hook.ret_team_drive_id(mock_service, "non-existing-team"), None
-        )
+        self.assertEqual(self.hook.ret_team_drive_id(mock_service, "non-existing-team"), None)
 
     def test_ret_team_drive_file_id_single_parent(self):
         response = {
@@ -137,9 +133,7 @@ class TestGoogleApiHook(TestCase):
         }
 
         mock_service = mock.MagicMock()
-        mock_service.files.return_value.list.return_value.execute.return_value = (
-            response
-        )
+        mock_service.files.return_value.list.return_value.execute.return_value = response
 
         file_id = self.hook.ret_team_drive_file_id(
             service=mock_service,
@@ -170,9 +164,7 @@ class TestGoogleApiHook(TestCase):
         }
 
         mock_service = mock.MagicMock()
-        mock_service.files.return_value.list.return_value.execute.return_value = (
-            response
-        )
+        mock_service.files.return_value.list.return_value.execute.return_value = response
 
         file_id = self.hook.ret_team_drive_file_id(
             service=mock_service, team_drive_id=1, file_name="file-a"
@@ -198,9 +190,7 @@ class TestGoogleApiHook(TestCase):
         }
 
         mock_service = mock.MagicMock()
-        mock_service.files.return_value.list.return_value.execute.return_value = (
-            response
-        )
+        mock_service.files.return_value.list.return_value.execute.return_value = response
 
         file_id = self.hook.ret_team_drive_file_id(
             service=mock_service, team_drive_id=1, file_name="non-existant-file-name"
@@ -263,9 +253,7 @@ class TestGoogleApiHook(TestCase):
         ]
 
         mock_service = mock.MagicMock()
-        mock_service.files.return_value.list.return_value.execute.side_effect = (
-            responses
-        )
+        mock_service.files.return_value.list.return_value.execute.side_effect = responses
 
         file_id = self.hook.ret_team_drive_file_id(
             service=mock_service, team_drive_id=1, file_name="non-existant-file"
@@ -290,9 +278,7 @@ class TestGoogleApiHook(TestCase):
 
         self.hook.upload_file_to_drive(mock_service, file_metadata)
 
-        mock_upload.assert_called_once_with(
-            "upload_file", mimetype="mimetype", resumable=True
-        )
+        mock_upload.assert_called_once_with("upload_file", mimetype="mimetype", resumable=True)
 
         mock_service.files.return_value.create.assert_called_once_with(
             body={
@@ -352,9 +338,7 @@ class TestGoogleApiHook(TestCase):
             },
         ]
 
-        mock_service.files.return_value.list.return_value.execute.side_effect = (
-            responses
-        )
+        mock_service.files.return_value.list.return_value.execute.side_effect = responses
 
         matching_files = self.hook.ret_search_teamdrive_files(
             mock_service, team_drive_name, search, file_extension
@@ -394,13 +378,9 @@ class TestGoogleApiHook(TestCase):
             },
         ]
 
-        mock_service.files.return_value.list.return_value.execute.side_effect = (
-            responses
-        )
+        mock_service.files.return_value.list.return_value.execute.side_effect = responses
 
-        matching_files = self.hook.ret_search_teamdrive_files(
-            mock_service, team_drive_name, search
-        )
+        matching_files = self.hook.ret_search_teamdrive_files(mock_service, team_drive_name, search)
 
         self.assertEqual(mock_service.files.return_value.list.call_count, 3)
         self.assertEqual(len(matching_files), 0)

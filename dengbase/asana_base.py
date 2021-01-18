@@ -1,6 +1,5 @@
-import json
-
 import asana
+import json
 
 from dengbase.logger import logger
 
@@ -38,19 +37,13 @@ class AsanaBase:
         project_id = None
         logger.info("Getting tasks by project")
         if AsanaBase.project_name_to_id_map.get(project_name):
-            logger.info(
-                f"Found project {project_name} already stored in project_name_to_id_map"
-            )
+            logger.info(f"Found project {project_name} already stored in project_name_to_id_map")
             project_id = AsanaBase.project_name_to_id_map.get(project_name)
         else:
-            logger.warning(
-                f"Did not find project {project_name} stored in project_name_to_id_map!"
-            )
+            logger.warning(f"Did not find project {project_name} stored in project_name_to_id_map!")
             logger.info(f'Retrieving projects from workspace {self._workspace["name"]}')
             # - TODO: Pass in team name to speed it up?
-            projects = self._client.projects.find_by_workspace(
-                workspace=self.workspace_id
-            )
+            projects = self._client.projects.find_by_workspace(workspace=self.workspace_id)
             for project in projects:
                 if project["name"] == project_name:
 
@@ -71,9 +64,7 @@ class AsanaBase:
             raise
         return tasks
 
-    def get_task_custom_fields(
-        self, gid, custom_field_ids=None, params=None, **options
-    ):
+    def get_task_custom_fields(self, gid, custom_field_ids=None, params=None, **options):
         if custom_field_ids is None:
             custom_field_ids = []
 
@@ -109,8 +100,6 @@ class AsanaBase:
                 else:
                     custom_field_to_value[custom_field["name"]] = value["name"]
             else:
-                logger.info(
-                    "Custom field of type neither text nor enum found for following!"
-                )
+                logger.info("Custom field of type neither text nor enum found for following!")
                 print(json.dumps(custom_field, indent=4))
         return custom_field_to_value

@@ -3,7 +3,6 @@
 """
 import getpass
 import os
-
 import paramiko
 from paramiko.config import SSH_PORT
 from sshtunnel import SSHTunnelForwarder
@@ -114,8 +113,7 @@ class SSHHook:
             client.load_system_host_keys()
         if self.no_host_key_check:
             self.log.warning(
-                "No Host Key Verification. This wont protect "
-                "against Man-In-The-Middle attacks"
+                "No Host Key Verification. This wont protect " "against Man-In-The-Middle attacks"
             )
             # Default is RejectPolicy
             client.set_missing_host_key_policy(paramiko.AutoAddPolicy())

@@ -31,9 +31,7 @@ class TestAthena(TestCase):
         hook = Athena()
 
         self.assertListEqual(hook.today, ["2020", "12", "30", "00"])
-        expected_output_location = (
-            "s3://aws-athena-query-results-123456890-us-east-1/2020/12/30/00"
-        )
+        expected_output_location = "s3://aws-athena-query-results-123456890-us-east-1/2020/12/30/00"
         self.assertEqual(hook.athena_output_location, expected_output_location)
 
     @mock.patch("dengbase.aws.athena.boto3.client")
@@ -61,9 +59,7 @@ class TestAthena(TestCase):
         hook = Athena()
         hook.ret_query_execution(query_execution_id="query_execution_id")
 
-        mock_client.get_query_execution.called_once_with(
-            QueryExecutionId="query_execution_id"
-        )
+        mock_client.get_query_execution.called_once_with(QueryExecutionId="query_execution_id")
 
     @mock.patch("dengbase.aws.athena.boto3.client")
     def test_ret_next_query_result(self, mock_aws_client):
@@ -71,18 +67,14 @@ class TestAthena(TestCase):
         mock_aws_client.return_value = mock_client
 
         hook = Athena()
-        hook.ret_next_query_result(
-            query_execution_id="query_execution_id", next_token=None
-        )
+        hook.ret_next_query_result(query_execution_id="query_execution_id", next_token=None)
 
         mock_client.get_query_results.called_once_with(
             QueryExecutionId="query_execution_id",
             MaxResults=Athena.DEFAULT_QUERY_MAX_RESULTS,
         )
 
-        hook.ret_next_query_result(
-            query_execution_id="query_execution_id", next_token="next-token"
-        )
+        hook.ret_next_query_result(query_execution_id="query_execution_id", next_token="next-token")
         mock_client.get_query_results.called_once_with(
             QueryExecutionId="query_execution_id",
             NextToken="next-token",
@@ -192,9 +184,7 @@ class TestAthena(TestCase):
         results = hook.ret_fast_query(database="database", sql="sql")
         time_out_limit = Athena.FAST_QUERY_LIMIT_SECONDS
 
-        self.assertAlmostEqual(
-            mock_sleep.call_count, (time_out_limit / Athena.SLEEP_DURATION) + 1
-        )
+        self.assertAlmostEqual(mock_sleep.call_count, (time_out_limit / Athena.SLEEP_DURATION) + 1)
         self.assertAlmostEqual(
             mock_ret_query_execution.call_count,
             (time_out_limit / Athena.SLEEP_DURATION) + 1,

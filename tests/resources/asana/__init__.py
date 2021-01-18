@@ -1396,5 +1396,5 @@ CUSTOM_FIELDS_SKIPPED_ENUM = [
 PAGINATION_RESPONSE = {
     "offset": "yJ0eXAiOiJKV1QiLCJhbGciOiJIRzI1NiJ9",
     "path": "/tasks?project=1337&limit=5&offset=yJ0eXAiOiJKV1QiLCJhbGciOiJIRzI1NiJ9",
-    "uri": "https://app.asana.com/api/1.0/tasks?project=1337&limit=5&offset=yJ0eXAiOiJKV1QiLCJhbGciOiJIRzI1NiJ9"
-  }
+    "uri": "https://app.asana.com/api/1.0/tasks?project=1337&limit=5&offset=yJ0eXAiOiJKV1QiLCJhbGciOiJIRzI1NiJ9",
+}

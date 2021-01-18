@@ -1,10 +1,10 @@
+import boto3
 import os
+from botocore.credentials import ReadOnlyCredentials
+from moto import mock_dynamodb2, mock_emr, mock_iam, mock_sts
 from unittest import TestCase, mock
 
-import boto3
-from botocore.credentials import ReadOnlyCredentials
 from dengbase.aws.aws_hook import AwsHook
-from moto import mock_dynamodb2, mock_emr, mock_iam, mock_sts
 
 
 class TestAwsHook(TestCase):
@@ -24,9 +24,7 @@ class TestAwsHook(TestCase):
 
     @mock.patch("dengbase.aws.aws_hook.AwsHook.get_credentials")
     def test_set_environ_vars_from_credentials(self, mock_credentials):
-        mock_credentials.return_value = ReadOnlyCredentials(
-            "access_key", "secret_key", "token"
-        )
+        mock_credentials.return_value = ReadOnlyCredentials("access_key", "secret_key", "token")
         expected_dict = {
             "AWS_ACCESS_KEY_ID": "access_key",
             "AWS_SECRET_ACCESS_KEY": "secret_key",
@@ -105,9 +103,7 @@ class TestAwsHook(TestCase):
             "session-token",
         )
 
-        mocked_session().get_credentials().get_frozen_credentials.return_value = (
-            frozen_credentials
-        )
+        mocked_session().get_credentials().get_frozen_credentials.return_value = frozen_credentials
 
         AwsHook(region_name="us-east-1")
 

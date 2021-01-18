@@ -2,11 +2,10 @@
 This code was borrowed from https://github.com/apache/airflow/blob/master/airflow/contrib/hooks/aws_hook.py
 Updated the code accordingly to work for Sonder
 """
+import boto3
 import configparser
 import logging
 import os
-
-import boto3
 
 
 class AwsHook:

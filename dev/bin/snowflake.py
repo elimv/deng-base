@@ -3,7 +3,6 @@
 import json
 import os
 import sys
-import json
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../lib")))
 from base import Base
@@ -27,9 +26,7 @@ db.create_table(table_schema)
 
 ##
 try:
-    insert_sql = (
-        "insert into test.lib_test_1 values (10001, 'test1', 10.2, '2019-01-01')"
-    )
+    insert_sql = "insert into test.lib_test_1 values (10001, 'test1', 10.2, '2019-01-01')"
     db.execute(insert_sql)
     test_query = "SELECT * from test.lib_test_1 limit 1;"
     res = db.execute(test_query).fetchone()

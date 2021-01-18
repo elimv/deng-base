@@ -1,16 +1,9 @@
 import itertools
-
-from unittest import TestCase
-from unittest.mock import patch, MagicMock, PropertyMock
-
 from requests import exceptions as requests_exceptions
+from unittest import TestCase
+from unittest.mock import MagicMock, PropertyMock, patch
 
-from dengbase.databricks_hook import (
-    DatabricksHook,
-    RunState,
-    SUBMIT_RUN_ENDPOINT,
-)
-
+from dengbase.databricks_hook import SUBMIT_RUN_ENDPOINT, DatabricksHook, RunState
 
 TASK_ID = "databricks-operator"
 DEFAULT_CONN_ID = "databricks_default"
@@ -126,9 +119,7 @@ def setup_mock_requests_with_exceptions(
         ]
 
 
-def setup_mock_request_successful(
-    mock_requests, status_code=200, response_content=None
-):
+def setup_mock_request_successful(mock_requests, status_code=200, response_content=None):
     response = MagicMock()
     response.status_code = status_code
     response.json.return_value = response_content
@@ -267,9 +258,7 @@ class DatabricksHookTest(TestCase):
                 with self.assertRaises(Exception):
                     hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
 
-                self.assertEqual(
-                    len(self.patched_sleep.mock_calls), hook.retry_limit - 1
-                )
+                self.assertEqual(len(self.patched_sleep.mock_calls), hook.retry_limit - 1)
                 self.patched_sleep.assert_called_with(retry_delay)
 
     @patch("dengbase.databricks_hook.requests")
@@ -312,9 +301,7 @@ class DatabricksHookTest(TestCase):
 
         run_state = hook.get_run_state(RUN_ID)
 
-        self.assertEqual(
-            run_state, RunState(LIFE_CYCLE_STATE, RESULT_STATE, STATE_MESSAGE)
-        )
+        self.assertEqual(run_state, RunState(LIFE_CYCLE_STATE, RESULT_STATE, STATE_MESSAGE))
         mock_requests.get.assert_called_once_with(
             get_run_endpoint(HOST),
             json={"run_id": RUN_ID},
@@ -388,8 +375,7 @@ class DatabricksHookTest(TestCase):
             "job_id": JOB_ID,
         }
         with patch(
-            "dengbase.databricks_hook.DatabricksHook"
-            "._handle_databricks_operator_execution"
+            "dengbase.databricks_hook.DatabricksHook" "._handle_databricks_operator_execution"
         ) as mocked_op:
             run_id = hook.run_now(_json)
 

@@ -1,7 +1,6 @@
+import paramiko
 from io import StringIO
 from unittest import TestCase, mock
-
-import paramiko
 
 from dengbase.ssh_hook import SSHHook
 

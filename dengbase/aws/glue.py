@@ -115,8 +115,6 @@ class Glue(AwsHook):
                 "separatorChar": ",",
             },
         }
-        response = self.client.update_table(
-            DatabaseName=dbname, TableInput=table_details
-        )
+        response = self.client.update_table(DatabaseName=dbname, TableInput=table_details)
         print(response)
         return response

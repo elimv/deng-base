@@ -1,9 +1,9 @@
 import itertools
+from datadog.api.exceptions import HTTPError
+from tenacity import wait_none
 from unittest import TestCase, mock
 
-from datadog.api.exceptions import HTTPError
 from dengbase.datadog_hook import RETRY_LIMIT, DatadogHook
-from tenacity import wait_none
 
 DEFAULT_ENV = {
     "DATA_ENG_DATADOG_API_KEY": "apikey",
@@ -166,9 +166,7 @@ class TestDatadogHook(TestCase):
     def test_search_monitor(self, mock_search):
         mock_search.response_value = {"status": "ok"}
         self.hook.search_monitor(query="query", page="page", per_page=1, sort="sort")
-        mock_search.assert_called_once_with(
-            query="query", page="page", per_page=1, sort="sort"
-        )
+        mock_search.assert_called_once_with(query="query", page="page", per_page=1, sort="sort")
 
     @mock.patch("dengbase.datadog_hook.api.Monitor.delete")
     def test_delete_monitor(self, mock_delete):

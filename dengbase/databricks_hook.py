@@ -1,10 +1,9 @@
 import os
-from time import sleep
-from urllib.parse import urlparse
-
 import requests
 from requests import exceptions as requests_exceptions
 from requests.auth import AuthBase
+from time import sleep
+from urllib.parse import urlparse
 
 from dengbase.base import Base
 
@@ -119,20 +118,14 @@ class DatabricksHook:
             if run_state.is_terminal:
                 if run_state.is_successful:
                     self.log.info("Job is completed successfully.")
-                    self.log.info(
-                        "View run status, Spark UI, and self.logs at %s", run_page_url
-                    )
+                    self.log.info("View run status, Spark UI, and self.logs at %s", run_page_url)
                     return
                 else:
-                    error_message = "Job failed with terminal state: {s}".format(
-                        s=run_state
-                    )
+                    error_message = "Job failed with terminal state: {s}".format(s=run_state)
                     raise Exception(error_message)
             else:
                 self.log.info("in run state: %s", run_state)
-                self.log.info(
-                    "View run status, Spark UI, and self.logs at %s", run_page_url
-                )
+                self.log.info("View run status, Spark UI, and self.logs at %s", run_page_url)
                 self.log.info("Sleeping for 60 seconds.")
                 sleep(60)
 
@@ -159,9 +152,7 @@ class DatabricksHook:
             auth = (self.databricks_login, self.databricks_password)
             host = self.databricks_host
 
-        url = "https://{host}/{endpoint}".format(
-            host=self._parse_host(host), endpoint=endpoint
-        )
+        url = "https://{host}/{endpoint}".format(host=self._parse_host(host), endpoint=endpoint)
 
         if method == "GET":
             request_func = requests.get
@@ -173,9 +164,7 @@ class DatabricksHook:
         attempt_num = 1
         while True:
             try:
-                response = request_func(
-                    url, json=json, auth=auth, timeout=self.timeout_seconds
-                )
+                response = request_func(url, json=json, auth=auth, timeout=self.timeout_seconds)
                 response.raise_for_status()
                 return response.json()
             except requests_exceptions.RequestException as e:
@@ -192,9 +181,9 @@ class DatabricksHook:
 
             if attempt_num == self.retry_limit:
                 raise Exception(
-                    (
-                        "API requests to Databricks failed {} times. " + "Giving up."
-                    ).format(self.retry_limit)
+                    ("API requests to Databricks failed {} times. " + "Giving up.").format(
+                        self.retry_limit
+                    )
                 )
 
             attempt_num += 1
