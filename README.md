@@ -3,12 +3,12 @@ Base libraries for data engineering
 
 ## Getting Started
 ### Installation
-To install dependencies:
+If you're not a developer, install dependencies without dev dependencies with:
 ```bash
-pip install -r requirements.txt
+poetry install --no-dev
 ```
 
-If you are a developer, install dev dependencies with:
+If you are a developer, you can install including dev dependencies with:
 ```bash
-pip install -r requirements-dev.txt
-``` 
+poetry install
+```

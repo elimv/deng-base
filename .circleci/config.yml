@@ -11,7 +11,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           docker_layer_caching: true
-      - run: pip install -r requirements.txt && pip install -r requirements-dev.txt
+      - run: poetry config virtualenvs.create false && poetry install
       - run: pytest
 
 workflows:
