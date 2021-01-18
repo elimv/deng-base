@@ -6,13 +6,12 @@ import math
 import os
 import random
 import re
+import simplejson as json
 import sys
 import time
 import unicodedata
 from datetime import datetime, timedelta
 from random import randint
-
-import simplejson as json
 from unidecode import unidecode
 
 from dengbase.cronexpr import CronExpression
@@ -24,9 +23,7 @@ class Util:
     TMP_DIR = "/var/src/deng-base/tmp"
     DATA_TMP_DIR = "/var/src/deng-base/data/tmp"
     MAIL_DIR = "/var/src/deng-base/data/mail"
-    S3_TMP_DIR = "s3://sonder-data-load/tmp_work/" + datetime.utcnow().strftime(
-        "%Y-%m-%d-%H-%M-%S"
-    )
+    S3_TMP_DIR = "s3://sonder-data-load/tmp_work/" + datetime.utcnow().strftime("%Y-%m-%d-%H-%M-%S")
     DB_ALIASES = {"dwh": "redshift", "prod": "postgres", "dragonfly": "postgres"}
 
     def __init__(self):
@@ -85,17 +82,11 @@ class Util:
             html += "</table></body></html>"
         else:
             for row in rows:
-                html += (
-                    '<table border=0 cellpadding="' + self.html_tbl_cellpadding + '">'
-                )
+                html += '<table border=0 cellpadding="' + self.html_tbl_cellpadding + '">'
                 i = 0
                 while i < len(cols):
                     html += (
-                        '<tr><td bgcolor="'
-                        + self.html_tbl_heading_color
-                        + '">'
-                        + cols[i]
-                        + "</td>"
+                        '<tr><td bgcolor="' + self.html_tbl_heading_color + '">' + cols[i] + "</td>"
                     )
                     html += (
                         '<td bgcolor="'
@@ -241,9 +232,7 @@ class Util:
         if len(lst) == 0:
             return ""
         else:
-            return (
-                str(lst[len(lst) - 1]).strip() + "," + str(self.ret_stroflist(lst[:-1]))
-            )
+            return str(lst[len(lst) - 1]).strip() + "," + str(self.ret_stroflist(lst[:-1]))
 
     ###------------------------
     @staticmethod

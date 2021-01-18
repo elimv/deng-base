@@ -1,7 +1,6 @@
+from botocore.exceptions import ClientError
 from datetime import datetime
 from unittest import TestCase, mock
-
-from botocore.exceptions import ClientError
 
 from dengbase.aws.glue import Glue
 
@@ -86,9 +85,7 @@ class TestGlue(TestCase):
 
     def test_get_table_catalog_id(self):
         hook = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
-        hook.get_table(
-            database="database", table_name="table_name", catalog_id="catalog_id"
-        )
+        hook.get_table(database="database", table_name="table_name", catalog_id="catalog_id")
         self.mock_client.get_table.assert_called_once_with(
             CatalogId="catalog_id", DatabaseName="database", Name="table_name"
         )
@@ -268,13 +265,9 @@ class TestGlue(TestCase):
         }
 
         hook = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
-        returned_reponse = hook.get_table_details(
-            dbname="dbname", table_name="table_name"
-        )
+        returned_reponse = hook.get_table_details(dbname="dbname", table_name="table_name")
 
-        self.mock_client.get_table.assert_called_once_with(
-            DatabaseName="dbname", Name="table_name"
-        )
+        self.mock_client.get_table.assert_called_once_with(DatabaseName="dbname", Name="table_name")
         self.assertDictEqual(returned_reponse, expected_response)
 
     def test_update_table_details_csv(self):

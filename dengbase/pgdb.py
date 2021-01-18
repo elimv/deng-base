@@ -45,8 +45,7 @@ class Pgdb:
         )
         print(
             __file__,
-            "User is %s. DB is %s@%s"
-            % (self.dbuser, dbname, self.dbhost.split(".")[0]),
+            "User is %s. DB is %s@%s" % (self.dbuser, dbname, self.dbhost.split(".")[0]),
         )
 
     def output_to_csv(self, sql, output_file, quote_mode="QUOTE_MINIMAL"):
@@ -95,9 +94,7 @@ class Pgdb:
             + sql
             + '"'
         )
-        x = subprocess.Popen(
-            [cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True
-        )
+        x = subprocess.Popen([cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
         output, error = x.communicate()
         if error:
             self.base.log(__file__, error)
@@ -155,9 +152,7 @@ class Pgdb:
                 + " -f "
                 + sql_or_filename
             )
-        x = subprocess.Popen(
-            [cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True
-        )
+        x = subprocess.Popen([cmd], stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
         output, error = x.communicate()
         if error:
             return error

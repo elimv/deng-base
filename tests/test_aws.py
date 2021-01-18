@@ -1,5 +1,6 @@
-from dengbase.aws.aws import Aws
 from unittest import TestCase, mock
+
+from dengbase.aws.aws import Aws
 
 BASE_CONFIG = {"aws_default_region": "us-east-1"}
 

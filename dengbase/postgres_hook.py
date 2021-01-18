@@ -1,5 +1,4 @@
 import os
-
 import pandas as pd
 import sqlalchemy
 from jinja2 import Template

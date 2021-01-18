@@ -1,14 +1,8 @@
+import pandas as pd
+from psycopg2 import DatabaseError, DataError, InternalError, OperationalError, ProgrammingError
 from unittest import TestCase, mock
 
-import pandas as pd
 from dengbase.postgres_hook import PostgresHook
-from psycopg2 import (
-    DatabaseError,
-    DataError,
-    InternalError,
-    OperationalError,
-    ProgrammingError,
-)
 
 PG2_ERRORS = (
     DatabaseError,

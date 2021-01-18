@@ -1,9 +1,9 @@
 import base64
+import boto3
+from moto import mock_secretsmanager
 from unittest import TestCase, mock
 
-import boto3
 from dengbase.aws.secrets_manager import SecretsManager
-from moto import mock_secretsmanager
 
 BASE_CONFIG = {"aws_default_region": "us-east-1"}
 

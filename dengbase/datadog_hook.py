@@ -1,5 +1,4 @@
 import os
-
 from datadog import api, initialize
 from datadog.api.exceptions import HTTPError
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
@@ -52,9 +51,7 @@ class DatadogHook:
         return response
 
     def search_monitor(self, query=None, page=None, per_page=None, sort=None):
-        response = api.Monitor.search(
-            query=query, page=page, per_page=per_page, sort=sort
-        )
+        response = api.Monitor.search(query=query, page=page, per_page=per_page, sort=sort)
         return response
 
     def delete_monitor(self, monitor_id):
@@ -67,9 +64,7 @@ class DatadogHook:
         stop=stop_after_attempt(RETRY_LIMIT),
         wait=wait_fixed(RETRY_WAIT),
     )
-    def send_metric(
-        self, metric_name, datapoint, host=None, tags=None, type_=None, interval=None
-    ):
+    def send_metric(self, metric_name, datapoint, host=None, tags=None, type_=None, interval=None):
         """
         Sends a single datapoint metric to DataDog
         :param metric_name: The name of the metric

@@ -67,10 +67,7 @@ class SFTPHook:
         **kwargs
     ):
 
-        if not (
-            operation.lower() == SFTPOperation.GET
-            or operation.lower() == SFTPOperation.PUT
-        ):
+        if not (operation.lower() == SFTPOperation.GET or operation.lower() == SFTPOperation.PUT):
             raise TypeError(
                 "unsupported operation value {0}, expected {1} or {2}".format(
                     operation, SFTPOperation.GET, SFTPOperation.PUT
@@ -116,9 +113,7 @@ class SFTPHook:
                     sftp_client.put(local_filepath, remote_filepath, confirm=confirm)
 
         except Exception as e:
-            raise Exception(
-                "Error while transferring {0}, error: {1}".format(file_msg, str(e))
-            )
+            raise Exception("Error while transferring {0}, error: {1}".format(file_msg, str(e)))
 
         return local_filepath
 

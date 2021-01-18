@@ -1,5 +1,4 @@
 import base64
-
 import boto3
 from botocore.exceptions import ClientError
 
@@ -28,9 +27,7 @@ class SecretsManager(Aws):
     def get_secret(self, secret_name):
         """ call AWS SM and return secret"""
         try:
-            get_secret_value_response = self.client.get_secret_value(
-                SecretId=secret_name
-            )
+            get_secret_value_response = self.client.get_secret_value(SecretId=secret_name)
         except ClientError as e:
             raise e
         else:

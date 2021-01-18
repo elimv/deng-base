@@ -1,13 +1,8 @@
+from asana.error import NoAuthorizationError
 from unittest import TestCase, mock
 
-from asana.error import NoAuthorizationError
 from dengbase.asana_base import AsanaBase
-
-from tests.resources.asana import (
-    CUSTOM_FIELDS,
-    CUSTOM_FIELDS_SKIPPED_ENUM,
-    GET_TASK_RESPONSE,
-)
+from tests.resources.asana import CUSTOM_FIELDS, CUSTOM_FIELDS_SKIPPED_ENUM, GET_TASK_RESPONSE
 
 ACCESS_TOKEN = "xxxxxxx"
 WORKSPACE = "test.testcase.com"
@@ -62,9 +57,7 @@ class TestAsanaBase(TestCase):
         self.assertDictEqual(hook._workspace, TARGET_WORKSSPACE_RESPONSE)
 
     @mock.patch("dengbase.asana_base.asana.Client.access_token")
-    def test_init_client_raises_exception_when_no_matching_workspace_exists(
-        self, mock_client
-    ):
+    def test_init_client_raises_exception_when_no_matching_workspace_exists(self, mock_client):
         client = mock.MagicMock()
         mock_client.return_value = client
 
@@ -102,9 +95,7 @@ class TestAsanaBase(TestCase):
         client.workspaces.find_all.return_value = iter(self.workspace_response)
         client.users.me.return_value = self.user_response
 
-        client.projects.find_by_workspace.return_value = [
-            {"name": "Testing", "id": 12345689}
-        ]
+        client.projects.find_by_workspace.return_value = [{"name": "Testing", "id": 12345689}]
 
         hook = AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
@@ -115,18 +106,14 @@ class TestAsanaBase(TestCase):
         client.projects.find_by_workspace.assert_called_once_with(workspace=12345)
 
     @mock.patch("dengbase.asana_base.asana.Client.access_token")
-    def test_get_task_by_project_raises_exception_if_project_does_not_exist(
-        self, mock_client
-    ):
+    def test_get_task_by_project_raises_exception_if_project_does_not_exist(self, mock_client):
         client = mock.MagicMock()
         mock_client.return_value = client
 
         client.workspaces.find_all.return_value = iter(self.workspace_response)
         client.users.me.return_value = self.user_response
 
-        client.projects.find_by_workspace.return_value = [
-            {"name": "Testing", "id": 12345689}
-        ]
+        client.projects.find_by_workspace.return_value = [{"name": "Testing", "id": 12345689}]
 
         hook = AsanaBase(access_token_env=ACCESS_TOKEN, workspace=WORKSPACE)
 
@@ -233,8 +220,6 @@ class TestAsanaBase(TestCase):
             "Completion Date": "2019-11-08",
         }
 
-        parsed_custom_fields = AsanaBase.parse_custom_field_to_value(
-            CUSTOM_FIELDS_SKIPPED_ENUM
-        )
+        parsed_custom_fields = AsanaBase.parse_custom_field_to_value(CUSTOM_FIELDS_SKIPPED_ENUM)
 
         self.assertDictEqual(expected_custom_fields, parsed_custom_fields)

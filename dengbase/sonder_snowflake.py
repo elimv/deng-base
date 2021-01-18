@@ -1,16 +1,15 @@
 import csv
 import os
-import re
-from datetime import datetime
-from textwrap import dedent
-from typing import Optional
-
 import pandas as pd
+import re
 import snowflake.connector
 import sqlalchemy
+from datetime import datetime
 from jinja2 import Template
 from snowflake.sqlalchemy import URL
 from sqlalchemy import text
+from textwrap import dedent
+from typing import Optional
 
 from dengbase.base import Base
 
@@ -251,11 +250,7 @@ class SonderSnowflake:
         storage_integration_name: Optional[str] = None,
     ):
 
-        if (
-            aws_key_id is not None
-            or aws_secret_key is not None
-            or aws_session_token is not None
-        ):
+        if aws_key_id is not None or aws_secret_key is not None or aws_session_token is not None:
             aws_credentials = dedent(
                 """
                 credentials=(
@@ -270,9 +265,7 @@ class SonderSnowflake:
             aws_credentials = f"STORAGE_INTEGRATION = {storage_integration_name}"
             # note that identifier(%(storage_integration_name)s) does not work and must remain unquoted
         else:
-            raise ValueError(
-                "Either AWS keys or a storage integration needs to be specified"
-            )
+            raise ValueError("Either AWS keys or a storage integration needs to be specified")
 
         database = table_schema["database"]
         schema = table_schema["schema"]
@@ -380,9 +373,7 @@ class SonderSnowflake:
         rows = self.ret_query(query)
         if len(rows) > 0:
             self.log.error(
-                "Username {} already exists! Skipping account creation!".format(
-                    username
-                )
+                "Username {} already exists! Skipping account creation!".format(username)
             )
             # TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
         else:
@@ -403,9 +394,7 @@ class SonderSnowflake:
                 self.execute(query)
                 self.log.info("Created a new account for {}!".format(username))
             except:
-                self.log.error(
-                    "Could not create a new account for {}!".format(username)
-                )
+                self.log.error("Could not create a new account for {}!".format(username))
                 return success
         # query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
         try:

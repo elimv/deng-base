@@ -1,7 +1,6 @@
+import boto3
 import os
 import sys
-
-import boto3
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 from dengbase.base import Base
@@ -51,12 +50,10 @@ class Aws:
             export_env_vars + "export AWS_ACCESS_KEY_ID=%s;\n" % self.aws_access_key_id
         )
         export_env_vars = (
-            export_env_vars
-            + "export SECRET_ACCESS_KEY=%s;\n" % self.aws_secret_access_key
+            export_env_vars + "export SECRET_ACCESS_KEY=%s;\n" % self.aws_secret_access_key
         )
         export_env_vars = (
-            export_env_vars
-            + "export AWS_DEFAULT_REGION=%s;\n" % self.aws_default_region
+            export_env_vars + "export AWS_DEFAULT_REGION=%s;\n" % self.aws_default_region
         )
         export_env_vars = (
             export_env_vars + "export AWS_SESSION_TOKEN=%s;\n" % self.aws_session_token

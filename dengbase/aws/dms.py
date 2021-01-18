@@ -1,4 +1,5 @@
 import boto3
+
 from dengbase.aws.aws import Aws
 
 
@@ -36,7 +37,5 @@ class Dms(Aws):
 
     def describe_table_stats(self, replication_task_arn):
         """Returns information about tables in replication task"""
-        response = self.client.describe_table_statistics(
-            ReplicationTaskArn=replication_task_arn
-        )
+        response = self.client.describe_table_statistics(ReplicationTaskArn=replication_task_arn)
         return response
