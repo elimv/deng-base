@@ -12,3 +12,10 @@ If you are a developer, you can install including dev dependencies with:
 ```bash
 poetry install
 ```
+
+To set up pre-commit hooks (for checking type hints, and formatting):
+```bash
+make init
+```
+This will install development dependencies (if you haven't already done so),
+as well as set up `git` pre-commit hooks using `pre-commit` (https://pre-commit.com/).
