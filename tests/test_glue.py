@@ -14,7 +14,7 @@ class TestGlue(TestCase):
         self.mock_get_client_type.return_value = self.mock_client
 
     def tearDown(self):
-        self.mock_get_client_type.stop()
+        self.client_patcher.stop()
 
     def test_init(self):
         Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
