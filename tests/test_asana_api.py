@@ -1,10 +1,11 @@
 import json
-import pytest
 from copy import deepcopy
 from typing import Any, Dict
 from unittest.mock import MagicMock
 
+import pytest
 from dengbase.asana_api import REQUEST_LIMT, Asana
+
 from tests.resources.asana import (
     GET_COMMENT_THREAD,
     GET_STORIES_RESPONSE,
@@ -29,6 +30,42 @@ def mocked_request(mocker):
 
 
 @pytest.fixture
+def mocked_request(mocker):
+    mocked_request = mocker.patch("dengbase.asana_api.requests.request")
+    return mocked_request
+
+
+def create_pagination_response(is_paginated: bool, response_content):
+    if is_paginated:
+        pagination_blob = {"next_page": PAGINATION_RESPONSE}
+    else:
+        pagination_blob = {"next_page": None}
+
+    response_content_copy = deepcopy(response_content)
+    paginated_response = {**response_content_copy, **pagination_blob}
+
+    response = MagicMock()
+    response.status_code = 200
+    response.json.return_value = paginated_response
+    return response
+
+
+def setup_mocked_request_stories(mocked_request, paginated_response_count: int = 5):
+    paginated_response = create_pagination_response(
+        is_paginated=True, response_content=GET_STORIES_RESPONSE
+    )
+    successful_response = create_pagination_response(
+        is_paginated=False, response_content=GET_STORIES_RESPONSE
+    )
+
+    side_effects = [paginated_response] * paginated_response_count + [
+        successful_response
+    ]
+
+    mocked_request.side_effect = side_effects
+
+
+@pytest.fixture
 def asana_hook(mocked_request):
     asana = Asana(access_token=ACCESS_TOKEN)
     return asana
@@ -44,7 +81,9 @@ def test_type_ahead(asana_hook, mocked_request):
 
     request_type = "GET"
     expected_url = f"{BASE_URL}/workspaces/{SONDER_GID}/typeahead?{query}"
-    mocked_request.assert_called_once_with(request_type, expected_url, headers=AUTH_HEADERS)
+    mocked_request.assert_called_once_with(
+        request_type, expected_url, headers=AUTH_HEADERS
+    )
 
 
 def test_get_project(asana_hook, mocked_request):
@@ -52,7 +91,9 @@ def test_get_project(asana_hook, mocked_request):
 
     request_type = "GET"
     expected_url = f"{BASE_URL}/projects/1"
-    mocked_request.assert_called_once_with(request_type, expected_url, headers=AUTH_HEADERS)
+    mocked_request.assert_called_once_with(
+        request_type, expected_url, headers=AUTH_HEADERS
+    )
 
 
 def test_get_tasks(asana_hook, mocked_request):
@@ -60,7 +101,9 @@ def test_get_tasks(asana_hook, mocked_request):
 
     request_type = "GET"
     expected_url = f"{BASE_URL}/projects/1/tasks"
-    mocked_request.assert_called_once_with(request_type, expected_url, headers=AUTH_HEADERS)
+    mocked_request.assert_called_once_with(
+        request_type, expected_url, headers=AUTH_HEADERS
+    )
 
 
 def test_get_stories(asana_hook, mocked_request):
@@ -99,7 +142,9 @@ def test_tasks_search(asana_hook, mocked_request):
 
     request_type = "GET"
     expected_url = f"{BASE_URL}/workspaces/{SONDER_GID}/tasks/search?{query}"
-    mocked_request.assert_called_once_with(request_type, expected_url, headers=AUTH_HEADERS)
+    mocked_request.assert_called_once_with(
+        request_type, expected_url, headers=AUTH_HEADERS
+    )
 
 
 def test_add_comment(asana_hook, mocked_request):
@@ -160,7 +205,9 @@ def test_ret_cleansed_name(asana_hook):
 
 
 def test_ret_comments(asana_hook, mocker):
-    mocker.patch("dengbase.asana_api.Asana.get_stories", return_value=GET_STORIES_RESPONSE)
+    mocker.patch(
+        "dengbase.asana_api.Asana.get_stories", return_value=GET_STORIES_RESPONSE
+    )
 
     expected_parsed_comments = GET_COMMENT_THREAD
     assert asana_hook.ret_comments(1) == expected_parsed_comments
@@ -188,7 +235,9 @@ def test_return_task_fields_name(asana_hook, mocker):
         "_priority_": "",
     }
 
-    assert asana_hook.ret_task_fields(1234, task_data_fields=["name"]) == parsed_response
+    assert (
+        asana_hook.ret_task_fields(1234, task_data_fields=["name"]) == parsed_response
+    )
 
 
 def test_return_task_fields_missing_key(asana_hook, mocker):
