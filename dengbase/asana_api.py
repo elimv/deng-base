@@ -1,21 +1,19 @@
 import re
 import requests
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 REQUEST_LIMT = 50
 
 
-class Asana:
+class Asana(BaseHook):
     """Base class for interfacing with Asana"""
 
     API_BASE_URL = "https://app.asana.com/api/1.0"
     SONDER_GID = "14435158881936"  # onesonder
 
-    def __init__(self, access_token):
-        self.base = Base("asana")
-        self.gv = self.base.config
-        self.log = self.base.logger
+    def __init__(self, access_token, context=None):
+        super().__init__(context=context)
 
         personal_access_token = access_token
         self.url = Asana.API_BASE_URL

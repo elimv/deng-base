@@ -293,11 +293,8 @@ class TestS3Hook(TestCase):
             )
             self.assertEqual(response["Grants"][0]["Permission"], "FULL_CONTROL")
 
-    @mock.patch("dengbase.aws.s3_hook.S3Hook.get_conn")
-    def test_download_file_str(self, mock_get_conn):
-
-        mock_client = mock.MagicMock()
-        mock_get_conn.return_value = mock_client
+    @mock.patch("dengbase.aws.s3_hook.S3Hook.client")
+    def test_download_file_str(self, mock_client):
 
         hook = S3Hook(aws_access_key_id="access-key", aws_secret_access_key="secretkey")
         with mock.patch(
@@ -310,11 +307,8 @@ class TestS3Hook(TestCase):
                 "bucket", "key", mocked_file_obj.return_value
             )
 
-    @mock.patch("dengbase.aws.s3_hook.S3Hook.get_conn")
-    def test_download_file_io(self, mock_get_conn):
-
-        mock_client = mock.MagicMock()
-        mock_get_conn.return_value = mock_client
+    @mock.patch("dengbase.aws.s3_hook.S3Hook.client")
+    def test_download_file_io(self, mock_client):
 
         hook = S3Hook(aws_access_key_id="access-key", aws_secret_access_key="secretkey")
 

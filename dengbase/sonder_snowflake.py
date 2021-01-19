@@ -11,7 +11,7 @@ from sqlalchemy import text
 from textwrap import dedent
 from typing import Optional
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 DEFAULT_FILE_FORMAT = """
             TYPE = CSV
@@ -28,7 +28,7 @@ DEFAULT_ADDITIONAL_FILE_FORMAT = """
             """
 
 
-class SonderSnowflake:
+class SonderSnowflake(BaseHook):
     """Base class for interfacing with Snowflake"""
 
     def __init__(
@@ -40,54 +40,47 @@ class SonderSnowflake:
         database=None,
         schema=None,
         password=None,
+        context=None,
     ):
-        self.base = Base("snowflake")
-        self.gv = self.base.config
-        self.log = self.base.logger
-        if user is None:
-            self.user = self.gv["default_user"]
-        else:
-            self.user = user
-        if account is None:
-            self.account = self.gv["default_account"]
-        else:
-            self.account = account
-        if role is None:
-            self.role = self.gv["default_role"]
-        else:
-            self.role = role
-        if warehouse is None:
-            self.warehouse = self.gv["default_warehouse"]
-        else:
-            self.warehouse = warehouse
-        if database is None:
-            self.database = self.gv["default_database"]
-        else:
-            self.database = database
-        if schema is None:
-            self.schema = self.gv["default_schema"]
-        else:
-            self.schema = schema
+        super().__init__(context=context)
 
+        self.user = user
+        self.account = account
+        self.role = role
+        self.warehouse = warehouse
+        self.database = database
+        self.schema = schema
         self.password = password
-        if self.password is None:
-            self.password = os.getenv("SNOWFLAKE_PASSWORD")
 
-        # use password for connecting
-        self.log.info("User: " + self.user)
-        self.log.info("Default user: " + self.gv["default_user"])
+        self._ctx = None
+        self._cs = None
 
-        self.ctx = snowflake.connector.connect(
-            user=self.user,
-            password=self.password,
-            account=self.account,
-            role=self.role,
-            warehouse=self.warehouse,
-            database=self.database,
-            schema=self.schema,
-            autocommit=True,
-        )
-        self.cs = self.ctx.cursor()
+    @property
+    def cs(self):
+        if self._cs is None:
+            cs = self.ctx.cursor()
+            self._cs = cs
+        else:
+            cs = self._cs
+        return cs
+
+    @property
+    def ctx(self):
+        if self._ctx is None:
+            ctx = snowflake.connector.connect(
+                user=self.user,
+                password=self.password,
+                account=self.account,
+                role=self.role,
+                warehouse=self.warehouse,
+                database=self.database,
+                schema=self.schema,
+                autocommit=True,
+            )
+            self._ctx = ctx
+        else:
+            ctx = self._ctx
+        return ctx
 
     def execute(self, sql, sql_params=None):
         if sql_params is None:

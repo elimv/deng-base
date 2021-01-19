@@ -8,10 +8,10 @@ import traceback
 from googleapiclient import discovery, http  # needed for patching
 from oauth2client import client
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 
-class Drive:
+class Drive(BaseHook):
     """Helper class for Google Drive API"""
 
     # OAuth 2.0 scope that will be authorized.
@@ -33,8 +33,10 @@ class Drive:
     }
     UPLOAD_SLEEP_TIME = 15
 
-    def __init__(self, client_secrets=None, access_token_file=None):
-        self.base = Base()
+    def __init__(self, client_secrets=None, access_token_file=None, context=None):
+
+        super().__init__(context=None)
+
         if client_secrets is None:
             self.client_secrets = Drive.CLIENT_SECRETS
         else:
@@ -273,5 +275,5 @@ class Drive:
             }
             self.upload_file_to_drive(svc, meta)
         except:
-            self.base.log(__file__, traceback.format_exc())
+            self.log(__file__, traceback.format_exc())
             return None

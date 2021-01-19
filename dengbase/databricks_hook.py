@@ -5,7 +5,7 @@ from requests.auth import AuthBase
 from time import sleep
 from urllib.parse import urlparse
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 RESTART_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/restart")
 START_CLUSTER_ENDPOINT = ("POST", "api/2.0/clusters/start")
@@ -56,8 +56,7 @@ class RunState:
         return str(self.__dict__)
 
 
-# noinspection PyAbstractClass
-class DatabricksHook:
+class DatabricksHook(BaseHook):
     """
     Interact with Databricks.
     :param timeout_seconds: The amount of time in seconds the requests library
@@ -71,19 +70,29 @@ class DatabricksHook:
     :type retry_delay: float
     """
 
-    def __init__(self, timeout_seconds=180, retry_limit=3, retry_delay=1.0):
+    def __init__(
+        self,
+        databricks_login=None,
+        databricks_password=None,
+        databricks_token=None,
+        databricks_host=None,
+        timeout_seconds=180,
+        retry_limit=3,
+        retry_delay=1.0,
+        context=None,
+    ):
+        super().__init__(context=None)
+
         self.timeout_seconds = timeout_seconds
         if retry_limit < 1:
             raise ValueError("Retry limit must be greater than equal to 1")
         self.retry_limit = retry_limit
         self.retry_delay = retry_delay
-        self.base = Base("databricks")
-        self.gv = self.base.config
-        self.log = self.base.logger
-        self.databricks_login = os.getenv("DATABRICKS_LOGIN")
-        self.databricks_password = os.getenv("DATABRICKS_PASSWORD")
-        self.databricks_token = os.getenv("DATABRICKS_TOKEN")
-        self.databricks_host = self.gv["default_host"]
+
+        self.databricks_login = databricks_login
+        self.databricks_password = databricks_password
+        self.databricks_token = databricks_token
+        self.databricks_host = databricks_host
 
     @staticmethod
     def _parse_host(host):

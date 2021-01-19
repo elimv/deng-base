@@ -3,21 +3,27 @@ from datadog import api, initialize
 from datadog.api.exceptions import HTTPError
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
 
+from dengbase.base import BaseHook
+
 RETRY_LIMIT = 5
 RETRY_WAIT = 5
 
 
-class DatadogHook:
+class DatadogHook(BaseHook):
     """
     Thin wrapper around https://docs.datadoghq.com/api/
     """
 
-    def __init__(self):
-        options = {
-            "api_key": os.getenv("DATA_ENG_DATADOG_API_KEY"),
-            "application_key": os.getenv("DATA_ENG_DATADOG_APP_KEY"),
-        }
-        initialize(**options)
+    def __init__(self, api_key=None, app_key=None, context=None):
+        super().__init__(context=context)
+
+        self.api_key = api_key
+        self.app_key = app_key
+
+        self._initialize()
+
+    def _initialize(self):
+        initialize(api_key=self.api_key, app_key=self.app_key)
 
     def event_monitor(self, query, name, message, tags, options):
         response = self.create_monitor(
@@ -94,6 +100,5 @@ class DatadogHook:
 
     def validate_response(self, response):
         if response["status"] != "ok":
-            # self.log.error("Datadog returned: %s", response)
-            print("Datadog returned: %s", response)
+            self.log.error("Datadog returned: %s", response)
             raise Exception("Error status received from Datadog")

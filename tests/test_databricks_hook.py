@@ -1,4 +1,8 @@
 import itertools
+
+from unittest import TestCase
+from unittest.mock import patch, MagicMock
+
 from requests import exceptions as requests_exceptions
 from unittest import TestCase
 from unittest.mock import MagicMock, PropertyMock, patch
@@ -16,11 +20,8 @@ NEW_CLUSTER = {
 CLUSTER_ID = "cluster_id"
 RUN_ID = 1
 JOB_ID = 42
-HOST = "xx.cloud.databricks.com"
 HOST_WITH_SCHEME = "https://xx.cloud.databricks.com"
-LOGIN = "login"
-PASSWORD = "password"
-TOKEN = "token"
+
 RUN_PAGE_URL = "https://XX.cloud.databricks.com/#jobs/1/runs/1"
 LIFE_CYCLE_STATE = "PENDING"
 STATE_MESSAGE = "Waiting for cluster"
@@ -32,11 +33,11 @@ NOTEBOOK_PARAMS = {"dry-run": "true", "oldest-time-to-consider": "1457570074236"
 JAR_PARAMS = ["param1", "param2"]
 RESULT_STATE = None
 
-BASE_CONFIG = {"default_token": TOKEN, "default_host": HOST}
-DEFAULT_ENV = {
-    "DATABRICKS_LOGIN": LOGIN,
-    "DATABRICKS_PASSWORD": PASSWORD,
-}
+
+LOGIN = "login"
+PASSWORD = "password"
+TOKEN = "token"
+HOST = "xx.cloud.databricks.com"
 
 
 def run_now_endpoint(host):
@@ -119,7 +120,9 @@ def setup_mock_requests_with_exceptions(
         ]
 
 
-def setup_mock_request_successful(mock_requests, status_code=200, response_content=None):
+def setup_mock_request_successful(
+    mock_requests, status_code=200, response_content=None
+):
     response = MagicMock()
     response.status_code = status_code
     response.json.return_value = response_content
@@ -154,40 +157,38 @@ class RunStateTest(TestCase):
 
 class DatabricksHookTest(TestCase):
     def setUp(self):
-        self.base_patch = patch("dengbase.databricks_hook.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = MagicMock()
-
-        self.environ_patch = patch.dict(
-            "dengbase.databricks_hook.os.environ", DEFAULT_ENV, clear=True
-        )
-        self.patched_os_environ = self.environ_patch.start()
 
         self.sleep_patch = patch("dengbase.databricks_hook.sleep")
         self.patched_sleep = self.sleep_patch.start()
 
+        self.hook = DatabricksHook(
+            databricks_login=LOGIN,
+            databricks_password=PASSWORD,
+            databricks_host=HOST,
+        )
+
     def tearDown(self):
-        self.base_patch.stop()
-        self.environ_patch.stop()
         self.sleep_patch.stop()
 
     def test_parse_host_with_proper_host(self):
-        hook = DatabricksHook()
-        host = hook._parse_host(HOST)
+        host = self.hook._parse_host(HOST)
         self.assertEqual(host, HOST)
 
     def test_parse_host_with_scheme(self):
-        hook = DatabricksHook()
-        host = hook._parse_host(HOST_WITH_SCHEME)
+        host = self.hook._parse_host(HOST_WITH_SCHEME)
         self.assertEqual(host, HOST)
 
     def test_init_bad_retry_limit(self):
         with self.assertRaises(ValueError):
-            DatabricksHook(retry_limit=0)
+            DatabricksHook(
+                databricks_login=LOGIN,
+                databricks_password=PASSWORD,
+                databricks_token=TOKEN,
+                databricks_host=HOST,
+                retry_limit=0,
+            )
 
     def test_do_api_call_retries_with_retryable_error(self):
-        hook = DatabricksHook()
         for exception in [
             requests_exceptions.ConnectionError,
             requests_exceptions.SSLError,
@@ -196,28 +197,26 @@ class DatabricksHookTest(TestCase):
             requests_exceptions.HTTPError,
         ]:
             with patch("dengbase.databricks_hook.requests") as mock_requests:
-                with patch.object(hook.log, "error") as mock_errors:
+                with patch.object(self.hook.log, "error") as mock_errors:
                     setup_mock_requests_with_exceptions(mock_requests, exception)
 
                     with self.assertRaises(Exception):
-                        hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
+                        self.hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
 
-                    self.assertEqual(mock_errors.call_count, hook.retry_limit)
+                    self.assertEqual(mock_errors.call_count, self.hook.retry_limit)
 
     @patch("dengbase.databricks_hook.requests")
     def test_do_api_call_does_not_retry_with_non_retryable_error(self, mock_requests):
         setup_mock_requests_with_exceptions(
             mock_requests, requests_exceptions.HTTPError, status_code=400
         )
-        hook = DatabricksHook()
-        with patch.object(hook.log, "error") as mock_errors:
+        with patch.object(self.hook.log, "error") as mock_errors:
             with self.assertRaises(Exception):
-                hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
+                self.hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
 
             mock_errors.assert_not_called()
 
     def test_do_api_call_succeeds_after_retrying(self):
-        hook = DatabricksHook()
         for exception in [
             requests_exceptions.ConnectionError,
             requests_exceptions.SSLError,
@@ -226,7 +225,7 @@ class DatabricksHookTest(TestCase):
             requests_exceptions.HTTPError,
         ]:
             with patch("dengbase.databricks_hook.requests") as mock_requests:
-                with patch.object(hook.log, "error") as mock_errors:
+                with patch.object(self.hook.log, "error") as mock_errors:
                     setup_mock_requests_with_exceptions(
                         mock_requests,
                         exception,
@@ -234,15 +233,14 @@ class DatabricksHookTest(TestCase):
                         response_content={"run_id": "1"},
                     )
 
-                    response = hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
+                    response = self.hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
 
                     self.assertEqual(mock_errors.call_count, 2)
                     self.assertEqual(response, {"run_id": "1"})
 
     def test_do_api_call_waits_between_retries(self):
         retry_delay = 5
-        hook = DatabricksHook()
-        hook.retry_delay = 5
+        self.hook.retry_delay = 5
 
         for exception in [
             requests_exceptions.ConnectionError,
@@ -256,17 +254,18 @@ class DatabricksHookTest(TestCase):
                 setup_mock_requests_with_exceptions(mock_requests, exception)
 
                 with self.assertRaises(Exception):
-                    hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
+                    self.hook._do_api_call(SUBMIT_RUN_ENDPOINT, {})
 
-                self.assertEqual(len(self.patched_sleep.mock_calls), hook.retry_limit - 1)
+                self.assertEqual(
+                    len(self.patched_sleep.mock_calls), self.hook.retry_limit - 1
+                )
                 self.patched_sleep.assert_called_with(retry_delay)
 
     @patch("dengbase.databricks_hook.requests")
     def test_submit_run(self, mock_requests):
-        hook = DatabricksHook()
         mock_requests.post.return_value.json.return_value = {"run_id": "1"}
         _json = {"notebook_task": NOTEBOOK_TASK, "new_cluster": NEW_CLUSTER}
-        run_id = hook.submit_run(_json)
+        run_id = self.hook.submit_run(_json)
 
         self.assertEqual(run_id, "1")
         mock_requests.post.assert_called_once_with(
@@ -276,97 +275,92 @@ class DatabricksHookTest(TestCase):
                 "new_cluster": NEW_CLUSTER,
             },
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )
 
     @patch("dengbase.databricks_hook.requests")
     def test_get_run_page_url(self, mock_requests):
-        hook = DatabricksHook()
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
 
-        run_page_url = hook.get_run_page_url(RUN_ID)
+        run_page_url = self.hook.get_run_page_url(RUN_ID)
 
         self.assertEqual(run_page_url, RUN_PAGE_URL)
         mock_requests.get.assert_called_once_with(
             get_run_endpoint(HOST),
             json={"run_id": RUN_ID},
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )
 
     @patch("dengbase.databricks_hook.requests")
     def test_get_run_state(self, mock_requests):
-        hook = DatabricksHook()
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
 
-        run_state = hook.get_run_state(RUN_ID)
+        run_state = self.hook.get_run_state(RUN_ID)
 
-        self.assertEqual(run_state, RunState(LIFE_CYCLE_STATE, RESULT_STATE, STATE_MESSAGE))
+        self.assertEqual(
+            run_state, RunState(LIFE_CYCLE_STATE, RESULT_STATE, STATE_MESSAGE)
+        )
         mock_requests.get.assert_called_once_with(
             get_run_endpoint(HOST),
             json={"run_id": RUN_ID},
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )
 
     @patch("dengbase.databricks_hook.requests")
     def test_cancel_run(self, mock_requests):
-        hook = DatabricksHook()
         mock_requests.post.return_value.json.return_value = GET_RUN_RESPONSE
 
-        hook.cancel_run(RUN_ID)
+        self.hook.cancel_run(RUN_ID)
 
         mock_requests.post.assert_called_once_with(
             cancel_run_endpoint(HOST),
             json={"run_id": RUN_ID},
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )
 
     @patch("dengbase.databricks_hook.requests")
     def test_start_cluster(self, mock_requests):
-        hook = DatabricksHook()
         setup_mock_request_successful(mock_requests, response_content={})
-        hook.start_cluster({"cluster_id": CLUSTER_ID})
+        self.hook.start_cluster({"cluster_id": CLUSTER_ID})
 
         mock_requests.post.assert_called_once_with(
             start_cluster_endpoint(HOST),
             json={"cluster_id": CLUSTER_ID},
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )
 
     @patch("dengbase.databricks_hook.requests")
     def test_restart_cluster(self, mock_requests):
-        hook = DatabricksHook()
         setup_mock_request_successful(mock_requests, response_content={})
 
-        hook.restart_cluster({"cluster_id": CLUSTER_ID})
+        self.hook.restart_cluster({"cluster_id": CLUSTER_ID})
 
         mock_requests.post.assert_called_once_with(
             restart_cluster_endpoint(HOST),
             json={"cluster_id": CLUSTER_ID},
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )
 
     @patch("dengbase.databricks_hook.requests")
     def test_terminate_cluster(self, mock_requests):
-        hook = DatabricksHook()
         setup_mock_request_successful(mock_requests, response_content={})
 
-        hook.terminate_cluster({"cluster_id": CLUSTER_ID})
+        self.hook.terminate_cluster({"cluster_id": CLUSTER_ID})
 
         mock_requests.post.assert_called_once_with(
             terminate_cluster_endpoint(HOST),
             json={"cluster_id": CLUSTER_ID},
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )
 
     @patch("dengbase.databricks_hook.requests")
     def test_run_now(self, mock_requests):
-        hook = DatabricksHook()
         setup_mock_request_successful(mock_requests, response_content={"run_id": "1"})
 
         _json = {
@@ -375,9 +369,10 @@ class DatabricksHookTest(TestCase):
             "job_id": JOB_ID,
         }
         with patch(
-            "dengbase.databricks_hook.DatabricksHook" "._handle_databricks_operator_execution"
+            "dengbase.databricks_hook.DatabricksHook"
+            "._handle_databricks_operator_execution"
         ) as mocked_op:
-            run_id = hook.run_now(_json)
+            run_id = self.hook.run_now(_json)
 
         self.assertEqual(run_id, "1")
         mocked_op.assert_called_once_with(run_id)
@@ -389,5 +384,5 @@ class DatabricksHookTest(TestCase):
                 "job_id": JOB_ID,
             },
             auth=(LOGIN, PASSWORD),
-            timeout=hook.timeout_seconds,
+            timeout=self.hook.timeout_seconds,
         )

@@ -4,7 +4,7 @@ Fork of https://github.com/apache/airflow/blob/master/airflow/contrib/operators/
 
 import os
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 
 class SFTPOperation:
@@ -12,7 +12,7 @@ class SFTPOperation:
     GET = "get"
 
 
-class SFTPHook:
+class SFTPHook(BaseHook):
     """
     SFTPHook for transferring files from remote host to local or vice a versa.
     This hook uses ssh_hook to open sftp transport channel that serve as basis
@@ -40,13 +40,10 @@ class SFTPHook:
     :type create_intermediate_dirs: bool
     """
 
-    def __init__(self, ssh_hook=None):
+    def __init__(self, ssh_hook=None, context=None):
+        super().__init__(context=context)
 
         self.ssh_hook = ssh_hook
-
-        self.base = Base("sftp")
-        self.gv = self.base.config
-        self.log = self.base.logger
 
     def list_dir(self, dir_path):
         dirs = []

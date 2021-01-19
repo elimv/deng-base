@@ -7,7 +7,7 @@ from dengbase.aws.glue import Glue
 
 class TestGlue(TestCase):
     def setUp(self):
-        self.client_patcher = mock.patch("dengbase.aws.glue.AwsHook.get_client_type")
+        self.client_patcher = mock.patch("dengbase.aws.glue.Glue.get_client_type")
         self.mock_get_client_type = self.client_patcher.start()
         self.mock_client = mock.MagicMock()
         self.mock_get_client_type.return_value = self.mock_client
@@ -16,16 +16,18 @@ class TestGlue(TestCase):
         self.client_patcher.stop()
 
     def test_init(self):
-        Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
-        self.mock_get_client_type.assert_called_once_with("glue")
+        glue = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
+        glue.client
+        self.mock_get_client_type.assert_called_once_with("glue", "us-east-1")
 
-    def test_init_when_providing_aws_default_region(self):
-        Glue(
+    def test_init_when_providing_region_name(self):
+        glue = Glue(
             aws_access_key_id="access-key",
             aws_secret_access_key="secret-key",
-            aws_default_region="region",
+            region_name="region",
         )
-        self.mock_get_client_type.assert_called_once_with("glue")
+        glue.client
+        self.mock_get_client_type.assert_called_once_with("glue", "region")
 
     def test_get_crawler(self):
         hook = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")

@@ -6,19 +6,8 @@ from unittest import TestCase, mock
 
 from dengbase.aws.s3 import S3
 
-BASE_CONFIG = {"aws_default_region": "us-east-1"}
-
 
 class TestS3(TestCase):
-    def setUp(self):
-        self.base_patch = mock.patch("dengbase.aws.aws.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = mock.MagicMock()
-
-    def tearDown(self):
-        self.base_patch.stop()
-
     @mock_s3
     def test_get_key(self):
         client = boto3.client("s3")
@@ -67,7 +56,7 @@ class TestS3(TestCase):
         )
         self.assertEqual(len(ret_non_existant_prefix), 0)
 
-    @mock.patch("dengbase.aws.s3.boto3.client")
+    @mock.patch("dengbase.aws.aws.boto3.client")
     def test_download_file(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
