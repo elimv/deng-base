@@ -1,24 +1,34 @@
 import os
-
 import pandas as pd
 import sqlalchemy
 from jinja2 import Template
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 
-class PostgresHook:
-    def __init__(self, *args, **kwargs):
-        self.base = Base("snowflake")
-        self.gv = self.base.config
-        self.log = self.base.logger
-        self.schema = kwargs.pop("schema", None)
-        self.host = kwargs.pop("host", None)
-        self.login = kwargs.pop("login", None)
-        self.password = kwargs.pop("password", None)
-        self.port = kwargs.pop("port", None)
-        self.conn = self.get_db_engine(self.url)
+class PostgresHook(BaseHook):
+    def __init__(
+        self, login=None, password=None, host=None, port=None, schema=None, context=None
+    ):
+        super().__init__(context=context)
+
+        self.schema = schema
+        self.host = host
+        self.login = login
+        self.password = password
+        self.port = port
+
+        self._conn = None
+
+    @property
+    def conn(self):
+        if self._conn is None:
+            conn = self.get_db_engine(self.url)
+            self._conn = conn
+        else:
+            conn = self._conn
+        return conn
 
     @property
     def url(self):

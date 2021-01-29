@@ -1,6 +1,5 @@
 import copy
 import json
-
 from jinja2 import Template
 
 SPECIAL_TYPES = ["ARRAY", "JSONB"]
@@ -152,9 +151,7 @@ class TableSchema(object):
         for col in self.columns:
             if len(col) != 2:
                 is_valid = False
-                reason = "Column length should be 2 (tablename, data type): {}".format(
-                    col
-                )
+                reason = "Column length should be 2 (tablename, data type): {}".format(col)
             for datum in col:
                 if not (isinstance(datum, str) or isinstance(datum, unicode)):
                     is_valid = False

@@ -4,7 +4,7 @@ from typing import Any, Dict
 from unittest.mock import MagicMock
 
 import pytest
-from dengbase.asana_api import Asana, REQUEST_LIMT
+from dengbase.asana_api import REQUEST_LIMT, Asana
 
 from tests.resources.asana import (
     GET_COMMENT_THREAD,
@@ -22,7 +22,11 @@ AUTH_HEADERS = {
     "cache-control": "no-cache",
 }
 
-BASE_CONFIG = {}
+
+@pytest.fixture
+def mocked_request(mocker):
+    mocked_request = mocker.patch("dengbase.asana_api.requests.request")
+    return mocked_request
 
 
 @pytest.fixture
@@ -61,14 +65,8 @@ def setup_mocked_request_stories(mocked_request, paginated_response_count: int =
     mocked_request.side_effect = side_effects
 
 
-@pytest.fixture(autouse=True)
-def setup_environment(mocker, monkeypatch, mocked_request):
-    mocker.patch("dengbase.asana_api.Base.logger")
-    monkeypatch.setenv("CONFIG_ENV", "dev")
-
-
 @pytest.fixture
-def asana_hook(setup_environment):
+def asana_hook(mocked_request):
     asana = Asana(access_token=ACCESS_TOKEN)
     return asana
 

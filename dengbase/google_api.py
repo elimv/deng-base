@@ -1,18 +1,17 @@
+import googleapiclient
+import httplib2
 import io
 import os
 import pprint
 import time
 import traceback
-
-import googleapiclient
-import httplib2
 from googleapiclient import discovery, http  # needed for patching
 from oauth2client import client
 
-from dengbase.base import Base
+from dengbase.base import BaseHook
 
 
-class Drive:
+class Drive(BaseHook):
     """Helper class for Google Drive API"""
 
     # OAuth 2.0 scope that will be authorized.
@@ -34,8 +33,10 @@ class Drive:
     }
     UPLOAD_SLEEP_TIME = 15
 
-    def __init__(self, client_secrets=None, access_token_file=None):
-        self.base = Base()
+    def __init__(self, client_secrets=None, access_token_file=None, context=None):
+
+        super().__init__(context=None)
+
         if client_secrets is None:
             self.client_secrets = Drive.CLIENT_SECRETS
         else:
@@ -114,9 +115,7 @@ class Drive:
             next_page_token = files["nextPageToken"]
 
     @staticmethod
-    def ret_team_drive_file_id(
-        service, team_drive_id, file_name, parent_folder_id=None
-    ):
+    def ret_team_drive_file_id(service, team_drive_id, file_name, parent_folder_id=None):
         """return id of file"""
         if parent_folder_id is None:
             q = None
@@ -196,9 +195,7 @@ class Drive:
     def create_folder(self, service, team_drive_id, parent_folder_id, new_folder):
         """Create folder in team drive"""
 
-        file_id = self.ret_team_drive_file_id(
-            service, team_drive_id, new_folder, parent_folder_id
-        )
+        file_id = self.ret_team_drive_file_id(service, team_drive_id, new_folder, parent_folder_id)
         if file_id is not None:
             ### folder has already been created
             return
@@ -216,9 +213,7 @@ class Drive:
         )
         print("Folder ID: %s" % file.get("id"))
 
-    def ret_search_teamdrive_files(
-        self, service, team_drive_name, search, file_extension="csv"
-    ):
+    def ret_search_teamdrive_files(self, service, team_drive_name, search, file_extension="csv"):
         """Return list of files searched"""
         team_drive_id = self.ret_team_drive_id(service, team_drive_name)
         page_token = None
@@ -262,14 +257,10 @@ class Drive:
             # print ("Parent Folder ID: " + str(parent_folder_id))
 
             if sub_folder_name:
-                self.create_folder(
-                    svc, team_drive_id, parent_folder_id, sub_folder_name
-                )
+                self.create_folder(svc, team_drive_id, parent_folder_id, sub_folder_name)
                 ### sleep first so we can successfully get folder_id of newly created folder
                 time.sleep(self.UPLOAD_SLEEP_TIME)
-                folder_id = self.ret_team_drive_file_id(
-                    svc, team_drive_id, sub_folder_name
-                )
+                folder_id = self.ret_team_drive_file_id(svc, team_drive_id, sub_folder_name)
             else:
                 folder_id = self.ret_team_drive_file_id(svc, team_drive_id, folder)
 
@@ -284,5 +275,5 @@ class Drive:
             }
             self.upload_file_to_drive(svc, meta)
         except:
-            self.base.log(__file__, traceback.format_exc())
+            self.log(__file__, traceback.format_exc())
             return None

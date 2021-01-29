@@ -1,11 +1,11 @@
-from io import StringIO
+import boto3
 import os
 import tempfile
+from io import StringIO
+from moto import mock_s3
 from unittest import TestCase, mock
 
 from dengbase.aws.s3_hook import S3Hook
-import boto3
-from moto import mock_s3
 
 
 class TestS3Hook(TestCase):
@@ -50,9 +50,7 @@ class TestS3Hook(TestCase):
         hook.create_bucket("bucket", "us-east-1")
 
         bucket = hook.get_bucket("bucket")
-        region = bucket.meta.client.get_bucket_location(Bucket="bucket")[
-            "LocationConstraint"
-        ]
+        region = bucket.meta.client.get_bucket_location(Bucket="bucket")["LocationConstraint"]
         # https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketLocation.html#API_GetBucketLocation_ResponseSyntax
         self.assertEqual(region, None)
 
@@ -63,9 +61,7 @@ class TestS3Hook(TestCase):
         hook.create_bucket("bucket", "ca-central-1")
 
         bucket = hook.get_bucket("bucket")
-        region = bucket.meta.client.get_bucket_location(Bucket="bucket")[
-            "LocationConstraint"
-        ]
+        region = bucket.meta.client.get_bucket_location(Bucket="bucket")["LocationConstraint"]
         self.assertEqual(region, "ca-central-1")
 
     @mock_s3
@@ -78,13 +74,9 @@ class TestS3Hook(TestCase):
         bucket.put_object(Key="a", Body=b"a")
         bucket.put_object(Key="dir/b", Body=b"b")
 
-        self.assertTrue(
-            hook.check_for_prefix(bucket_name="bucket", prefix="dir/", delimiter="/")
-        )
+        self.assertTrue(hook.check_for_prefix(bucket_name="bucket", prefix="dir/", delimiter="/"))
         self.assertFalse(
-            hook.check_for_prefix(
-                bucket_name="bucket", prefix="fakedir/", delimiter="/"
-            )
+            hook.check_for_prefix(bucket_name="bucket", prefix="fakedir/", delimiter="/")
         )
 
     @mock_s3
@@ -114,9 +106,7 @@ class TestS3Hook(TestCase):
         for key in keys:
             bucket.put_object(Key=key, Body=b"a")
 
-        self.assertListEqual(
-            sorted(dirs), hook.list_prefixes("bucket", delimiter="/", page_size=1)
-        )
+        self.assertListEqual(sorted(dirs), hook.list_prefixes("bucket", delimiter="/", page_size=1))
 
     @mock_s3
     def test_list_keys(self):
@@ -225,15 +215,9 @@ class TestS3Hook(TestCase):
         bucket.put_object(Key="a/b", Body=b"a")
 
         self.assertEqual(hook.get_wildcard_key("a*", "bucket").key, "a/b")
-        self.assertEqual(
-            hook.get_wildcard_key("a*", "bucket", delimiter="/").key, "abc"
-        )
-        self.assertEqual(
-            hook.get_wildcard_key("abc", "bucket", delimiter="/").key, "abc"
-        )
-        self.assertEqual(
-            hook.get_wildcard_key("s3://{}/a*".format("bucket")).key, "a/b"
-        )
+        self.assertEqual(hook.get_wildcard_key("a*", "bucket", delimiter="/").key, "abc")
+        self.assertEqual(hook.get_wildcard_key("abc", "bucket", delimiter="/").key, "abc")
+        self.assertEqual(hook.get_wildcard_key("s3://{}/a*".format("bucket")).key, "a/b")
         self.assertEqual(
             hook.get_wildcard_key("s3://{}/a*".format("bucket"), delimiter="/").key,
             "abc",
@@ -301,9 +285,7 @@ class TestS3Hook(TestCase):
             temp_file.write(b"Content")
             temp_file.seek(0)
             hook.load_file(temp_file.name, "my_key", "bucket")
-            resource = boto3.resource("s3").Object(
-                "bucket", "my_key"
-            )  # pylint: disable=no-member
+            resource = boto3.resource("s3").Object("bucket", "my_key")  # pylint: disable=no-member
             self.assertEqual(resource.get()["Body"].read(), b"Content")
             os.unlink(temp_file.name)
             response = boto3.client("s3").get_object_acl(
@@ -311,11 +293,8 @@ class TestS3Hook(TestCase):
             )
             self.assertEqual(response["Grants"][0]["Permission"], "FULL_CONTROL")
 
-    @mock.patch("dengbase.aws.s3_hook.S3Hook.get_conn")
-    def test_download_file_str(self, mock_get_conn):
-
-        mock_client = mock.MagicMock()
-        mock_get_conn.return_value = mock_client
+    @mock.patch("dengbase.aws.s3_hook.S3Hook.client")
+    def test_download_file_str(self, mock_client):
 
         hook = S3Hook(aws_access_key_id="access-key", aws_secret_access_key="secretkey")
         with mock.patch(
@@ -328,11 +307,8 @@ class TestS3Hook(TestCase):
                 "bucket", "key", mocked_file_obj.return_value
             )
 
-    @mock.patch("dengbase.aws.s3_hook.S3Hook.get_conn")
-    def test_download_file_io(self, mock_get_conn):
-
-        mock_client = mock.MagicMock()
-        mock_get_conn.return_value = mock_client
+    @mock.patch("dengbase.aws.s3_hook.S3Hook.client")
+    def test_download_file_io(self, mock_client):
 
         hook = S3Hook(aws_access_key_id="access-key", aws_secret_access_key="secretkey")
 
@@ -358,9 +334,7 @@ class TestS3Hook(TestCase):
                 source_bucket_name="bucket",
                 dest_bucket_name="dest-bucket",
             )
-            self.assertTrue(
-                hook.check_for_key(key="dest-key", bucket_name="dest-bucket")
-            )
+            self.assertTrue(hook.check_for_key(key="dest-key", bucket_name="dest-bucket"))
 
     @mock_s3
     def test_delete_single_object(self):

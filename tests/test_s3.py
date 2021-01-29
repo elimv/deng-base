@@ -1,24 +1,13 @@
+import boto3
 import tempfile
+from botocore.exceptions import ClientError
+from moto import mock_s3
 from unittest import TestCase, mock
 
-import boto3
-from botocore.exceptions import ClientError
 from dengbase.aws.s3 import S3
-from moto import mock_s3
-
-BASE_CONFIG = {"aws_default_region": "us-east-1"}
 
 
 class TestS3(TestCase):
-    def setUp(self):
-        self.base_patch = mock.patch("dengbase.aws.aws.Base")
-        self.patched_base = self.base_patch.start()
-        type(self.patched_base()).config = BASE_CONFIG
-        type(self.patched_base()).logger = mock.MagicMock()
-
-    def tearDown(self):
-        self.base_patch.stop()
-
     @mock_s3
     def test_get_key(self):
         client = boto3.client("s3")
@@ -59,9 +48,7 @@ class TestS3(TestCase):
         ret_file_names = hook.ret_list_files(bucket_name="bucket")
         self.assertEqual(len(ret_file_names), len(file_names) + len(prefix_file_names))
 
-        ret_prefix_file_names = hook.ret_list_files(
-            bucket_name="bucket", prefix="prefix/"
-        )
+        ret_prefix_file_names = hook.ret_list_files(bucket_name="bucket", prefix="prefix/")
         self.assertEqual(len(ret_prefix_file_names), len(prefix_file_names))
 
         ret_non_existant_prefix = hook.ret_list_files(
@@ -69,16 +56,14 @@ class TestS3(TestCase):
         )
         self.assertEqual(len(ret_non_existant_prefix), 0)
 
-    @mock.patch("dengbase.aws.s3.boto3.client")
+    @mock.patch("dengbase.aws.aws.boto3.client")
     def test_download_file(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
 
         hook = S3()
 
-        with mock.patch(
-            "dengbase.aws.s3.open", mock.mock_open(), create=True
-        ) as mocked_file_obj:
+        with mock.patch("dengbase.aws.s3.open", mock.mock_open(), create=True) as mocked_file_obj:
             hook.download_file("bucket", "key", "file_name")
             mocked_file_obj.assert_called_once_with("file_name", "wb")
             mock_client.download_fileobj.assert_called_once_with(
@@ -116,13 +101,9 @@ class TestS3(TestCase):
         with tempfile.NamedTemporaryFile() as temp_file:
             temp_file.write(b"Content")
             temp_file.seek(0)
-            hook.upload_file(
-                bucket_name="bucket", object_name="key", upload_file=temp_file.name
-            )
+            hook.upload_file(bucket_name="bucket", object_name="key", upload_file=temp_file.name)
 
-            self.assertEqual(
-                hook.get_key(bucket_name="bucket", key_name="key").key, "key"
-            )
+            self.assertEqual(hook.get_key(bucket_name="bucket", key_name="key").key, "key")
 
     def test_is_valid_s3_path(self):
         self.assertTrue(S3.is_valid_s3_path("s3://bucket"))
@@ -160,13 +141,9 @@ class TestS3(TestCase):
 
         hook = S3()
 
-        hook.copy_object(
-            bucket_name="bucket", old_object_key="key", new_object_key="new-key"
-        )
+        hook.copy_object(bucket_name="bucket", old_object_key="key", new_object_key="new-key")
 
-        self.assertEqual(
-            hook.get_key(bucket_name="bucket", key_name="new-key").key, "new-key"
-        )
+        self.assertEqual(hook.get_key(bucket_name="bucket", key_name="new-key").key, "new-key")
 
     @mock_s3
     def test_move_objects(self):
@@ -186,9 +163,7 @@ class TestS3(TestCase):
         hook.move_objects("s3://bucket", "s3://new-bucket/path/")
 
         self.assertEqual(len(hook.ret_list_files(bucket_name="new-bucket")), 150)
-        self.assertEqual(
-            len(hook.ret_list_files(bucket_name="new-bucket", prefix="path/")), 150
-        )
+        self.assertEqual(len(hook.ret_list_files(bucket_name="new-bucket", prefix="path/")), 150)
         self.assertEqual(
             len(hook.ret_list_files(bucket_name="new-bucket", prefix="path/prefix/")),
             50,

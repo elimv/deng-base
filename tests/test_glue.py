@@ -1,32 +1,33 @@
+from botocore.exceptions import ClientError
 from datetime import datetime
 from unittest import TestCase, mock
-
-from botocore.exceptions import ClientError
 
 from dengbase.aws.glue import Glue
 
 
 class TestGlue(TestCase):
     def setUp(self):
-        self.client_patcher = mock.patch("dengbase.aws.glue.AwsHook.get_client_type")
+        self.client_patcher = mock.patch("dengbase.aws.glue.Glue.get_client_type")
         self.mock_get_client_type = self.client_patcher.start()
         self.mock_client = mock.MagicMock()
         self.mock_get_client_type.return_value = self.mock_client
 
     def tearDown(self):
-        self.mock_get_client_type.stop()
+        self.client_patcher.stop()
 
     def test_init(self):
-        Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
-        self.mock_get_client_type.assert_called_once_with("glue")
+        glue = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
+        glue.client
+        self.mock_get_client_type.assert_called_once_with("glue", "us-east-1")
 
-    def test_init_when_providing_aws_default_region(self):
-        Glue(
+    def test_init_when_providing_region_name(self):
+        glue = Glue(
             aws_access_key_id="access-key",
             aws_secret_access_key="secret-key",
-            aws_default_region="region",
+            region_name="region",
         )
-        self.mock_get_client_type.assert_called_once_with("glue")
+        glue.client
+        self.mock_get_client_type.assert_called_once_with("glue", "region")
 
     def test_get_crawler(self):
         hook = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
@@ -86,9 +87,7 @@ class TestGlue(TestCase):
 
     def test_get_table_catalog_id(self):
         hook = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
-        hook.get_table(
-            database="database", table_name="table_name", catalog_id="catalog_id"
-        )
+        hook.get_table(database="database", table_name="table_name", catalog_id="catalog_id")
         self.mock_client.get_table.assert_called_once_with(
             CatalogId="catalog_id", DatabaseName="database", Name="table_name"
         )
@@ -268,13 +267,9 @@ class TestGlue(TestCase):
         }
 
         hook = Glue(aws_access_key_id="access-key", aws_secret_access_key="secret-key")
-        returned_reponse = hook.get_table_details(
-            dbname="dbname", table_name="table_name"
-        )
+        returned_reponse = hook.get_table_details(dbname="dbname", table_name="table_name")
 
-        self.mock_client.get_table.assert_called_once_with(
-            DatabaseName="dbname", Name="table_name"
-        )
+        self.mock_client.get_table.assert_called_once_with(DatabaseName="dbname", Name="table_name")
         self.assertDictEqual(returned_reponse, expected_response)
 
     def test_update_table_details_csv(self):
