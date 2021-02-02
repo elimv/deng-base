@@ -3,6 +3,11 @@ name = "deng-base"
 version = "0.1.0"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
+packages = [{ include = "dengbase" }]
+
+[[tool.poetry.source]]
+name = "sonder"
+url = "https://nexus.infra.sndr.to/repository/sonder-python/"
 
 [tool.poetry.dependencies]
 python = "^3.7.1"
