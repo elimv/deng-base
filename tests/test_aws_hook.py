@@ -22,18 +22,6 @@ class TestAwsHook(TestCase):
         expect_arn = conn.get_role(RoleName="test-role").get("Role").get("Arn")
         self.assertEqual(arn, expect_arn)
 
-    @mock.patch("dengbase.aws.aws_hook.AwsHook.get_credentials")
-    def test_set_environ_vars_from_credentials(self, mock_credentials):
-        mock_credentials.return_value = ReadOnlyCredentials("access_key", "secret_key", "token")
-        expected_dict = {
-            "AWS_ACCESS_KEY_ID": "access_key",
-            "AWS_SECRET_ACCESS_KEY": "secret_key",
-            "AWS_SESSION_TOKEN": "token",
-            "AWS_DEFAULT_REGION": "us-east-1",
-        }
-        AwsHook(region_name="us-east-1")
-        self.assertDictContainsSubset(expected_dict, os.environ)
-
     @mock_sts
     def test_get_caller_identity(self):
         conn = boto3.client("sts")
@@ -103,7 +91,9 @@ class TestAwsHook(TestCase):
             "session-token",
         )
 
-        mocked_session().get_credentials().get_frozen_credentials.return_value = frozen_credentials
+        mocked_session().get_credentials().get_frozen_credentials.return_value = (
+            frozen_credentials
+        )
 
         AwsHook(region_name="us-east-1")
 
