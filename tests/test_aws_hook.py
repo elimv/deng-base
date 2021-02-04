@@ -95,11 +95,11 @@ class TestAwsHook(TestCase):
             frozen_credentials
         )
 
-        AwsHook(region_name="us-east-1")
+        AwsHook().get_credentials()
 
         mocked_session.assert_called_with(
             aws_access_key_id=None,
             aws_secret_access_key=None,
             aws_session_token=None,
-            region_name="us-east-1",
+            region_name=None,
         )
