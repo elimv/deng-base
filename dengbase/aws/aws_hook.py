@@ -3,9 +3,9 @@ This code was borrowed from https://github.com/apache/airflow/blob/master/airflo
 Updated the code accordingly to work for Sonder
 """
 
+import boto3
 import os
 
-import boto3
 from dengbase.base import BaseHook
 
 

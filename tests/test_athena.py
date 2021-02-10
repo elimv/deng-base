@@ -34,18 +34,14 @@ class TestAthena(TestCase):
 
         self.hook.ret_query_execution(query_execution_id="query_execution_id")
 
-        mock_client.get_query_execution.called_once_with(
-            QueryExecutionId="query_execution_id"
-        )
+        mock_client.get_query_execution.called_once_with(QueryExecutionId="query_execution_id")
 
     @mock.patch("dengbase.aws.athena.boto3.client")
     def test_ret_next_query_result(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
 
-        self.hook.ret_next_query_result(
-            query_execution_id="query_execution_id", next_token=None
-        )
+        self.hook.ret_next_query_result(query_execution_id="query_execution_id", next_token=None)
 
         mock_client.get_query_results.called_once_with(
             QueryExecutionId="query_execution_id",
@@ -161,9 +157,7 @@ class TestAthena(TestCase):
         results = self.hook.ret_fast_query(database="database", sql="sql")
         time_out_limit = Athena.FAST_QUERY_LIMIT_SECONDS
 
-        self.assertAlmostEqual(
-            mock_sleep.call_count, (time_out_limit / Athena.SLEEP_DURATION) + 1
-        )
+        self.assertAlmostEqual(mock_sleep.call_count, (time_out_limit / Athena.SLEEP_DURATION) + 1)
         self.assertAlmostEqual(
             mock_ret_query_execution.call_count,
             (time_out_limit / Athena.SLEEP_DURATION) + 1,
