@@ -40,7 +40,7 @@ jobs:
       - run:
           name: Build and publish package
           command: |
-            poetry version 0.0.1 # ${CIRCLE_TAG}
+            poetry version ${CIRCLE_TAG}
             poetry build
             poetry publish --repository sonder -u ${NEXUS_PYTHON_USER} -p ${NEXUS_PYTHON_PASSWORD}
 
@@ -51,7 +51,7 @@ workflows:
       - build_and_test:
           filters: &publish-package-tag-filters
             tags:
-              only: /^.*/
+              only: /^[0-9]+\.[0-9]+\.[0-9]+$/
       - aws-ecr/build-and-push-image:
           account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
           dockerfile: Dockerfile
