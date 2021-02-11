@@ -7,10 +7,10 @@ Interact with AWS S3, using the boto3 library.
 import fnmatch
 import io
 import re
+from botocore.exceptions import ClientError
 from io import BytesIO, StringIO
 from urllib.parse import urlparse
 
-from botocore.exceptions import ClientError
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.logger import logger
 
@@ -34,9 +34,7 @@ class S3Hook(AwsHook):
         parsed_url = urlparse(s3url)
 
         if not parsed_url.netloc:
-            raise Exception(
-                'Please provide a bucket_name instead of "{s3url}"'.format(s3url=s3url)
-            )
+            raise Exception('Please provide a bucket_name instead of "{s3url}"'.format(s3url=s3url))
 
         bucket_name = parsed_url.netloc
         key = parsed_url.path.strip("/")
@@ -149,9 +147,7 @@ class S3Hook(AwsHook):
             return prefixes
         return None
 
-    def list_keys(
-        self, bucket_name=None, prefix="", delimiter="", page_size=None, max_items=None
-    ):
+    def list_keys(self, bucket_name=None, prefix="", delimiter="", page_size=None, max_items=None):
         """
         Lists keys in a bucket under prefix and not containing delimiter
         :param bucket_name: the name of the bucket
@@ -402,9 +398,7 @@ class S3Hook(AwsHook):
             encrypt=encrypt,
         )
 
-    def load_bytes(
-        self, bytes_data, key, bucket_name=None, replace=False, encrypt=False
-    ):
+    def load_bytes(self, bytes_data, key, bucket_name=None, replace=False, encrypt=False):
         """
         Loads bytes to S3
         This is provided as a convenience to drop a string in S3. It uses the
@@ -436,9 +430,7 @@ class S3Hook(AwsHook):
 
         self.client.upload_fileobj(filelike_buffer, bucket_name, key, ExtraArgs=extra_args)
 
-    def load_file_obj(
-        self, file_obj, key, bucket_name=None, replace=False, encrypt=False
-    ):
+    def load_file_obj(self, file_obj, key, bucket_name=None, replace=False, encrypt=False):
         """
         Copy an object from one S3 location to another.
         This is a managed transfer which will perform a multipart copy in multiple threads if necessary.

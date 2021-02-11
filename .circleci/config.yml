@@ -7,18 +7,51 @@ jobs:
       - image: circleci/python:3.7 # The first image listed in the file defines the primary container image where all steps will run.
       # - image: atmoz/sftp # setup sftp to test sftp hook since local ssh blocked
       #   command: ["foo:bar:::tmp"]
+    working_directory: ~/project/deng-base
     steps:
-      - checkout
+      - checkout:
+          path: ~/project/deng-base
       - setup_remote_docker:
           docker_layer_caching: true
-      - run: pip install -r requirements.txt && pip install -r requirements-dev.txt
-      - run: pytest
+      - run:
+          name: Install dependencies (without having poetry use a virtualenv)
+          command: |
+            poetry config virtualenvs.create false
+            poetry install
+      - run:
+          name: Run code validation
+          command: |
+            isort --check .
+            black --check .
+      - run:
+          name: Run tests
+          command: pytest
+      - persist_to_workspace:
+          root: ~/project
+          paths:
+            - deng-base
+  publish_package:
+    docker:
+      - image: circleci/python:3.7
+    working_directory: ~/project/deng-base
+    steps:
+      - attach_workspace:
+          at: ~/project
+      - run:
+          name: Build and publish package
+          command: |
+            poetry version ${CIRCLE_TAG}
+            poetry build
+            poetry publish --repository sonder -u ${NEXUS_PYTHON_USER} -p ${NEXUS_PYTHON_PASSWORD}
 
 workflows:
   version: 2
   build_test_push:
     jobs:
-      - build_and_test
+      - build_and_test:
+          filters: &publish-package-tag-filters
+            tags:
+              only: /^[0-9]+\.[0-9]+\.[0-9]+$/
       - aws-ecr/build-and-push-image:
           account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
           dockerfile: Dockerfile
@@ -43,3 +76,13 @@ workflows:
           filters:
             branches:
               only: master
+      - publish_package:
+          context:
+            - dockerization
+          requires:
+            - build_and_test
+          filters:
+            <<: *publish-package-tag-filters
+            branches:
+              ignore: /.*/
+

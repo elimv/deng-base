@@ -5,7 +5,6 @@ from unittest import TestCase, mock
 
 from dengbase.datadog_hook import RETRY_LIMIT, DatadogHook
 
-
 APP_KEY = "app_key"
 API_KEY = "api_key"
 METRIC_NAME = "metric"
