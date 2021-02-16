@@ -91,9 +91,7 @@ class TestAwsHook(TestCase):
             "session-token",
         )
 
-        mocked_session().get_credentials().get_frozen_credentials.return_value = (
-            frozen_credentials
-        )
+        mocked_session().get_credentials().get_frozen_credentials.return_value = frozen_credentials
 
         AwsHook().get_credentials()
 
