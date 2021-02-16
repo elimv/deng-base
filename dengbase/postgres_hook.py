@@ -8,9 +8,7 @@ from dengbase.base import BaseHook
 
 
 class PostgresHook(BaseHook):
-    def __init__(
-        self, login=None, password=None, host=None, port=None, schema=None, context=None
-    ):
+    def __init__(self, login=None, password=None, host=None, port=None, schema=None, context=None):
         super().__init__(context=context)
 
         self.schema = schema

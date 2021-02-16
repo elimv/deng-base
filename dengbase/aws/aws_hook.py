@@ -3,9 +3,9 @@ This code was borrowed from https://github.com/apache/airflow/blob/master/airflo
 Updated the code accordingly to work for Sonder
 """
 
+import boto3
 import os
 
-import boto3
 from dengbase.base import BaseHook
 
 
@@ -33,14 +33,6 @@ class AwsHook(BaseHook):
         self.aws_session_token = aws_session_token
         self.region_name = region_name
         self.verify = verify
-
-        if self.aws_access_key_id is None:
-            creds = self.get_credentials(self.region_name)
-            os.environ["AWS_ACCESS_KEY_ID"] = creds[0]
-            os.environ["AWS_SECRET_ACCESS_KEY"] = creds[1]
-            os.environ["AWS_SESSION_TOKEN"] = creds[2]
-            os.environ["AWS_DEFAULT_REGION"] = self.region_name
-
         self._client = None
         self._resource = None
 

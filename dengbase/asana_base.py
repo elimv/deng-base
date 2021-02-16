@@ -19,9 +19,7 @@ class AsanaBase(BaseHook):
         self.log.info(f"Initializing Asana base class for user {self._me['name']}")
         workspaces = self._client.workspaces.find_all()
         self._workspace = next(w for w in workspaces if w["name"] == workspace)
-        self.log.info(
-            f'Asana client initialized for workspace {self._workspace["name"]}'
-        )
+        self.log.info(f'Asana client initialized for workspace {self._workspace["name"]}')
 
     @property
     def client(self):
@@ -41,21 +39,15 @@ class AsanaBase(BaseHook):
         project_id = None
         self.log.info("Getting tasks by project")
         if AsanaBase.project_name_to_id_map.get(project_name):
-            self.log.info(
-                f"Found project {project_name} already stored in project_name_to_id_map"
-            )
+            self.log.info(f"Found project {project_name} already stored in project_name_to_id_map")
             project_id = AsanaBase.project_name_to_id_map.get(project_name)
         else:
             self.log.warning(
                 f"Did not find project {project_name} stored in project_name_to_id_map!"
             )
-            self.log.info(
-                f'Retrieving projects from workspace {self._workspace["name"]}'
-            )
+            self.log.info(f'Retrieving projects from workspace {self._workspace["name"]}')
             # - TODO: Pass in team name to speed it up?
-            projects = self._client.projects.find_by_workspace(
-                workspace=self.workspace_id
-            )
+            projects = self._client.projects.find_by_workspace(workspace=self.workspace_id)
             for project in projects:
                 if project["name"] == project_name:
 
@@ -76,9 +68,7 @@ class AsanaBase(BaseHook):
             raise
         return tasks
 
-    def get_task_custom_fields(
-        self, gid, custom_field_ids=None, params=None, **options
-    ):
+    def get_task_custom_fields(self, gid, custom_field_ids=None, params=None, **options):
         if custom_field_ids is None:
             custom_field_ids = []
 

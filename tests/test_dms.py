@@ -2,6 +2,7 @@ from unittest import TestCase, mock
 
 from dengbase.aws.dms import Dms
 
+
 class TestDMS(TestCase):
     @mock.patch("dengbase.aws.dms.boto3.client")
     def test_describe_replication_tasks(self, mock_aws_client):

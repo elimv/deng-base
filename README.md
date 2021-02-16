@@ -3,12 +3,19 @@ Base libraries for data engineering
 
 ## Getting Started
 ### Installation
-To install dependencies:
+If you're not a developer, install dependencies without dev dependencies with:
 ```bash
-pip install -r requirements.txt
+poetry install --no-dev
 ```
 
-If you are a developer, install dev dependencies with:
+If you are a developer, you can install including dev dependencies with:
 ```bash
-pip install -r requirements-dev.txt
-``` 
+poetry install
+```
+
+To set up pre-commit hooks (for checking type hints, and formatting):
+```bash
+make init
+```
+This will install development dependencies (if you haven't already done so),
+as well as set up `git` pre-commit hooks using `pre-commit` (https://pre-commit.com/).
