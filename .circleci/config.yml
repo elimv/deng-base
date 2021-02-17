@@ -72,7 +72,6 @@ workflows:
           path: .
           region: AWS_REGION_ENV_VAR_NAME
           repo: conda-deng
-          extra-build-args: --target=base
           tag: latest
           requires:
             - build_and_test
