@@ -17,6 +17,7 @@ jobs:
           name: Install dependencies (without having poetry use a virtualenv)
           command: |
             poetry config virtualenvs.create false
+            poetry config experimental.new-installer false
             poetry install
       - run:
           name: Run code validation
@@ -71,7 +72,6 @@ workflows:
           path: .
           region: AWS_REGION_ENV_VAR_NAME
           repo: conda-deng
-          extra-build-args: --target=base
           tag: latest
           requires:
             - build_and_test
