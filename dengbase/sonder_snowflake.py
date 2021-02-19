@@ -55,6 +55,12 @@ class SonderSnowflake(BaseHook):
         self._ctx = None
         self._cs = None
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+
     @property
     def cs(self):
         if self._cs is None:
