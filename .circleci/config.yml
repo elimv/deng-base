@@ -25,8 +25,19 @@ jobs:
             isort --check .
             black --check .
       - run:
+          name: Setup Code Climate test-reporter # download test reporter as a static binary
+          command: |
+            curl -L https://codeclimate.com/downloads/test-reporter/test-reporter-latest-linux-amd64 > ~/cc-test-reporter
+            chmod +x ~/cc-test-reporter
+            ~/cc-test-reporter before-build
+      - run:
           name: Run tests
-          command: pytest
+          working_directory: ~/project/deng-base
+          command: pytest --cov=dengbase --cov-report=xml tests/
+      - run:
+          name: Send code coverage report to Code Climate
+          working_directory: ~/project/deng-base
+          command: ~/cc-test-reporter after-build --coverage-input-type coverage.py --exit-code $?
       - persist_to_workspace:
           root: ~/project
           paths:
