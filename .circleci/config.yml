@@ -24,6 +24,7 @@ jobs:
           command: |
             isort --check .
             black --check .
+            flake8 --exit-zero --statistics .
       - run:
           name: Setup Code Climate test-reporter # download test reporter as a static binary
           command: |
