@@ -75,9 +75,8 @@ class SSHHook(BaseHook):
         # Auto detecting username values from system
         if not self.username:
             self.log.debug(
-                "username to ssh to host: {} is not specified. Using system's default provided by getpass.getuser()".format(
-                    self.remote_host
-                )
+                f"username to ssh to host: {self.remote_host} is not specified. "
+                "Using system's default provided by getpass.getuser()"
             )
             self.username = getpass.getuser()
 
