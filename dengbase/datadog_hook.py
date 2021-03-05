@@ -1,4 +1,3 @@
-import os
 from datadog import api, initialize
 from datadog.api.exceptions import HTTPError
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
@@ -81,7 +80,8 @@ class DatadogHook(BaseHook):
         :type tags: list
         :param type_: Type of your metric: gauge, rate, or count
         :type type_: str
-        :param interval: If the type of the metric is rate or count, define the corresponding interval
+        :param interval: If the type of the metric is rate or count,
+            define the corresponding interval
         :type interval: int
         """
 
