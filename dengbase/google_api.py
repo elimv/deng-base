@@ -5,7 +5,6 @@ import os
 import pprint
 import time
 import traceback
-from googleapiclient import discovery, http  # needed for patching
 from oauth2client import client
 
 from dengbase.base import BaseHook
@@ -35,7 +34,7 @@ class Drive(BaseHook):
 
     def __init__(self, client_secrets=None, access_token_file=None, context=None):
 
-        super().__init__(context=None)
+        super().__init__(context=context)
 
         if client_secrets is None:
             self.client_secrets = Drive.CLIENT_SECRETS
@@ -49,7 +48,10 @@ class Drive(BaseHook):
     def perform_oauth2_auth_flow(
         self, oauth2_scope=None, client_secrets=None, access_token_file=None
     ):
-        """Initializing Access: Perform OAuth2.0 authorization flow and save access token info to access_token_file"""
+        """
+        Initializing Access: Perform OAuth2.0 authorization flow
+        and save access token info to access_token_file
+        """
         if oauth2_scope is None:
             oauth2_scope = Drive.OAUTH2_SCOPE
         if client_secrets is None:
@@ -120,7 +122,7 @@ class Drive(BaseHook):
         if parent_folder_id is None:
             q = None
         else:
-            ### we are only searching for files inside this parent_folder_id
+            # Only search for files inside this parent_folder_id
             q = "'%s' in parents" % parent_folder_id
         next_page_token = "just_for_initializing"
         while next_page_token:
@@ -184,20 +186,19 @@ class Drive(BaseHook):
             status, done = downloader.next_chunk()
             print("Download %d%%." % int(status.progress() * 100))
 
-    @staticmethod
-    def delete_file(service, file_id):
+    def delete_file(self, service, file_id):
         """Permanently delete a file, skipping the trash."""
         try:
             service.files().delete(fileId=file_id, supportsTeamDrives=True).execute()
-        except:
-            traceback.print_exc()
+        except Exception:
+            self.logger.warning(f"Exception caught when deleting file!\n{traceback.format_exc()}")
 
     def create_folder(self, service, team_drive_id, parent_folder_id, new_folder):
         """Create folder in team drive"""
 
         file_id = self.ret_team_drive_file_id(service, team_drive_id, new_folder, parent_folder_id)
         if file_id is not None:
-            ### folder has already been created
+            # Folder has already been created
             return
 
         file_metadata = {
@@ -234,7 +235,6 @@ class Drive(BaseHook):
             )
             for file in response.get("files", []):
                 # Process change
-                # print ('Found file: %s (%s) (%s)' % (file.get('name'), file.get('id'), file.get('fileExtension')))
                 if file.get("fileExtension") == file_extension:
                     files_found.append(file)
             page_token = response.get("nextPageToken", None)
@@ -245,7 +245,11 @@ class Drive(BaseHook):
     def upload_to_gdrive_folder(
         self, upload_file, sub_folder_name, description, team_drive, folder
     ):
-        """commonly used upload file to google drive; create sub_folder_name and place file in there"""
+        """
+        Upload file to google drive:
+            - create sub_folder_name
+            - place file in the file
+        """
         try:
             svc = self.ret_service_handler()
             team_drive_id = self.ret_team_drive_id(svc, team_drive)
@@ -258,7 +262,7 @@ class Drive(BaseHook):
 
             if sub_folder_name:
                 self.create_folder(svc, team_drive_id, parent_folder_id, sub_folder_name)
-                ### sleep first so we can successfully get folder_id of newly created folder
+                # Sleep first so we can successfully get folder_id of newly created folder
                 time.sleep(self.UPLOAD_SLEEP_TIME)
                 folder_id = self.ret_team_drive_file_id(svc, team_drive_id, sub_folder_name)
             else:
@@ -274,6 +278,9 @@ class Drive(BaseHook):
                 "description": description,
             }
             self.upload_file_to_drive(svc, meta)
-        except:
-            self.log(__file__, traceback.format_exc())
+        except Exception:
+            self.logger.warning(
+                f"Caught exception when uploading file to Google Drive:\n"
+                f"{traceback.format_exc()}"
+            )
             return None
