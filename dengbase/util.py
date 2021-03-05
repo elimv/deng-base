@@ -7,10 +7,8 @@ import os
 import random
 import re
 import simplejson as json
-import sys
-import time
 import unicodedata
-from datetime import datetime, timedelta
+from datetime import datetime
 from random import randint
 from unidecode import unidecode
 
@@ -36,16 +34,16 @@ class Util:
         if not os.path.exists(self.tmp_dir):
             os.system("mkdir -p " + self.tmp_dir)
         else:
-            ### cleanup files older than 10 days
+            # cleanup files older than 10 days
             os.system("find " + self.tmp_dir + " -mtime +10 -delete")
         if not os.path.exists(self.data_tmp_dir):
             os.system("mkdir -p " + self.data_tmp_dir)
         else:
-            ### cleanup files older than 2 days
+            # cleanup files older than 2 days
             os.system("find " + self.data_tmp_dir + " -mtime +2 -delete")
 
         self.hostname = os.popen("hostname -s").read().strip()
-        ### mail attributes
+        # mail attributes
         self.admin_email = "data-eng@sonder.com"
         self.from_email = "data-eng@sonder.com"
         self.html_tbl_cellpadding = "5px"
@@ -59,7 +57,6 @@ class Util:
             os.path.dirname(os.path.realpath(__file__)) + "/sendmail_attachment.sh"
         )
 
-    #### -----------------------------------------------------------------------------------------
     def ret_rows_html(self, cols, rows, display="horizontal"):
         """ return rows as html formatted """
         html = "<html><head></head><body>"
@@ -100,10 +97,9 @@ class Util:
             html += "</body></html>"
         return html
 
-    #### -----------------------------------------------------------------------------------------
     def save_to_file(self, contents, filename=None):
         """ save contents to file and return filename """
-        if filename is None:  ### generate filename
+        if filename is None:  # generate filename
             filename = (
                 self.tmp_dir
                 + "/tmp_util0_"
@@ -117,7 +113,6 @@ class Util:
         f.close()
         return filename
 
-    #### -----------------------------------------------------------------------------------------
     @staticmethod
     def ret_mins_diff(date1, date2):
         """return difference in minutes between 2 datetimes"""
@@ -128,7 +123,6 @@ class Util:
         diff_minutes = (diff.days * 24 * 60) + (diff.seconds / 60)
         return diff_minutes
 
-    #### -----------------------------------------------------------------------------------------
     @staticmethod
     def ret_hours_mins_rounded(duration, duration_unit="minute"):
         """ return string in x hours y mins format rounded up"""
@@ -159,7 +153,6 @@ class Util:
         else:
             return "<1 min"
 
-    #### -----------------------------------------------------------------------------------------
     @staticmethod
     def ret_hours_mins(duration, duration_unit="minute"):
         """ return string in x hours y mins format """
@@ -188,7 +181,6 @@ class Util:
         elif mins > 1:
             return str(minutes) + " mins"
 
-    ###-------------------------------------------------------------------------------
     @staticmethod
     def chk_execute_now(cron_sched, currtime=None):
         """ check if cron schedule means it is to be executed or not """
@@ -206,19 +198,20 @@ class Util:
         execute_flag = sched.check_trigger(curr_datetime_tuple)
         return execute_flag
 
-    ###-------------------------------------------------------------------------------
     @staticmethod
-    def ret_emailify(curr_email_list, emailids):
-        """given a string of email ids, make sure string has adddressable to @sonder.com email addresses"""
-        if emailids is None:
+    def ret_emailify(curr_email_list: str, email_ids: str) -> str:
+        """Given a string of email IDs update any incomplete email addresses (no @ + domain)
+        to be sent to `@sonder.com` email addresses
+        """
+        if email_ids is None:
             return ""
-        if emailids.strip() == "":
+        if email_ids.strip() == "":
             return ""
-        email_str = emailids + ","
+        email_str = email_ids + ","
         email_list = email_str.split(",")
         final_email_str = ""
         for email_token in email_list:
-            if email_token in curr_email_list:  ### ignore duplicates
+            if email_token in curr_email_list:  # ignore duplicates
                 continue
             if "@" in email_token:
                 final_email_str = final_email_str + "," + email_token
@@ -226,7 +219,6 @@ class Util:
                 final_email_str = final_email_str + "," + email_token + "@sonder.com"
         return final_email_str[1:]
 
-    ###----------------------
     def ret_stroflist(self, lst):
         """ recursive function to stringify list """
         if len(lst) == 0:
@@ -234,7 +226,6 @@ class Util:
         else:
             return str(lst[len(lst) - 1]).strip() + "," + str(self.ret_stroflist(lst[:-1]))
 
-    ###------------------------
     @staticmethod
     def ret_strip_control_characters(input):
         """remove ctrl chars from input (useful for our config where expecting json)"""
@@ -264,7 +255,6 @@ class Util:
             input = re.sub(r"[\x01-\x1F\x7F]", "", input)
         return input
 
-    #### -----------------------------------------------------------------------------------------
     @staticmethod
     def random_list(a):
         """ randomize list"""
@@ -276,7 +266,6 @@ class Util:
             b.append(element)
         return b
 
-    #### -----------------------------------------------------------------------------------------
     @staticmethod
     def ret_list_of_files(directory):
         """ return list of files in directory """
@@ -325,7 +314,7 @@ class Util:
     def escape_quote(obj, purpose=None):
         """escape quotes typically used for sql insertion"""
         if purpose == "postgres":
-            return obj.replace("'", "''").replace('"', '\\"').replace("$", "\$")
+            return obj.replace("'", "''").replace('"', '\\"').replace("$", "\\$")
         else:
             return obj.replace("'", "\\'")
 
@@ -358,60 +347,6 @@ class Util:
             return "date_dt"
         else:
             return new_name
-
-    # @staticmethod
-    # def read_schema_from_file(json_file_path):
-    #     """Reads schema from file
-    #     :param json_file_path: str
-    #     :return: Returns schema as a dict
-    #     """
-    #     with open(json_file_path) as f:
-    #         schema_dict = json.load(f)
-    #     return schema_dict
-    #
-    # @staticmethod
-    # def is_schema_valid(schema, raise_exception=True):
-    #     """
-    #     :param raise_exception: bool. Raise if not valid
-    #     :return: bool
-    #     """
-    #     is_valid = True
-    #     reason = None
-    #     name = schema['name']
-    #     namespace = schema['namespace']
-    #     db_alias = schema['db_alias']
-    #     columns = schema['columns']
-    #     metadata = schema['metadata']
-    #     # Check columns are not empty
-    #     if not self.columns:
-    #         is_valid = False
-    #         reason = "Table has no columns"
-    #     # Check they have the right shape
-    #     for col in self.columns:
-    #         if len(col) != 2:
-    #             is_valid = False
-    #             reason = "Column length should be 2 (name, data type): {}".format(col)
-    #         for datum in col:
-    #             if not (isinstance(datum, str) or isinstance(datum, unicode)):
-    #                 is_valid = False
-    #                 reason = "Column attributes should all be strings or unicode: column={}".format(col)
-    #     # db_alias is valid
-    #     if self.db_alias not in DB_ALIASES:
-    #         is_valid = False
-    #         reason = "DB alias {} not in {}".format(self.db_alias, DB_ALIASES)
-    #     if (not is_valid) and raise_exception:
-    #         raise ValueError(reason)
-    #     return is_valid
-    #
-    # @staticmethod
-    # def read_and_validate_schema(json_file_path):
-    #     """Read and validate schema
-    #     :param json_file_path: str
-    #     :return: schema if valid else raises ValueError
-    #     """
-    #     schema = read_schema_from_file(json_file_path)
-    #     is_schema_valid(schema)
-    #     return schema
 
     @staticmethod
     def get_logger(name):
