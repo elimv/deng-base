@@ -4,7 +4,7 @@ from dengbase.aws.dms import Dms
 
 
 class TestDMS(TestCase):
-    @mock.patch("dengbase.aws.dms.boto3.client")
+    @mock.patch("boto3.client")
     def test_describe_replication_tasks(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
@@ -18,7 +18,7 @@ class TestDMS(TestCase):
             ]
         )
 
-    @mock.patch("dengbase.aws.dms.boto3.client")
+    @mock.patch("boto3.client")
     def test_start_replication_task(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
@@ -30,7 +30,7 @@ class TestDMS(TestCase):
             ReplicationTaskArn="task_arn", StartReplicationTaskType="task_type"
         )
 
-    @mock.patch("dengbase.aws.dms.boto3.client")
+    @mock.patch("boto3.client")
     def test_describe_table_stats(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
