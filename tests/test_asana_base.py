@@ -33,11 +33,26 @@ class TestAsanaBase(TestCase):
             "email": "test@sonder.com",
             "name": "test",
             "photo": {
-                "image_21x21": "https://s3.amazonaws.com/profile_photos/1127226885541827.q5BjtIKYQIEIzzNVGzHw_21x21.png",
-                "image_27x27": "https://s3.amazonaws.com/profile_photos/1127226885541827.q5BjtIKYQIEIzzNVGzHw_27x27.png",
-                "image_36x36": "https://s3.amazonaws.com/profile_photos/1127226885541827.q5BjtIKYQIEIzzNVGzHw_36x36.png",
-                "image_60x60": "https://s3.amazonaws.com/profile_photos/1127226885541827.q5BjtIKYQIEIzzNVGzHw_60x60.png",
-                "image_128x128": "https://s3.amazonaws.com/profile_photos/1127226885541827.q5BjtIKYQIEIzzNVGzHw_128x128.png",
+                "image_21x21": (
+                    "https://s3.amazonaws.com/profile_photos/"
+                    "1127226885541827.q5BjtIKYQIEIzzNVGzHw_21x21.png"
+                ),
+                "image_27x27": (
+                    "https://s3.amazonaws.com/profile_photos/"
+                    "1127226885541827.q5BjtIKYQIEIzzNVGzHw_27x27.png"
+                ),
+                "image_36x36": (
+                    "https://s3.amazonaws.com/profile_photos/"
+                    "1127226885541827.q5BjtIKYQIEIzzNVGzHw_36x36.png"
+                ),
+                "image_60x60": (
+                    "https://s3.amazonaws.com/profile_photos/"
+                    "1127226885541827.q5BjtIKYQIEIzzNVGzHw_60x60.png"
+                ),
+                "image_128x128": (
+                    "https://s3.amazonaws.com/profile_photos/"
+                    "1127226885541827.q5BjtIKYQIEIzzNVGzHw_128x128.png"
+                ),
             },
             "resource_type": "user",
             "workspaces": self.workspace_response,

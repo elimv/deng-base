@@ -1,7 +1,7 @@
 import base64
 import boto3
 from moto import mock_secretsmanager
-from unittest import TestCase, mock
+from unittest import TestCase
 
 from dengbase.aws.secrets_manager import SecretsManager
 

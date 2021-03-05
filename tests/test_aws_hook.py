@@ -1,6 +1,4 @@
 import boto3
-import os
-from botocore.credentials import ReadOnlyCredentials
 from moto import mock_dynamodb2, mock_emr, mock_iam, mock_sts
 from unittest import TestCase, mock
 
