@@ -1,7 +1,6 @@
 import csv
 import os
 import pandas as pd
-import re
 import snowflake.connector
 import sqlalchemy
 from datetime import datetime
@@ -314,36 +313,11 @@ class SonderSnowflake(BaseHook):
             cur.close()
         return rows
 
-    def output_to_csv(self, sql, output_file, quote_mode="QUOTE_MINIMAL"):
+    def output_to_csv(self, sql: str, output_file: str, quote_mode="QUOTE_MINIMAL") -> None:
         """output sql query results to csv"""
-        m = re.search(r"(.*);$", sql, re.M | re.S)
-        if m:
-            sql = m.group(1)
-        rows = self.ret_query(sql)
-        if len(rows) == 0:
-            # touch empty file and return
-            os.system("touch " + output_file)
-            return
-        with open(output_file, "w+") as f:
-            # output header
-            header = ""
-            for key, value in rows[0].items():
-                header = header + "," + key
-            f.write(header[1:] + "\n")
-            if quote_mode == "QUOTE_ALL":
-                quoting = csv.QUOTE_ALL
-            elif quote_mode == "QUOTE_MINIMAL":
-                quoting = csv.QUOTE_MINIMAL
-            elif quote_mode == "QUOTE_NONNUMERIC":
-                quoting = csv.QUOTE_NONNUMERIC
-            else:
-                quoting = csv.QUOTE_NONE
-            csvw = csv.writer(f, delimiter=",", lineterminator="\n", quoting=quoting)
-            for row in rows:
-                new_row = []
-                for key, val in row.items():
-                    new_row.append(val)
-                csvw.writerow(new_row)
+        df = self.query_to_df(sql)
+        quoting = getattr(csv, quote_mode, csv.QUOTE_NONE)
+        df.to_csv(output_file, quoting=quoting)
 
     def ret_table_metadata(self, database, schema, table):
         """return metadata about table"""
