@@ -433,7 +433,8 @@ class S3Hook(AwsHook):
     def load_file_obj(self, file_obj, key, bucket_name=None, replace=False, encrypt=False):
         """
         Copy an object from one S3 location to another.
-        This is a managed transfer which will perform a multipart copy in multiple threads if necessary.
+        This is a managed transfer which will perform a multipart copy in
+        multiple threads if necessary.
 
         :param file_obj: The file-like object to set as the content for the S3 key.
         :type file_obj: file-like object

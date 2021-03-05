@@ -1,8 +1,5 @@
 import boto3
-import os
-import sys
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../")))
 from dengbase.base import BaseHook
 
 
@@ -67,7 +64,7 @@ class Aws(BaseHook):
         """return aws environment credentials"""
         export_env_vars = ""
 
-        ### below variables may have been overridden in Class instantiation
+        # The variables below may have been overridden in Class instantiation
         export_env_vars = (
             export_env_vars + "export AWS_ACCESS_KEY_ID=%s;\n" % self.aws_access_key_id
         )
