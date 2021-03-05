@@ -1,6 +1,5 @@
-from typing import Optional, Union
-
 from dengbase.aws.aws_hook import AwsHook
+from dengbase.logger import logger
 
 
 class Glue(AwsHook):
@@ -15,7 +14,8 @@ class Glue(AwsHook):
         try:
             crawler = self.client.get_crawler(Name=crawler_name)
             return crawler
-        except:
+        except Exception as exc:
+            logger.warn(f"Could not get crawler! Caught exception {str(exc)}")
             return None
 
     def get_crawler_state(self, crawler_name):
@@ -74,16 +74,14 @@ class Glue(AwsHook):
     def get_table_details(self, dbname, table_name):
         """retrieve table details"""
         response = self.client.get_table(DatabaseName=dbname, Name=table_name)
-        # print(response)
-        # for key, value in response.items():
-        #     print(key + '\t' + str(value))
-        try:
-            del response["Table"]["DatabaseName"]
-            del response["Table"]["CreateTime"]
-            del response["Table"]["UpdateTime"]
-            del response["Table"]["CreatedBy"]
-        except:
-            pass
+        for key in ["DatabaseName", "CreateTime", "UpdateTime", "CreatedBy"]:
+            try:
+                del response["Table"][key]
+            except Exception as exc:
+                logger.warn(
+                    f"Caught exception {str(exc)} when removing table key '{key}'! Skipping it..."
+                )
+                pass
         return response["Table"]
 
     def update_table_details_csv(self, table_details, dbname, table_name):
