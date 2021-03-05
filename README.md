@@ -13,7 +13,7 @@ If you are a developer, you can install including dev dependencies with:
 poetry install
 ```
 
-To set up pre-commit hooks (for checking type hints, and formatting):
+To set up pre-commit hooks (for checking type hints, formatting, linting, tests):
 ```bash
 make init
 ```
