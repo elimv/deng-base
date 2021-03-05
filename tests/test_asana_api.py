@@ -1,7 +1,7 @@
 import json
 import pytest
 from copy import deepcopy
-from typing import Any, Dict
+from typing import Dict, Optional
 from unittest.mock import MagicMock
 
 from dengbase.asana_api import REQUEST_LIMT, Asana
@@ -28,13 +28,8 @@ def mocked_request(mocker):
     return mocked_request
 
 
-@pytest.fixture
-def mocked_request(mocker):
-    mocked_request = mocker.patch("dengbase.asana_api.requests.request")
-    return mocked_request
-
-
 def create_pagination_response(is_paginated: bool, response_content):
+    pagination_blob: Dict[str, Optional[Dict[str, str]]]
     if is_paginated:
         pagination_blob = {"next_page": PAGINATION_RESPONSE}
     else:

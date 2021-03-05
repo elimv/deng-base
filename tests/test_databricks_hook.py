@@ -1,7 +1,7 @@
 import itertools
 from requests import exceptions as requests_exceptions
 from unittest import TestCase
-from unittest.mock import MagicMock, PropertyMock, patch
+from unittest.mock import MagicMock, patch
 
 from dengbase.databricks_hook import SUBMIT_RUN_ENDPOINT, DatabricksHook, RunState
 
