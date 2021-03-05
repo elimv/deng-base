@@ -7,7 +7,6 @@ import sqlalchemy
 from datetime import datetime
 from jinja2 import Template
 from snowflake.sqlalchemy import URL
-from sqlalchemy import text
 from textwrap import dedent
 from typing import Optional
 
@@ -217,7 +216,11 @@ class SonderSnowflake(BaseHook):
             from (
                 {select_query}
             )
-            credentials=(aws_key_id={aws_key_id} aws_secret_key={aws_secret_key} aws_token='{aws_session_token}' aws_token='{aws_session_token}')
+            credentials=(
+                aws_key_id={aws_key_id}
+                aws_secret_key={aws_secret_key}
+                aws_token='{aws_session_token}'
+            )
             file_format = ({file_format}
                            {compression})
             single=true
@@ -261,8 +264,8 @@ class SonderSnowflake(BaseHook):
             )
 
         elif storage_integration_name is not None:
+            # NOTE: IDENTIFIER({storage_integration_name}) doesn't work and must remain unquoted
             aws_credentials = f"STORAGE_INTEGRATION = {storage_integration_name}"
-            # note that identifier(%(storage_integration_name)s) does not work and must remain unquoted
         else:
             raise ValueError("Either AWS keys or a storage integration needs to be specified")
 
@@ -318,11 +321,11 @@ class SonderSnowflake(BaseHook):
             sql = m.group(1)
         rows = self.ret_query(sql)
         if len(rows) == 0:
-            ### touch empty file and return
+            # touch empty file and return
             os.system("touch " + output_file)
             return
         with open(output_file, "w+") as f:
-            ### output header
+            # output header
             header = ""
             for key, value in rows[0].items():
                 header = header + "," + key
@@ -374,7 +377,8 @@ class SonderSnowflake(BaseHook):
             self.log.error(
                 "Username {} already exists! Skipping account creation!".format(username)
             )
-            # TODO:Also compare sonder-gmail, and if that doesn't exist, then create account with username_{suffix}
+            # TODO: Also compare sonder-gmail, and if that doesn't exist,
+            #       then create account with username_{suffix}
         else:
             self.log.info("Creating a new account for {}!".format(username))
             # query = f'''CREATE USER "{username}" PASSWORD = null LOGIN_NAME = "{login}"
@@ -392,27 +396,29 @@ class SonderSnowflake(BaseHook):
             try:
                 self.execute(query)
                 self.log.info("Created a new account for {}!".format(username))
-            except:
-                self.log.error("Could not create a new account for {}!".format(username))
+            except Exception as exc:
+                self.log.error(
+                    f"Could not create a new account for {username}! Exception: {str(exc)}"
+                )
                 return success
         # query = f'''GRANT ROLE "{role}" TO USER "{username}"'''
         try:
             self.grant_snowflake_privileges(login, role)
-        except:
-            self.log.error("Could not grant role {} to {}!".format(role, login))
+        except Exception as exc:
+            self.log.error(f"Could not grant role {role} to {login}! Exception: {str(exc)}")
             return success
         success = True
         return success
 
     def grant_snowflake_privileges(
-        self, login: str, role: str, set_default_role_flag=False
+        self, login: str, role: str, set_default_role_flag: bool = False
     ) -> None:
         query = '''GRANT ROLE "{}"  TO USER "{}"'''.format(role, login.upper())
         self.log.info(query)
         self.execute(query)
 
         # Set default role only if flag is set True
-        if set_default_role_flag == True:
+        if set_default_role_flag:
             query_default = '''ALTER USER "{}"  set default_role = "{}"'''.format(
                 login.upper(), role
             )
