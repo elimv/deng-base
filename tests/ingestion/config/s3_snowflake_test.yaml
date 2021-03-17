@@ -1,0 +1,18 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+data_items:
+  project_list:
+    source:
+      bucket: sonder-datalake-prod
+      prefix: procore/working/project_list
+      archive: procore/archive/project_list
+      suffix: json
+    target:
+      schema: dwh.procore
+      format: json
+      table_name: project_list
+      format_options:
+        strip_outer_array: True

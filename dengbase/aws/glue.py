@@ -1,3 +1,5 @@
+from botocore.exceptions import ClientError
+
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.logger import logger
 
@@ -20,8 +22,12 @@ class Glue(AwsHook):
 
     def get_crawler_state(self, crawler_name):
         """get crawler info"""
-        response = self.get_crawler(crawler_name)
-        return response["Crawler"]["State"]
+        try:
+            response = self.get_crawler(crawler_name)
+            self.logger.debug(f"Got crawler state for {crawler_name}: {response}")
+            return response["Crawler"]["State"]
+        except ClientError as e:
+            raise ValueError(f"Unable to get crawler state for {crawler_name}") from e
 
     def start_crawler(self, crawler_name):
         """run crawler"""
@@ -55,17 +61,59 @@ class Glue(AwsHook):
         result = self.get_table(database, table_name, catalog_id)
         return result["Table"]["StorageDescriptor"]["Columns"]
 
-    def create_crawler(self, crawler):
+    def create_crawler(self, crawler_config):
         """create Glue crawler"""
-        return self.client.create_crawler(
-            Name=crawler["name"],
-            Role=crawler["role"],
-            DatabaseName=crawler["database"],
-            Description=crawler["description"],
-            Targets=crawler["targets"],
-            SchemaChangePolicy=crawler["schema_change_policy"],
-            Configuration=crawler["configuration"],
-        )
+        try:
+            response = self.client.create_crawler(
+                Name=crawler_config["name"],
+                Role=crawler_config["role"],
+                DatabaseName=crawler_config["database"],
+                Description=crawler_config["description"],
+                Targets=crawler_config["targets"],
+                SchemaChangePolicy=crawler_config["schema_change_policy"],
+                Configuration=crawler_config["configuration"],
+                TablePrefix=crawler_config["tableprefix"],
+            )
+            self.logger.info(f'Created crawler {crawler_config["name"]} with response: {response}')
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "AlreadyExistsException":
+                self.logger.warn(
+                    f'Crawler {crawler_config["name"]} already exists, skipping creation.'
+                )
+            else:
+                raise ValueError(
+                    f'Operation to create crawler {crawler_config["name"]} failed'
+                ) from e
+
+    def update_crawler(self, crawler_config):
+
+        try:
+            response = self.client.update_crawler(
+                Name=crawler_config["name"],
+                Role=crawler_config["role"],
+                DatabaseName=crawler_config["database"],
+                Description=crawler_config["description"],
+                Targets=crawler_config["targets"],
+                SchemaChangePolicy=crawler_config["schema_change_policy"],
+                Configuration=crawler_config["configuration"],
+                TablePrefix=crawler_config["tableprefix"],
+            )
+            self.logger.info(f'Updated crawler {crawler_config["name"]} with response: {response}')
+        except ClientError as e:
+            raise ValueError(f'Operation to update crawler {crawler_config["name"]} failed.') from e
+
+    def stop_crawler(self, crawler_name):
+        try:
+            response = self.client.stop_crawler(Name=crawler_name)
+            self.logger.info(f"Response for stopping crawler {crawler_name}: {response}")
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "OperationTimeoutException":
+                raise ValueError(f"Operation to stop crawler {crawler_name} timed out") from e
+            else:
+                self.logger.warn(
+                    f"Stopping crawler {crawler_name} encountered an exception: "
+                    f'{e.response["Error"]["Code"]}'
+                )
 
     def delete_crawler(self, crawler):
         """delete Glue crawler"""

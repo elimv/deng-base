@@ -57,6 +57,7 @@ jobs:
             poetry build
             poetry publish --repository sonder -u ${NEXUS_PYTHON_USER} -p ${NEXUS_PYTHON_PASSWORD}
 
+
 workflows:
   version: 2
   build_test_push:

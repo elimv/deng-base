@@ -9,6 +9,7 @@ import io
 import re
 from botocore.exceptions import ClientError
 from io import BytesIO, StringIO
+from typing import Any, Dict, List, Union
 from urllib.parse import urlparse
 
 from dengbase.aws.aws_hook import AwsHook
@@ -21,6 +22,8 @@ class S3Hook(AwsHook):
     """
 
     SERVICE_NAME = "s3"
+    MAX_DELETE_ITEM = 1000
+    RETRY_COUNT = 3
 
     @staticmethod
     def parse_s3_url(s3url):
@@ -599,7 +602,9 @@ class S3Hook(AwsHook):
         )
         return response
 
-    def delete_objects(self, bucket, keys):
+    def delete_objects(
+        self, bucket: str, keys: Union[str, List[str]], verbose: bool = True
+    ) -> None:
         """
         Delete keys from the bucket.
         :param bucket: Name of the bucket in which you are going to delete object(s)
@@ -609,14 +614,63 @@ class S3Hook(AwsHook):
             the single object to delete.
             When ``keys`` is a list, it's supposed to be the list of the
             keys to delete.
+        :param verbose: whether deletion of S3 objects should happen in verbose mode. When True,
+                        the method logs the objects that are deleted. Otherwise, it throws an
+                        error only if errors in deletion exist. Default to True
         :type keys: str or list
         """
+
+        retry_count = self.RETRY_COUNT
         if isinstance(keys, list):
             keys = keys
         else:
             keys = [keys]
 
-        delete_dict = {"Objects": [{"Key": k} for k in keys]}
-        response = self.client.delete_objects(Bucket=bucket, Delete=delete_dict)
+        # AWS imposes a maximum of 1000 items to be deleted at one time
+        for i in range(0, len(keys), S3Hook.MAX_DELETE_ITEM):
+            delete_dict = {
+                "Objects": [{"Key": k} for k in keys[i : (i + S3Hook.MAX_DELETE_ITEM)]],
+                "Quiet": not verbose,
+            }
 
-        return response
+            while retry_count > 0:
+                try:
+                    response = self.client.delete_objects(Bucket=bucket, Delete=delete_dict)
+                    self._parse_delete_response(response, verbose)
+                    break
+                except ValueError as e:
+                    retry_count -= 1
+                    self.logger.error(
+                        f"AWS reported errors in deleting files: {str(e)}. {retry_count} "
+                        f"left. \nRetrying ... "
+                    )
+                except Exception as e:
+                    retry_count -= 1
+                    self.logger.error(
+                        f"Encountered an exception in deleting files: {str(e)}. {retry_count} "
+                        f"left. \nRetrying ... "
+                    )
+
+            if not retry_count:
+                raise ValueError(f"Failed to delete all files in {delete_dict}")
+
+    def _parse_delete_response(self, response: Dict[str, Any], verbose: bool = True) -> None:
+
+        status_code = response["ResponseMetadata"]["HTTPStatusCode"]
+
+        if status_code != 200:
+            raise ValueError(f"Delete object encountered a bad http status code {status_code}")
+
+        if verbose and "Deleted" in response:
+            self.log.info(f"The following keys are deleted: {response['Deleted']}")
+
+        error_list = response.get("Errors", [])
+        error_to_throw = {}
+        for error in error_list:
+            error_to_throw[error["Key"]] = {
+                "Code": error["Code"],
+                "Message": error["Message"],
+            }
+
+        if error_list:
+            raise ValueError(f"Delete object encountered the following errors: {error_to_throw}")

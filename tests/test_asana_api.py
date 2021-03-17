@@ -189,8 +189,8 @@ def test_ret_cleansed_name(asana_hook):
 
 
 def test_ret_comments(asana_hook, mocker):
-    mocker.patch("dengbase.asana_api.Asana.get_stories", return_value=GET_STORIES_RESPONSE)
 
+    mocker.patch("dengbase.asana_api.Asana.get_stories", return_value=GET_STORIES_RESPONSE)
     expected_parsed_comments = GET_COMMENT_THREAD
     assert asana_hook.ret_comments(1) == expected_parsed_comments
 
@@ -216,7 +216,6 @@ def test_return_task_fields_name(asana_hook, mocker):
         "mro_priority_": "P0",
         "_priority_": "",
     }
-
     assert asana_hook.ret_task_fields(1234, task_data_fields=["name"]) == parsed_response
 
 

@@ -3,7 +3,7 @@ import logging
 logging.basicConfig(
     format="{asctime} [{levelname}] ({filename}:{lineno}): {message}",
     style="{",
-    level=logging.WARNING,
+    level=logging.INFO,
 )
 
 

@@ -1,0 +1,34 @@
+{
+  "mapping": {
+    "Fixed_1": {
+      "column_name": "Fixed_1",
+      "type": "bigint",
+      "index": 1
+    },
+    "Fixed_2": {
+      "column_name": "Fixed_2",
+      "type": "string",
+      "index": 2
+    },
+    "Col_to_be_added": {
+      "column_name": "Col_to_be_added",
+      "type": "bigint",
+      "index": 3
+    },
+    "Col_renamed": {
+      "column_name": "Col_renamed",
+      "type": "string",
+      "index": 4
+    }
+  },
+  "col_renamed": [
+    {
+      "old_col": "Col_to_be_renamed",
+      "new_col": "Col_renamed"
+    },
+    {
+      "old_col": "Col_non_existant",
+      "new_col": "Col_renamed_fail"
+    }
+  ]
+}

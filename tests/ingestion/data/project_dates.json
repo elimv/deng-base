@@ -1,0 +1,35 @@
+{
+  "param_project_id": "562949953479179",
+  "project_dates": [
+    {
+      "date": "2019-08-30",
+      "id": 562949953428203,
+      "name": "Effective Date"
+    },
+    {
+      "date": "2023-01-01",
+      "id": 562949953428204,
+      "name": "Final Completion - Lease"
+    },
+    {
+      "date": "2023-02-01",
+      "id": 562949953428205,
+      "name": "LC Date - Lease"
+    },
+    {
+      "date": "2023-01-01",
+      "id": 562949953429963,
+      "name": "Final Completion - Forecast"
+    },
+    {
+      "date": "2023-02-01",
+      "id": 562949953429964,
+      "name": "LC Date - Forecast"
+    }
+  ],
+  "schedule_dates": {
+    "finish_variance": null,
+    "percentage_complete": null,
+    "substantial_completion_date": "2023-01-01"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "mapping": {
+     "custom_fields:Probability": {
+      "column_name": "custom_fields_Probability",
+      "type": "string"
+    },
+    "custom_fields:Organization": {
+      "column_name": "custom_fields_Organization",
+      "type": "string"
+    },
+    "persistent_message:title": {
+      "column_name": "persistent_message_title",
+      "type": "string"
+    },
+    "persistent_message:message": {
+      "column_name": "persistent_message_message",
+      "type": "string"
+    }
+  },
+  "col_renamed": []
+}

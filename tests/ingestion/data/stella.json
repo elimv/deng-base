@@ -1,0 +1,61 @@
+[
+   {
+      "uuid":"1c52b4f7-a7ff-4917-a044-ebdfd34d616f",
+      "interaction_id":"1",
+      "interaction_url":"https://blancapeak.zendesk.com/tickets/1",
+      "completed_at":"2019-12-20 10:44:18 UTC",
+      "count_toward_score":true,
+      "score":"100%",
+      "autofailed":false,
+      "solicitation_id":"1e67a757-1355-4ebd-a5eb-asdfaad",
+      "sequence_id":15768386581438,
+      "scorecard":{
+         "name":"Chat Form",
+         "archived_at":null
+      },
+      "employee":{
+         "custom_id":null,
+         "email":"harry@blancapeak.com",
+         "first_name":"Harry",
+         "last_name":"Jackson",
+         "team_leader":{
+            "custom_id":null,
+            "email":"john@blancapeak.com",
+            "first_name":"John",
+            "last_name":"Smith"
+         }
+      },
+      "reviewer":{
+         "custom_id":null,
+         "email":"john@balncapeak.com",
+         "first_name":"John",
+         "last_name":"Smith"
+      },
+      "questions":{
+         "1":{
+            "question_text":"Did the agent make an empathy statement?",
+            "section":null,
+            "section_weight":null,
+            "comment":"Harry really connected with the customer!",
+            "selected_options":{
+               "1":{
+                  "option_text":"Yes",
+                  "score":10
+               }
+            }
+         },
+         "2":{
+            "question_text":"Did the agent address the customer by his/her first name?",
+            "section":null,
+            "section_weight":null,
+            "comment":null,
+            "selected_options":{
+               "4":{
+                  "option_text":"No",
+                  "score":0
+               }
+            }
+         }
+      }
+   }
+]

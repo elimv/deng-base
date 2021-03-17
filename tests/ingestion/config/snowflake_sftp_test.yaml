@@ -1,0 +1,10 @@
+source:
+  name: snowflake
+target:
+  name: s3
+type: landing
+data_items:
+  item1:
+    source:
+        query: select * from dwh.procore.project_list
+        delimiter: '|'

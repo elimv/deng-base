@@ -111,9 +111,10 @@ class TestGlue(TestCase):
             "targets": "targets",
             "schema_change_policy": "schema_change_policy",
             "configuration": "configuration",
+            "tableprefix": "tableprefix",
         }
 
-        hook.create_crawler(crawler=crawler)
+        hook.create_crawler(crawler_config=crawler)
         self.mock_client.create_crawler.assert_called_once_with(
             Name="name",
             Role="role",
@@ -122,6 +123,7 @@ class TestGlue(TestCase):
             Targets="targets",
             SchemaChangePolicy="schema_change_policy",
             Configuration="configuration",
+            TablePrefix="tableprefix",
         )
 
     def test_delete_crawler(self):

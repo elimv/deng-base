@@ -1,5 +1,7 @@
 # python pacakges #
 build/resources/*
+build
+dist
 */__pycache__/
 *.pyc
 *.ipynb
@@ -23,6 +25,7 @@ venv/
 
  # others #
 *.csv
+!math_test_result.csv
 *.img
 build/docker.run.local.env
 .ssh/**
