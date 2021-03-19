@@ -84,6 +84,7 @@ def test_create_and_modify_and_add_columns_to_table(
                 test_db.test_schema.import_table (
                     ingestion_timestamp datetime,
                     ingest_date date,
+                    file_name string,
                     FIXED_1 INTEGER,
                     FIXED_2 STRING,
                     COL_TO_BE_ADDED INTEGER,
@@ -162,6 +163,7 @@ def test_create_and_modify_table(csv_handler_using_crawl_results, table_column_d
                 test_db.test_schema.import_table (
                     ingestion_timestamp datetime,
                     ingest_date date,
+                    file_name string,
                     FIXED_1 INTEGER,
                     FIXED_2 STRING,
                     COL_TO_BE_ADDED INTEGER
@@ -219,9 +221,9 @@ def test_copy_data(csv_handler_using_crawl_results, mocker):
     actual_copy = sqlparse.format(sql_statements[0], reindent=True, keyword_case="upper")
     assert actual_copy == sqlparse.format(
         """
-        Copy into test_db.test_schema.import_table (ingestion_timestamp, ingest_date,
+        Copy into test_db.test_schema.import_table (ingestion_timestamp, ingest_date, file_name,
          FIXED_1, FIXED_2, COL_TO_BE_ADDED)  from ( select '2021-03-04 00:00:00',
-         split_part(metadata$filename, '/', -2), $1, $2, $3 from @stage )
+         split_part(metadata$filename, '/', -2), metadata$filename, $1, $2, $3 from @stage )
          file_format = ( type = csv, EMPTY_FIELD_AS_NULL = True, SKIP_HEADER = 1)
         """,
         reindent=True,

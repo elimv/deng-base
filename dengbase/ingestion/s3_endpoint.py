@@ -65,7 +65,7 @@ class S3EndPoint(EndPoint):
 
         for data_item_name, data_config in self.config.items():
             source_bucket = data_config.bucket
-            source_prefix = f"{data_config.prefix}_{self.pipeline_attr.uuid}"
+            source_prefix = data_config.prefix
             archive_prefix = data_config.archive
 
             # list all files in the bucket+prefix up to the file name
@@ -102,7 +102,7 @@ class S3EndPoint(EndPoint):
 
         data_item_config = self.config[data_item_name]
         data_bucket_name = data_item_config.bucket
-        uuid_decorated_prefix = f"{data_item_config.prefix}_{self.pipeline_attr.uuid}"
+        uuid_decorated_prefix = f"{data_item_config.prefix}/{self.pipeline_attr.uuid}"
         path, file_name = self._create_key_name(
             uuid_decorated_prefix,
             data_item_name,

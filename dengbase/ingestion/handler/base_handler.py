@@ -174,8 +174,7 @@ class BaseHandler(ABC):
         if not uri.startswith("s3"):
             raise ValueError("Currently only S3 target is supported for Glue crawler")
 
-        bucket_and_key = re.sub(r"s3://", "", uri)
-        crawler_name, _, _ = bucket_and_key.rpartition("_")
+        crawler_name = re.sub(r"s3://", "", uri)
 
         crawler_config: Dict[str, Any] = {}
         crawler_config["name"] = f"DIF_{crawler_name}"

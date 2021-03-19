@@ -34,7 +34,11 @@ class CsvHandler(BaseHandler):
         if not self.schema:
             raise ValueError(f"csv data schema does not exist for data {self.data_item_name}")
 
-        columns = [["ingestion_timestamp", "datetime"], ["ingest_date", "date"]]
+        columns = [
+            ["ingestion_timestamp", "datetime"],
+            ["ingest_date", "date"],
+            ["file_name", "string"],
+        ]
 
         data_type_mapping = {"bigint": "INTEGER", "bool": "BOOLEAN"}
 
@@ -79,9 +83,10 @@ class CsvHandler(BaseHandler):
                                     from ( select {{}} from @{stage_name} )
                                     file_format = ( type = csv, {','.join(options_str)})
                                         """
-        table_cols_str = f"ingestion_timestamp, ingest_date,  {','.join(table_cols)} "
+        table_cols_str = f"ingestion_timestamp, ingest_date, file_name, {','.join(table_cols)} "
         select_cols_str = (
-            f" '{self.utc_now}', split_part(metadata$filename, '/', -2),  {','.join(select_cols)}"
+            f" '{self.utc_now}', split_part(metadata$filename, '/', -2), "
+            f" metadata$filename,  {','.join(select_cols)}"
         )
 
         copy_sql = copy_sql_str_template.format(table_cols_str, select_cols_str)

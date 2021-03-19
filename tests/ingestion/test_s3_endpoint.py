@@ -53,13 +53,13 @@ class TestS3EndPoint(TestCase):
 
         keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=f"procore/working/project_list_uuid/{self.utcdate}",
+            prefix=f"procore/working/project_list/uuid/{self.utcdate}",
         )
         self.assertTrue(len(keys) == 1, "Data not saved to S3")
 
         self.assertTrue(
             str(keys[0]).startswith(
-                f"procore/working/project_list_uuid/{self.utcdate}/project_list"
+                f"procore/working/project_list/uuid/{self.utcdate}/project_list"
             ),
             "File name is incorrect",
         )
@@ -76,15 +76,13 @@ class TestS3EndPoint(TestCase):
         )
         hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
         bucket = hook.get_bucket("sonder-datalake-prod")
-        bucket.put_object(Key="procore/working/project_list_uuid/2020_12_20/list.csv", Body=b"a")
-        bucket.put_object(Key="procore/working/project_list_uuid/2020_12_21/nyc.csv", Body=b"a")
-        bucket.put_object(Key="procore/working/project_list_uuid/2020_12_22/sfo.csv", Body=b"a")
+        bucket.put_object(Key="procore/working/project_list/uuid/2020_12_20/list.csv", Body=b"a")
+        bucket.put_object(Key="procore/working/project_list/uuid/2020_12_21/nyc.csv", Body=b"a")
+        bucket.put_object(Key="procore/working/project_list/uuid/2020_12_22/sfo.csv", Body=b"a")
 
         self.s3ep_source.collect_data_and_transfer_to(dummy)
         expected_ret = defaultdict(set)
-        expected_ret["project_list"] = {
-            "s3://sonder-datalake-prod/procore/working/project_list_uuid"
-        }
+        expected_ret["project_list"] = {"s3://sonder-datalake-prod/procore/working/project_list"}
 
         self.assertDictEqual(
             dummy.dumped_data, expected_ret, "Collected data differs from expected"
@@ -92,31 +90,31 @@ class TestS3EndPoint(TestCase):
 
         self.assertTrue(
             hook.check_for_key(
-                key="procore/archive/project_list/2020_12_20/list.csv",
+                key="procore/archive/project_list/uuid/2020_12_20/list.csv",
                 bucket_name="sonder-datalake-prod",
             ),
-            "key procore/archive/project_list/2020_12_20/list.csv does not exist",
+            "key procore/archive/project_list/uuid/2020_12_20/list.csv does not exist",
         )
 
         self.assertTrue(
             hook.check_for_key(
-                key="procore/archive/project_list/2020_12_21/nyc.csv",
+                key="procore/archive/project_list/uuid/2020_12_21/nyc.csv",
                 bucket_name="sonder-datalake-prod",
             ),
-            "key procore/archive/project_list/2020_12_21/nyc.csv does not exist",
+            "key procore/archive/project_list/uuid/2020_12_21/nyc.csv does not exist",
         )
 
         self.assertTrue(
             hook.check_for_key(
-                key="procore/archive/project_list/2020_12_22/sfo.csv",
+                key="procore/archive/project_list/uuid/2020_12_22/sfo.csv",
                 bucket_name="sonder-datalake-prod",
             ),
-            "key procore/archive/project_list/2020_12_22/sfo.csv does not exist",
+            "key procore/archive/project_list/uuid/2020_12_22/sfo.csv does not exist",
         )
 
         self.assertFalse(
             hook.check_for_key(
-                key="procore/working/project_list/2020_12_21/sfo.csv",
+                key="procore/working/project_list/uuid/2020_12_21/sfo.csv",
                 bucket_name="sonder-datalake-prod",
             ),
             "key procore/working/project_list/2020_12_20/list.csv should not exist",
@@ -124,10 +122,10 @@ class TestS3EndPoint(TestCase):
 
         self.assertFalse(
             hook.check_for_key(
-                key="procore/working/project_list/2020_12_21/nyc.csv",
+                key="procore/working/project_list/uuid/2020_12_21/nyc.csv",
                 bucket_name="sonder-datalake-prod",
             ),
-            "key procore/working/project_list/2020_12_21/nyc.csv should not exist",
+            "key procore/working/project_list/uuid/2020_12_21/nyc.csv should not exist",
         )
 
         self.assertFalse(

@@ -86,6 +86,7 @@ def table_column_def_column_to_be_renamed():
             "COLUMN_NAME": [
                 "INGESTION_TIMESTAMP",
                 "INGEST_DATE",
+                "FILE_NAME",
                 "FIXED_1",
                 "FIXED_2",
                 "COL_TO_BE_RENAMED",
@@ -97,7 +98,16 @@ def table_column_def_column_to_be_renamed():
 @pytest.fixture
 def table_column_def_column_already_renamed():
     return pd.DataFrame(
-        {"COLUMN_NAME": ["INGESTION_TIMESTAMP", "INGEST_DATE", "FIXED_1", "FIXED_2", "COL_RENAMED"]}
+        {
+            "COLUMN_NAME": [
+                "INGESTION_TIMESTAMP",
+                "INGEST_DATE",
+                "FILE_NAME",
+                "FIXED_1",
+                "FIXED_2",
+                "COL_RENAMED",
+            ]
+        }
     )
 
 
@@ -108,6 +118,7 @@ def table_column_def_for_json_data_column_to_be_renamed():
             "COLUMN_NAME": [
                 "INGESTION_TIMESTAMP",
                 "INGEST_DATE",
+                "FILE_NAME",
                 "ID",
                 "NAME",
                 "DISPLAY_NAME",
@@ -126,6 +137,7 @@ def table_column_def_for_json_data_column_already_renamed():
             "COLUMN_NAME": [
                 "INGESTION_TIMESTAMP",
                 "INGEST_DATE",
+                "FILE_NAME",
                 "ID",
                 "NAME",
                 "DISPLAY_NAME",

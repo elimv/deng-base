@@ -24,6 +24,7 @@ def test_create_db_columns_complex_with_preconfig(
     assert ret_cols == [
         ["ingestion_timestamp", "datetime"],
         ["ingest_date", "date"],
+        ["file_name", "string"],
         ["CUSTOM_FIELDS_ORGANIZATION", "STRING"],
         ["CUSTOM_FIELDS_PROBABILITY", "STRING"],
         ["PERSISTENT_MESSAGE_MESSAGE", "STRING"],
@@ -41,6 +42,7 @@ def test_create_db_columns_complex_wo_preconfig(
     assert ret_cols == [
         ["ingestion_timestamp", "datetime"],
         ["ingest_date", "date"],
+        ["file_name", "string"],
         ["CUSTOM_FIELDS__ORGANIZATION", "STRING"],
         ["CUSTOM_FIELDS__PROBABILITY", "STRING"],
         ["CUSTOM_FIELDS__COMPLEX__TEST_FIELD2__DATE", "STRING"],
@@ -66,6 +68,7 @@ def test_infer_schema_using_create_db_columns_simple_wo_preconfig(
     assert ret_cols == [
         ["ingestion_timestamp", "datetime"],
         ["ingest_date", "date"],
+        ["file_name", "string"],
         ["COMPANY__ID", "BIGINT"],
         ["COMPANY__NAME", "STRING"],
         ["DISPLAY_NAME", "STRING"],
@@ -85,6 +88,7 @@ def test_create_db_columns_simple_with_preconfig(
     assert ret_cols == [
         ["ingestion_timestamp", "datetime"],
         ["ingest_date", "date"],
+        ["file_name", "string"],
         ["COL_TO_BE_ADDED", "BIGINT"],
         ["COMPANY_ID", "BIGINT"],
         ["COMPANY_NAME", "STRING"],
@@ -105,6 +109,7 @@ def test_create_db_columns_nested_wo_preconfig(
     assert ret_cols == [
         ["ingestion_timestamp", "datetime"],
         ["ingest_date", "date"],
+        ["file_name", "string"],
         ["PARAM_PROJECT_ID", "STRING"],
         ["PROJECT_DATES__DATE", "STRING"],
         ["PROJECT_DATES__ID", "BIGINT"],
@@ -125,6 +130,7 @@ def test_create_db_columns_nested_with_preconfig(
     assert ret_cols == [
         ["ingestion_timestamp", "datetime"],
         ["ingest_date", "date"],
+        ["file_name", "string"],
         ["PROJECT_DATES__DATE", "STRING"],
         ["PROJECT_DATES__ID", "BIGINT"],
         ["PROJECT_DATES__NAME", "STRING"],
@@ -151,6 +157,7 @@ def test_create_db_columns(json_handler_using_specified_preconfig_schema):
     expected = [
         ["ingestion_timestamp", "datetime"],
         ["ingest_date", "date"],
+        ["file_name", "string"],
         ["COL_TO_BE_ADDED", "BIGINT"],
         ["COMPANY_ID", "BIGINT"],
         ["COMPANY_NAME", "STRING"],
@@ -315,9 +322,9 @@ def test_copy_data(json_handler_using_non_nested_json_crawl_results, mocker):
 
     actual_copy = sqlparse.format(sql_statements[1], reindent=True, keyword_case="upper")
     expected_copy = sqlparse.format(
-        """insert into test_db.test_schema.import_table (ingestion_timestamp, ingest_date,
+        """insert into test_db.test_schema.import_table (ingestion_timestamp, ingest_date,file_name,
         COMPANY__ID, COMPANY__NAME, DISPLAY_NAME, ID, NAME, PARAM_COMPANY_ID )
-        select '2021-03-04 00:00:00', split_part(file_name, '/', -2),
+        select '2021-03-04 00:00:00', split_part(file_name, '/', -2), file_name,
          src:"company":"id", src:"company":"name", src:"display_name", src:"id", src:"name",
          src:"param_company_id" from test_db.test_schema_staging.raw_import_table
         """,
