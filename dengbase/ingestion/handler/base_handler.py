@@ -186,8 +186,7 @@ class BaseHandler(ABC):
             "DeleteBehavior": "DEPRECATE_IN_DATABASE",
         }
         crawler_config["configuration"] = (
-            '{"Version": 1.0, "CrawlerOutput": {"Tables": '
-            '{ "AddOrUpdateBehavior": "MergeNewColumns" },'
+            '{"Version": 1.0, "CrawlerOutput": {'
             '"Partitions": { "AddOrUpdateBehavior": "InheritFromTable" }}, '
             '"Grouping": {"TableGroupingPolicy": "CombineCompatibleSchemas"}}'
         )
