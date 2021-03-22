@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "deng-base"
-version = "0.1.1"
+version = "0.2.0"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
 packages = [{ include = "dengbase" }]
@@ -34,6 +34,9 @@ snowflake-connector-python = "=2.3.6"
 pandas = "<1.2.0"
 tenacity = "^6.3.1"
 botocore = ">=1.18.18,<1.19.0"
+pygsheets = "^2.0.5"
+PyJWT = "<2.0.0"
+jmespath = "^0.10.0"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.1"
@@ -44,6 +47,10 @@ isort = "^5.7.0"
 mypy = "^0.790"
 pre-commit = "^2.9.3"
 moto = "^1.3.16"
+flake8 = "^3.8.4"
+pytest-lazy-fixture = "^0.6.3"
+freezegun = "^1.1.0"
+sqlparse = "^0.3.0"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

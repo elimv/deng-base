@@ -1,4 +1,3 @@
-import os
 import requests
 from requests import exceptions as requests_exceptions
 from requests.auth import AuthBase

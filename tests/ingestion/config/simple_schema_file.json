@@ -1,0 +1,42 @@
+{
+  "mapping": {
+    "id": {
+      "column_name": "id",
+      "type": "bigint"
+    },
+    "name": {
+      "column_name": "name",
+      "type": "string"
+    },
+    "display_name": {
+      "column_name": "display_name",
+      "type": "string"
+    },
+    "company:id": {
+      "column_name": "company_id",
+      "type": "bigint"
+    },
+    "company:name": {
+      "column_name": "company_name",
+      "type": "string"
+    },
+    "param_company_id": {
+      "column_name": "param_company_id",
+      "type": "bigint"
+    },
+     "column_to_be_added": {
+      "column_name": "col_to_be_added",
+      "type": "bigint"
+    }
+  },
+  "col_renamed": [
+    {
+      "old_col": "company__name",
+      "new_col": "company_name"
+    },
+    {
+      "old_col": "company__id_nonexisting",
+      "new_col": "company_id_failed"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """
-This code was borrowed from https://github.com/apache/airflow/blob/master/airflow/contrib/hooks/aws_hook.py
-Updated the code accordingly to work for Sonder
+This code was borrowed from
+https://github.com/apache/airflow/blob/master/airflow/contrib/hooks/aws_hook.py
+and has been updated accordingly to work for Sonder
 """
 
 import boto3

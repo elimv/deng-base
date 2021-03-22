@@ -26,7 +26,6 @@ HOST = "xxx.datadog.com"
 
 class TestDatadogHook(TestCase):
     def setUp(self):
-
         self.hook = DatadogHook(api_key=API_KEY, app_key=APP_KEY)
         self.hook.send_metric.retry.wait = wait_none()  # disable waits for unittests
         # https://stackoverflow.com/questions/47906671/python-retry-with-tenacity-disable-wait-for-unittest

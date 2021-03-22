@@ -1,5 +1,3 @@
-import boto3
-import datetime
 import time
 
 from dengbase.aws.aws import Aws
@@ -71,14 +69,14 @@ class Athena(Aws):
             response = self.ret_query_execution(query_execution_id)
             query_state = response["QueryExecution"]["Status"]["State"]
             if query_state == "SUCCEEDED":
-                ### query has completed, return results
+                # query has completed, return results
                 result = self.ret_next_query_result(query_execution_id)
                 return result["ResultSet"]["Rows"]
             elif query_state not in ["QUEUED", "RUNNING"]:
-                ### query has either been cancelled or failed
+                # query has either been cancelled or failed
                 return None
             else:
-                ### query is in RUNNING or QUEUED state
+                # query is in RUNNING or QUEUED state
                 time.sleep(self.SLEEP_DURATION)
                 elapsed_seconds += self.SLEEP_DURATION
                 if elapsed_seconds > Athena.FAST_QUERY_LIMIT_SECONDS:

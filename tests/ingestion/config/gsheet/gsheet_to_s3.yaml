@@ -1,0 +1,18 @@
+source:
+  name: gsheet
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  math_test_result:
+    source:
+      spreadsheet_document: 'csv_import_test'
+      worksheet_tab: 'math_test_result'
+      suffix: csv
+    target:
+      bucket: sonder-datalake-prod
+      prefix: gsheet/working/math_test_result
+      archive: gsheet/archive/math_test_result
+      suffix: csv
+      

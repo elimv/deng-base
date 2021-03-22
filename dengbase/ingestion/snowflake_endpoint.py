@@ -1,0 +1,194 @@
+import os
+import tempfile
+from functools import lru_cache
+from importlib import import_module
+from textwrap import dedent
+from typing import Dict, Set, Tuple
+
+from dengbase.aws.aws_hook import AwsHook
+from dengbase.aws.s3_hook import S3Hook
+from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
+from dengbase.ingestion.format.snowflake import SnowflakeConfig
+from dengbase.sonder_snowflake import SonderSnowflake
+from dengbase.util import Util
+
+
+class SnowflakeEndPoint(EndPoint):
+
+    """
+    Implementation of snowflake endpoint. Currently it supports bulk copy
+    ( snowflake command: copy into ) of text files into snowflake staging tables. The file format,
+    file type configuration is specified in the main config file. Currently
+    it only supports external s3 stage, which assumes the files exist in s3 only.
+    """
+
+    ENDPOINT_NAME = "snowflake"
+
+    def __init__(self, pipeline_config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute):
+        # snowflake user name and passwords are passed as map params:
+        self.logger = Util.get_logger("SnowflakeEndPoint")
+        self.user_name = os.environ["SNOWFLAKE_USER"]
+        self.password = os.environ["SNOWFLAKE_PASSWORD"]
+        self.role = "DATA"
+        self.warehouse = "DATA"
+
+        self.config = {}
+
+        endpoint_type = (
+            "source" if pipeline_config["source"]["name"] == self.ENDPOINT_NAME else "target"
+        )
+
+        for key, each_config in pipeline_config["data_items"].items():
+            self.config[key] = SnowflakeConfig(key, each_config, endpoint_type)
+
+        self.utc_now = pipeline_attr.utc_now
+        self.aws_creds = AwsHook().get_credentials(region_name="us-east-1")
+        self.data_item_set: Set[str] = set()
+        self.env = pipeline_attr.environment
+        self.config_file_base_dir = pipeline_attr.config_file_abs_dir
+        self.s3hook = S3Hook()
+
+    @lru_cache()
+    def get_snowflake(self):
+        return SonderSnowflake(
+            user=self.user_name,
+            role=self.role,
+            warehouse=self.warehouse,
+            password=self.password,
+            account="yq44389.us-east-1",
+        )
+
+    @lru_cache()
+    def get_aws_creds(self):
+        return AwsHook().get_credentials(region_name="us-east-1")
+
+    def set_up(self) -> None:
+        self.snowflake = self.get_snowflake()
+        self.aws_creds = self.get_aws_creds()
+
+    def dump_data(self, data_item_name: str, data_location_uri: str) -> None:
+        """
+        Stores data in snowflake
+        :param data_item_name:
+        :param uri: location of the data file, typiclly an S3 location in the form of bucket/key
+        :return:
+        """
+        self.logger.info(f"data_item_name = {data_item_name}")
+        target = self._get_data_item_def(data_item_name)
+
+        self.logger.info(f"target = {target}")
+
+        snowflake_schema = target.schema
+        table_name = target.table_name
+        file_format = target.format
+        format_options = target.format_options
+
+        # create a temporary stage
+        stage_name = self._create_temporary_snowflake_stage(
+            data_item_name,
+            data_location_uri,
+            snowflake_schema,
+            file_format,
+            format_options,
+        )
+
+        # Now get schema
+        schema_file_path = self.config[data_item_name].schema_file
+        if schema_file_path and len(schema_file_path):
+
+            schema_file_path = os.path.join(
+                self.config_file_base_dir, self.config[data_item_name].schema_file
+            )
+
+        handler_dict = {
+            "csv": "dengbase.ingestion.handler.csv_handler.CsvHandler",
+            "json": "dengbase.ingestion.handler.json_handler.JsonHandler",
+        }
+
+        if file_format not in handler_dict:
+            raise ValueError("Only json or csv data is supported for ingestion")
+
+        handler_class_name = handler_dict[file_format]
+
+        module_import_path, class_import_name = handler_class_name.rsplit(".", maxsplit=1)
+        module = import_module(module_import_path)
+        handler = getattr(module, class_import_name)(
+            self.s3hook, data_item_name, schema_file_path, table_name, self.utc_now
+        )
+
+        db_name, schema_name = snowflake_schema.split(".")
+
+        db_name, schema_name = self._decorate_db_schema_name(db_name, schema_name)
+
+        handler.infer_schema(data_location_uri)
+
+        table_columns = handler.create_db_columns()
+        table_schema = {
+            "database": db_name,
+            "schema": schema_name,
+            "tablename": table_name,
+            "columns": table_columns,
+        }
+
+        handler.create_table(table_schema, self.snowflake)
+        handler.rename_columns(table_schema, self.snowflake)
+        handler.match_table_schema_with_data(table_schema, self.snowflake)
+        handler.copy_data(stage_name, self.snowflake, format_options, f"{db_name}.{schema_name}")
+
+    def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None):
+        fd = tempfile.NamedTemporaryFile(
+            mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
+        )
+        return fd
+
+    def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
+
+        """
+        Currently only support delimiter as format options.
+        """
+        for item, config in self.config.items():
+            df = self.snowflake.query_to_df(config.query, column_name_tolower=True)
+
+            with self._get_temp_storage_file(suffix=".csv", prefix=item) as file_to_write:
+                df.to_csv(file_to_write, sep=config.delimiter)
+
+            target.dump_data(item, file_to_write.name)
+
+    def _create_temporary_snowflake_stage(
+        self, data_item_name, uri, db_and_schema, file_type, format_options
+    ) -> str:
+        if db_and_schema:
+            options_str = [f"""{key} = {val}""" for key, val in format_options.items()]
+
+            db_name, schema_name = db_and_schema.split(".")
+
+            db_name, schema_name = self._decorate_db_schema_name(db_name, schema_name)
+
+            stage_name = f"{db_name}.{schema_name}.{data_item_name}_stage"
+            create_stage_sql = dedent(
+                f"""
+                create or replace temporary stage  {stage_name}
+                url = '{uri}'
+                credentials=(aws_key_id='{self.aws_creds[0]}' aws_secret_key='{self.aws_creds[1]}',
+                aws_token='{self.aws_creds[2]}')
+                file_format = ( type = {file_type}, {','.join(options_str)})"""
+            )
+            self.logger.info(create_stage_sql)
+            self.snowflake.execute(create_stage_sql)
+            return stage_name
+        else:
+            raise ValueError("Database and schema name must be specified")
+
+    def _get_data_item_def(self, data_item_name: str):
+
+        if data_item_name in self.config:
+            return self.config[data_item_name]
+
+        raise ValueError(f"{data_item_name} does not exist in master config")
+
+    def _decorate_db_schema_name(self, db_name: str, schema_name: str) -> Tuple[str, str]:
+
+        if self.env != "production":
+            return f"{db_name}_{self.env}", schema_name
+
+        return db_name, schema_name

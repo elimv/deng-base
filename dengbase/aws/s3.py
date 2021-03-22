@@ -1,9 +1,9 @@
-import boto3
 import os
 import re
 from itertools import groupby
 
 from dengbase.aws.aws import Aws
+from dengbase.logger import logger
 
 
 class S3(Aws):
@@ -88,7 +88,8 @@ class S3(Aws):
                 tail = folders[len(folders) - 2]
             else:
                 tail = folders[len(folders) - 1]
-        except:
+        except Exception as exc:
+            logger.info(f"S3 path contains only bucket. Exception caught: {str(exc)}")
             # case here is no key only bucket, e.g. s3://bucket
             key = ""
             tail = bucket

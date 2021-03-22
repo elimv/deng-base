@@ -1,4 +1,3 @@
-from datetime import datetime
 from itertools import cycle
 from unittest import TestCase, mock
 
@@ -11,7 +10,7 @@ class TestAthena(TestCase):
     def setUp(self):
         self.hook = Athena(athena_output_location=OUTPUT_LOCATION)
 
-    @mock.patch("dengbase.aws.athena.boto3.client")
+    @mock.patch("boto3.client")
     def test_start_query(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
@@ -27,7 +26,7 @@ class TestAthena(TestCase):
             },
         )
 
-    @mock.patch("dengbase.aws.athena.boto3.client")
+    @mock.patch("boto3.client")
     def test_ret_query_execution(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client
@@ -36,7 +35,7 @@ class TestAthena(TestCase):
 
         mock_client.get_query_execution.called_once_with(QueryExecutionId="query_execution_id")
 
-    @mock.patch("dengbase.aws.athena.boto3.client")
+    @mock.patch("boto3.client")
     def test_ret_next_query_result(self, mock_aws_client):
         mock_client = mock.MagicMock()
         mock_aws_client.return_value = mock_client

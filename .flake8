@@ -1,3 +1,8 @@
 [flake8]
-max-line-length = 89
+max-line-length = 100
+# E203 is not PEP 8 compliant, black ignores it and we do too as we use black to format
+# our code.
+extend-ignore = E203
 exclude = .venv/*
+per-file-ignores =
+    tests/resources/asana/__init__.py:E501

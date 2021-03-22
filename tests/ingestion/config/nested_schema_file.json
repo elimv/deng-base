@@ -1,0 +1,29 @@
+{
+  "mapping": {
+    "project_dates->id": {
+      "column_name": "project_dates__id",
+      "type": "bigint"
+    },
+    "project_dates->date": {
+      "column_name": "project_dates__date",
+      "type": "string"
+    },
+    "project_dates->name": {
+      "column_name": "project_dates__name",
+      "type": "string"
+    },
+    "schedule_dates:substantial_completion_date": {
+      "column_name": "schedule_dates_substantial_completion_date",
+      "type": "string"
+    },
+    "schedule_dates:finish_variance": {
+      "column_name": "schedule_dates__finish_variance",
+      "type": "string"
+    },
+    "schedule_dates:percentage_complete": {
+      "column_name": "schedule_dates__percentage_complete",
+      "type": "int"
+    }
+  },
+  "col_renamed": []
+}

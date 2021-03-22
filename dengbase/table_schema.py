@@ -122,9 +122,11 @@ class TableSchema(object):
         self.convert_postgres_to_snowflake_type()
         sql = Template(
             """
-        create table {% if if_not_exists %}if not exists{% endif %} 
-        {% if database   %}{{database}}.{% endif  %}{{ schema }}.{{ tablename }} ({% for c in columns %}
-            {{ c[0] }} {{ c[1] }}{% if not loop.last %}, {% endif %}{% endfor %}
+        create table {% if if_not_exists %}if not exists{% endif %}
+        {% if database   %}{{database}}.{% endif  %}{{ schema }}.{{ tablename }}
+        ({% for c in columns %}
+            {{ c[0] }} {{ c[1] }}{% if not loop.last %}, {% endif %}
+        {% endfor %}
         )
         """
         ).render(
@@ -153,7 +155,7 @@ class TableSchema(object):
                 is_valid = False
                 reason = "Column length should be 2 (tablename, data type): {}".format(col)
             for datum in col:
-                if not (isinstance(datum, str) or isinstance(datum, unicode)):
+                if not isinstance(datum, str):
                     is_valid = False
                     reason = "Column attributes should all be strings or unicode: column={}".format(
                         col

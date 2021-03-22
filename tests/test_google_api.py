@@ -83,7 +83,7 @@ class TestGoogleApiHook(TestCase):
         new_callable=mock.mock_open,
         read_data=ACCESS_TOKEN,
     )
-    @mock.patch("dengbase.google_api.googleapiclient.discovery.build")
+    @mock.patch("googleapiclient.discovery.build")
     @mock.patch("dengbase.google_api.httplib2.Http")
     def test_ret_service_handler(self, mock_http, mock_build, mock_open):
         http_handler = mock_http()
@@ -253,7 +253,7 @@ class TestGoogleApiHook(TestCase):
 
         self.assertEqual(file_id, None)
 
-    @mock.patch("dengbase.google_api.googleapiclient.http.MediaFileUpload")
+    @mock.patch("googleapiclient.http.MediaFileUpload")
     def test_upload_file_to_drive(self, mock_upload):
         file_metadata = {
             "name": "name",
@@ -285,7 +285,7 @@ class TestGoogleApiHook(TestCase):
 
         mock_service.files.return_value.create.return_value.execute.assert_called_once()
 
-    @mock.patch("dengbase.google_api.googleapiclient.http.MediaIoBaseDownload")
+    @mock.patch("googleapiclient.http.MediaIoBaseDownload")
     def test_download_file_from_drive(self, mock_download):
         mock_service = mock.MagicMock()
 
