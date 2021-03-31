@@ -3,6 +3,7 @@ import pandas as pd
 import sqlalchemy
 from jinja2 import Template
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
+from typing import Any, Dict, Optional, Tuple
 
 from dengbase.base import BaseHook
 
@@ -67,6 +68,80 @@ class PostgresHook(BaseHook):
         except Exception as e:
             self.log.error(e)
             raise e
+
+    def query(
+        self,
+        query: str,
+        query_params: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[Tuple[Any]]:
+        """[]
+
+        Args:
+            query (str): [raw sql]
+            query_params (Optional[Dict[str, Any]], optional): [raw sql params]. Defaults to None.
+
+        Raises:
+            e: [bubbles up exception up the callstack]
+
+        Returns:
+            [type]: [fetched results]
+        """
+
+        # raw connections managed by sqlalchelmy
+        # has no context managers afaik
+        try:
+            conn = self.conn.raw_connection()
+            cur = conn.cursor()
+
+            if query_params:
+                cur.execute(query, query_params)
+            else:
+                cur.execute(query)
+
+            results = cur.fetchall()
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cur.close()
+            conn.close()
+
+        return results
+
+    def fetch_first(self, query: str, query_params: Optional[Dict[str, Any]] = None) -> Any:
+        """[fetches the first item within query results]
+
+        Args:
+            query (str): [raw sql]
+            query_params (Optional[Dict[str, Any]], optional): [description]. Defaults to None.
+
+        Raises:
+            e: [bubbles up exception up the callstack]
+
+        Returns:
+            Any: [first result returned by the query]
+        """
+
+        # raw connections managed by sqlalchelmy
+        # has no context managers afaik
+        try:
+            conn = self.conn.raw_connection()
+            cur = conn.cursor()
+
+            if query_params:
+                cur.execute(query, query_params)
+            else:
+                cur.execute(query)
+
+            results = cur.fetchone()
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cur.close()
+            conn.close()
+
+        return results[0]
 
     def copy_expert(self, sql, filename, open=open):
         """

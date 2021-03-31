@@ -231,3 +231,72 @@ class TestPatchedPostgresHook(TestCase):
     def test_dipose(self):
         self.hook.dispose()
         self.engine.dispose.assert_called_once()
+
+    def test_query_successful_with_params(self):
+        sql = "sql"
+        query_params = {"param_1": 1, "param_2": 2}
+        self.hook.query(query=sql, query_params=query_params)
+
+        assert self.conn.close.call_count == 1
+        assert self.cur.close.call_count == 1
+        assert self.cur.fetchall.call_count == 1
+
+        self.cur.execute.assert_called_once_with(sql, query_params)
+
+    def test_query_successful_without_params(self):
+        sql = "sql"
+        self.hook.query(query=sql)
+
+        assert self.conn.close.call_count == 1
+        assert self.cur.close.call_count == 1
+        assert self.cur.fetchall.call_count == 1
+
+        self.cur.execute.assert_called_once_with(sql)
+
+    def test_fetch_first_successful_with_params(self):
+        sql = "sql"
+        query_params = {"param_1": 1, "param_2": 2}
+        self.hook.query(query=sql, query_params=query_params)
+
+        assert self.conn.close.call_count == 1
+        assert self.cur.close.call_count == 1
+        assert self.cur.fetchall.call_count == 1
+
+        self.cur.execute.assert_called_once_with(sql, query_params)
+
+    def test_fetch_first_successful_without_params(self):
+        sql = "sql"
+        self.cur.fetchone.return_value = ("ix_0", "ix_1", "ix_2")
+        result = self.hook.fetch_first(query=sql)
+
+        assert result == "ix_0"
+
+        assert self.conn.close.call_count == 1
+        assert self.cur.close.call_count == 1
+        assert self.cur.fetchone.call_count == 1
+
+        self.cur.execute.assert_called_once_with(sql)
+
+    def test_query_error(self):
+        self.cur.execute.side_effect = ProgrammingError
+
+        sql = "sql"
+
+        with self.assertRaises(ProgrammingError):
+            self.hook.query(sql)
+
+        assert self.conn.close.call_count == 1
+        assert self.cur.close.call_count == 1
+        assert self.conn.rollback.call_count == 1
+
+    def test_fetch_first_error(self):
+        self.cur.execute.side_effect = ProgrammingError
+
+        sql = "sql"
+
+        with self.assertRaises(ProgrammingError):
+            self.hook.query(sql)
+
+        assert self.conn.close.call_count == 1
+        assert self.cur.close.call_count == 1
+        assert self.conn.rollback.call_count == 1
