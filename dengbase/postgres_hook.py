@@ -3,7 +3,7 @@ import pandas as pd
 import sqlalchemy
 from jinja2 import Template
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Optional, Tuple
 
 from dengbase.base import BaseHook
 
@@ -73,7 +73,19 @@ class PostgresHook(BaseHook):
         self,
         query: str,
         query_params: Optional[Dict[str, Any]] = None,
-    ):
+    ) -> Tuple[Tuple[Any]]:
+        """[]
+
+        Args:
+            query (str): [raw sql]
+            query_params (Optional[Dict[str, Any]], optional): [raw sql params]. Defaults to None.
+
+        Raises:
+            e: [bubbles up exception up the callstack]
+
+        Returns:
+            [type]: [fetched results]
+        """
 
         # raw connections managed by sqlalchelmy
         # has no context managers afaik
@@ -96,9 +108,19 @@ class PostgresHook(BaseHook):
 
         return results
 
-    def fetch_one(
-        self, query: str, query_params: Optional[Dict[str, Any]] = None
-    ) -> Union[str, int, bool]:
+    def fetch_one(self, query: str, query_params: Optional[Dict[str, Any]] = None) -> Any:
+        """[fetches the first item within query results]
+
+        Args:
+            query (str): [raw sql]
+            query_params (Optional[Dict[str, Any]], optional): [description]. Defaults to None.
+
+        Raises:
+            e: [bubbles up exception up the callstack]
+
+        Returns:
+            Any: [first result returned by the query]
+        """
 
         # raw connections managed by sqlalchelmy
         # has no context managers afaik
