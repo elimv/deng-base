@@ -253,7 +253,7 @@ class TestPatchedPostgresHook(TestCase):
 
         self.cur.execute.assert_called_once_with(sql)
 
-    def test_fetch_one_successful_with_params(self):
+    def test_fetch_first_successful_with_params(self):
         sql = "sql"
         query_params = {"param_1": 1, "param_2": 2}
         self.hook.query(query=sql, query_params=query_params)
@@ -264,9 +264,9 @@ class TestPatchedPostgresHook(TestCase):
 
         self.cur.execute.assert_called_once_with(sql, query_params)
 
-    def test_fetch_one_successful_without_params(self):
+    def test_fetch_first_successful_without_params(self):
         sql = "sql"
-        self.hook.fetch_one(query=sql)
+        self.hook.fetch_first(query=sql)
 
         assert self.conn.close.call_count == 1
         assert self.cur.close.call_count == 1
@@ -286,7 +286,7 @@ class TestPatchedPostgresHook(TestCase):
         assert self.cur.close.call_count == 1
         assert self.conn.rollback.call_count == 1
 
-    def test_fetch_one_error(self):
+    def test_fetch_first_error(self):
         self.cur.execute.side_effect = ProgrammingError
 
         sql = "sql"

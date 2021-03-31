@@ -108,7 +108,7 @@ class PostgresHook(BaseHook):
 
         return results
 
-    def fetch_one(self, query: str, query_params: Optional[Dict[str, Any]] = None) -> Any:
+    def fetch_first(self, query: str, query_params: Optional[Dict[str, Any]] = None) -> Any:
         """[fetches the first item within query results]
 
         Args:
