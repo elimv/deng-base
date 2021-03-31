@@ -266,7 +266,10 @@ class TestPatchedPostgresHook(TestCase):
 
     def test_fetch_first_successful_without_params(self):
         sql = "sql"
-        self.hook.fetch_first(query=sql)
+        self.cur.fetchone.return_value = ("ix_0", "ix_1", "ix_2")
+        result = self.hook.fetch_first(query=sql)
+
+        assert result == "ix_0"
 
         assert self.conn.close.call_count == 1
         assert self.cur.close.call_count == 1
