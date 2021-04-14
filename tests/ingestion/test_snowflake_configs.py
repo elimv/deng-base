@@ -83,7 +83,7 @@ def test_snowflake_target(snowflake_target_config):
 
 
 def test_snowflake_config_invalid_type_raises_error(snowflake_source_config_with_raw_sql):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"Got endpoint_type .*"):
         SnowflakeConfig(
             name="name",
             config=snowflake_source_config_with_raw_sql,
@@ -92,7 +92,7 @@ def test_snowflake_config_invalid_type_raises_error(snowflake_source_config_with
 
 
 def test_snowflake_target_missing_config_parameters(snowflake_source_config_with_raw_sql):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".* must exist in the configuration.*"):
         SnowflakeConfig(
             name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="target"
         )
