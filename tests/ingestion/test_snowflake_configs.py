@@ -2,19 +2,22 @@ import pytest
 
 from dengbase.ingestion.snowflake_endpoint import SnowflakeConfig
 
-SQL_QUERY = "select column from table"
+
+@pytest.fixture
+def sql_query():
+    return "select column from table"
 
 
 @pytest.fixture
-def snowflake_source_config_with_raw_sql():
-    return {"source": {"query": SQL_QUERY, "delimiter": "|"}}
+def snowflake_source_config_with_raw_sql(sql_query):
+    return {"source": {"query": sql_query, "delimiter": "|"}}
 
 
 @pytest.fixture
-def snowflake_source_config_with_sql_file(tmp_path):
+def snowflake_source_config_with_sql_file(tmp_path, sql_query):
 
     query_path = tmp_path / "sql_query.sql"
-    query_path.write_text(SQL_QUERY)
+    query_path.write_text(sql_query)
 
     return {"source": {"query": query_path.as_posix(), "delimiter": "|"}}
 
@@ -32,23 +35,15 @@ def snowflake_target_config():
     }
 
 
-def test_snowflake_config_read_sql_file(
-    snowflake_source_config_with_raw_sql,
-    snowflake_source_config_with_sql_file,
-):
-    snowflake_config_with_raw_sql = SnowflakeConfig(
-        name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="source"
-    )
-
+def test_snowflake_config_read_sql_file(snowflake_source_config_with_sql_file, sql_query):
     snowflake_config_with_sql_file = SnowflakeConfig(
         name="name", config=snowflake_source_config_with_sql_file, endpoint_type="source"
     )
 
-    assert snowflake_config_with_raw_sql.query == snowflake_config_with_sql_file.query
-    assert snowflake_config_with_sql_file._properties["query"].endswith(".sql")
+    assert snowflake_config_with_sql_file.query == sql_query
 
 
-def test_snowflake_source(snowflake_source_config_with_raw_sql):
+def test_snowflake_source(snowflake_source_config_with_raw_sql, sql_query):
     snowflake_config = SnowflakeConfig(
         name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="source"
     )
@@ -56,14 +51,12 @@ def test_snowflake_source(snowflake_source_config_with_raw_sql):
     assert snowflake_config.name == "name"
     assert snowflake_config._type == "source"
 
-    assert snowflake_config.query == SQL_QUERY
+    assert snowflake_config.query == sql_query
     assert snowflake_config.delimiter == "|"
 
-    with pytest.raises(KeyError):
-        snowflake_config.schema
-        snowflake_config.format
-        snowflake_config.format_options
-        snowflake_config.table_name
+    for attr in ["schema", "format", "format_options", "table_name"]:
+        with pytest.raises(KeyError):
+            getattr(snowflake_config, attr)
 
     assert snowflake_config.schema_file is None
 
