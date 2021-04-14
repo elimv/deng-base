@@ -14,7 +14,7 @@ file_abs_dir = pathlib.Path(__file__).parent.absolute()
 
 
 @pytest.fixture
-def prepare(mocker, aws_environment_variables):
+def prepare(mocker, snowflake_environment_variables):
     mocker.patch("dengbase.ingestion.gsheet_endpoint.GsheetEndPoint.set_up")
     mocker.patch.object(
         dengbase.ingestion.gsheet_endpoint.GsheetEndPoint,
