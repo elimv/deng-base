@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any, Dict
 
 
@@ -9,6 +10,7 @@ class SnowflakeConfig:
 
         if endpoint_type == "source":
             self._required = {"query", "delimiter"}
+            self._optional = {}
         elif endpoint_type == "target":
             self._required = {"schema", "table_name", "format", "format_options"}
             self._optional = {"schema_file"}
@@ -52,15 +54,22 @@ class SnowflakeConfig:
 
     @property
     def schema_file(self):
-        return self._properties["schema_file"] if "schema_file" in self._properties else None
+        return self._properties.get("schema_file")
 
     @property
-    def query(self):
-        return self._properties["query"] if "query" in self._properties else None
+    def query(self) -> str:
+        try:
+            query = self._properties["query"]
+        except KeyError:
+            raise
+        else:
+            if query.endswith(".sql"):
+                query = Path(query).read_text()
+        return query
 
     @property
     def delimiter(self):
-        return self._properties["delimiter"] if "delimiter" in self._properties else None
+        return self._properties.get("delimiter")
 
     def validate(self):
         pass

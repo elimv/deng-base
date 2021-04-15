@@ -1,0 +1,98 @@
+import pytest
+
+from dengbase.ingestion.snowflake_endpoint import SnowflakeConfig
+
+
+@pytest.fixture
+def sql_query():
+    return "select column from table"
+
+
+@pytest.fixture
+def snowflake_source_config_with_raw_sql(sql_query):
+    return {"source": {"query": sql_query, "delimiter": "|"}}
+
+
+@pytest.fixture
+def snowflake_source_config_with_sql_file(tmp_path, sql_query):
+
+    query_path = tmp_path / "sql_query.sql"
+    query_path.write_text(sql_query)
+
+    return {"source": {"query": query_path.as_posix(), "delimiter": "|"}}
+
+
+@pytest.fixture
+def snowflake_target_config():
+    return {
+        "target": {
+            "schema": "schema",
+            "table_name": "table_name",
+            "format": "format",
+            "format_options": "format_options",
+            "schema_file": "schema_file",
+        }
+    }
+
+
+def test_snowflake_config_read_sql_file(snowflake_source_config_with_sql_file, sql_query):
+    snowflake_config_with_sql_file = SnowflakeConfig(
+        name="name", config=snowflake_source_config_with_sql_file, endpoint_type="source"
+    )
+
+    assert snowflake_config_with_sql_file.query == sql_query
+
+
+def test_snowflake_source(snowflake_source_config_with_raw_sql, sql_query):
+    snowflake_config = SnowflakeConfig(
+        name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="source"
+    )
+
+    assert snowflake_config.name == "name"
+    assert snowflake_config._type == "source"
+
+    assert snowflake_config.query == sql_query
+    assert snowflake_config.delimiter == "|"
+
+    for attr in ["schema", "format", "format_options", "table_name"]:
+        with pytest.raises(KeyError):
+            getattr(snowflake_config, attr)
+
+    assert snowflake_config.schema_file is None
+
+
+def test_snowflake_target(snowflake_target_config):
+    snowflake_config = SnowflakeConfig(
+        name="name", config=snowflake_target_config, endpoint_type="target"
+    )
+
+    assert snowflake_config.name == "name"
+    assert snowflake_config._type == "target"
+
+    assert snowflake_config.schema == "schema"
+    assert snowflake_config.format == "format"
+    assert snowflake_config.format_options == "format_options"
+    assert snowflake_config.table_name == "table_name"
+
+    assert snowflake_config.schema_file == "schema_file"
+
+    assert snowflake_config.delimiter is None
+
+    with pytest.raises(KeyError):
+        snowflake_config.query
+
+
+def test_snowflake_config_invalid_type_raises_error(snowflake_source_config_with_raw_sql):
+    with pytest.raises(ValueError, match=r"Got endpoint_type .*"):
+        SnowflakeConfig(
+            name="name",
+            config=snowflake_source_config_with_raw_sql,
+            endpoint_type="neither-source-nor-target",
+        )
+
+
+def test_snowflake_target_missing_config_parameters(snowflake_source_config_with_raw_sql):
+    with pytest.raises(ValueError, match=".* must exist in the configuration.*"):
+        SnowflakeConfig(
+            name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="target"
+        )

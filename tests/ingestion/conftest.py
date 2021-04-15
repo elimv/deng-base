@@ -12,6 +12,7 @@ from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.handler.csv_handler import CsvHandler
 from dengbase.ingestion.handler.glue_crawler import GlueCrawler
 from dengbase.ingestion.handler.json_handler import JsonHandler
+from dengbase.ingestion.pipeline import PipelineExecutionAttribute
 
 file_abs_dir = pathlib.Path(__file__).parent.absolute()
 
@@ -333,12 +334,7 @@ def mocked_glue_crawler(monkeypatch, mocker):
 
 
 @pytest.fixture
-def s3_connection(monkeypatch):
-    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-key")
-    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
-    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
-    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
-
+def s3_connection(aws_environment_variables):
     with moto.mock_s3():
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket="sonder-datalake-prod")
@@ -346,3 +342,34 @@ def s3_connection(monkeypatch):
         hook = S3Hook()
 
         yield hook
+
+
+@pytest.fixture(autouse=True)
+def snowflake_environment_variables(monkeypatch):
+    monkeypatch.setenv("SNOWFLAKE_USER", "test-snowflake-user")
+    monkeypatch.setenv("SNOWFLAKE_PASSWORD", "test-snowflake-password")
+    monkeypatch.setenv("SNOWFLAKE_ACCOUNT", "test-snowflake-account")
+
+
+@pytest.fixture(autouse=True)
+def aws_environment_variables(monkeypatch):
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret")
+    monkeypatch.setenv("AWS_SESSION_TOKEN", "test-token")
+    monkeypatch.setenv("AWS_DEFAULT_REGION", "us-east-1")
+
+
+@pytest.fixture
+def pipeline_attribute(tmp_path):
+    uuid = "uuid"
+    utc_now = datetime(2000, 1, 2, 3, 4, 5, 6)
+    env = "env"
+    config_file_abs_dir = tmp_path / "config_file_abs_path"
+
+    config_file_abs_dir.mkdir()
+
+    return PipelineExecutionAttribute(
+        utc_now=utc_now,
+        config_file_abs_dir=config_file_abs_dir.as_posix(),
+        environment=env,
+        uuid=uuid,
+    )
