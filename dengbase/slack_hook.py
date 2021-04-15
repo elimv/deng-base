@@ -11,7 +11,12 @@ class SlackHook(BaseHook):
         super().__init__(context=context)
 
         self.token = token
-        self.extra_client_args = extra_client_args if extra_client_args else {}
+
+        if extra_client_args is None:
+            self.extra_client_args = {}
+        else:
+            self.extra_client_args = extra_client_args
+
         self._client: Optional[WebClient] = None
 
     @property
