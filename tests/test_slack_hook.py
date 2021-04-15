@@ -20,7 +20,12 @@ class TestSlackHook(unittest.TestCase):
     @mock.patch("dengbase.slack_hook.WebClient")
     def test_client_is_set(self, mocked_webclient):
         hook = SlackHook(token=TOKEN)
-        hook.client
+
+        # we test that client has been set only once
+        # despite multiple calls
+
+        for _ in range(5):
+            hook.client
 
         mocked_webclient.assert_called_once_with(token=TOKEN)
 
