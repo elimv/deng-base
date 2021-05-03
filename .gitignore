@@ -34,3 +34,4 @@ build/docker.run.local.env
 .elasticbeanstalk/*
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
+!tests/live_integration/data/testnotebook.ipynb

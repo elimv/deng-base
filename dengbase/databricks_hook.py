@@ -1,7 +1,12 @@
+import base64
+import json
+import os
+import pprint
 import requests
 from requests import exceptions as requests_exceptions
 from requests.auth import AuthBase
 from time import sleep
+from typing import Any, Callable, Dict, Union
 from urllib.parse import urlparse
 
 from dengbase.base import BaseHook
@@ -14,6 +19,17 @@ RUN_NOW_ENDPOINT = ("POST", "api/2.0/jobs/run-now")
 SUBMIT_RUN_ENDPOINT = ("POST", "api/2.0/jobs/runs/submit")
 GET_RUN_ENDPOINT = ("GET", "api/2.0/jobs/runs/get")
 CANCEL_RUN_ENDPOINT = ("POST", "api/2.0/jobs/runs/cancel")
+CREATE_FILE_STREAM = ("POST", "api/2.0/dbfs/create")
+ADD_DATA_BLOCK = ("POST", "api/2.0/dbfs/add-block")
+CLOSE_FILE_STREAM = ("POST", "api/2.0/dbfs/close")
+READ_FILE_CONTENTS = ("GET", "api/2.0/dbfs/read")
+NOTEBOOK_IMPORT = ("POST", "api/2.0/workspace/import")
+NOTEBOOK_EXPORT = ("GET", "api/2.0/workspace/export")
+
+request_func_map: Dict[str, Callable[..., requests.Response]] = {
+    "POST": requests.post,
+    "GET": requests.get,
+}
 
 
 class RunState:
@@ -88,10 +104,16 @@ class DatabricksHook(BaseHook):
         self.retry_limit = retry_limit
         self.retry_delay = retry_delay
 
-        self.databricks_login = databricks_login
-        self.databricks_password = databricks_password
-        self.databricks_token = databricks_token
-        self.databricks_host = databricks_host
+        if databricks_token:
+            self.log.info("Using token auth.")
+            self.auth = _TokenAuth(databricks_token)
+            self.host = self._parse_host(databricks_host)
+        else:
+            self.log.info("Using basic auth.")
+            self.auth = (databricks_login, databricks_password)
+            self.host = databricks_host
+
+        self.current_file_dir = os.path.join(os.path.dirname(__file__))
 
     @staticmethod
     def _parse_host(host):
@@ -137,42 +159,30 @@ class DatabricksHook(BaseHook):
                 self.log.info("Sleeping for 60 seconds.")
                 sleep(60)
 
-    def _do_api_call(self, endpoint_info, json):
+    def _do_api_call(self, endpoint_info, json_data: Dict[str, Any]):
         """
-        Utility function to perform an API call with retries
+        Helper function to perform API call with retries
         :param endpoint_info: Tuple of method and endpoint
-        :type endpoint_info: tuple[string, string]
-        :param json: Parameters for this API call.
-        :type json: dict
+        :param json_data: tuple[string, string]
         :return: If the api call returns a OK status code,
-            this function returns the response in JSON. Otherwise,
+            this function returns the response as a dict. Otherwise,
             we throw an Exception.
-        :rtype: dict
         """
+
         method, endpoint = endpoint_info
 
-        if self.databricks_token:
-            self.log.info("Using token auth. ")
-            auth = _TokenAuth(self.databricks_token)
-            host = self._parse_host(self.databricks_host)
-        else:
-            self.log.info("Using basic auth. ")
-            auth = (self.databricks_login, self.databricks_password)
-            host = self.databricks_host
+        url = "https://{host}/{endpoint}".format(
+            host=self._parse_host(self.host), endpoint=endpoint
+        )
 
-        url = "https://{host}/{endpoint}".format(host=self._parse_host(host), endpoint=endpoint)
-
-        if method == "GET":
-            request_func = requests.get
-        elif method == "POST":
-            request_func = requests.post
-        else:
-            raise Exception("Unexpected HTTP Method: " + method)
+        request_func = request_func_map[method]
 
         attempt_num = 1
         while True:
             try:
-                response = request_func(url, json=json, auth=auth, timeout=self.timeout_seconds)
+                response = request_func(
+                    url, json=json_data, auth=self.auth, timeout=self.timeout_seconds
+                )
                 response.raise_for_status()
                 return response.json()
             except requests_exceptions.RequestException as e:
@@ -183,7 +193,7 @@ class DatabricksHook(BaseHook):
                         "Response: {0}, Status Code: {1}".format(
                             e.response.content, e.response.status_code
                         )
-                    )
+                    ) from e
 
                 self._log_request_error(attempt_num, e)
 
@@ -204,29 +214,220 @@ class DatabricksHook(BaseHook):
             error,
         )
 
-    def run_now(self, json):
+    def run_now(self, json_data) -> int:
         """
-        Utility function to call the ``api/2.0/jobs/run-now`` endpoint.
-        :param json: The data used in the body of the request to the ``run-now`` endpoint.
-        :type json: dict
+        Utility function to call the "api/2.0/jobs/run-now" endpoint. This call blocks until the
+        job is finished
+
+        :param json_data: The data used in the body of the request to the "run-now" endpoint.
+
         :return: the run_id as a string
-        :rtype: str
         """
-        response = self._do_api_call(RUN_NOW_ENDPOINT, json)
+        response = self._do_api_call(RUN_NOW_ENDPOINT, json_data)
         run_id = response["run_id"]
         self._handle_databricks_operator_execution(run_id)
         return run_id
 
-    def submit_run(self, json):
+    def _submit_run(self, json_data: Dict[str, Any], asynchronous=False) -> int:
+
+        response = self._do_api_call(SUBMIT_RUN_ENDPOINT, json_data)
+        run_id = response["run_id"]
+
+        if not asynchronous:
+            self._handle_databricks_operator_execution(run_id)
+
+        return run_id
+
+    def import_notebook(
+        self, local_notebook_path: str, databricks_path: str, overwrite=False
+    ) -> str:
         """
-        Utility function to call the ``api/2.0/jobs/runs/submit`` endpoint.
-        :param json: The data used in the body of the request to the ``submit`` endpoint.
-        :type json: dict
-        :return: the run_id as a string
-        :rtype: str
+        Imports a local notebook to specified location on Databricks.
+
+        :param local_notebook_path: absolute path of the local notebook
+        :param databricks_path: the path on Databricks for the notebook
+        :param overwrite: True if overwrite the existing one, False otherwise
+        :return: the path of the notebook on databricks
         """
-        response = self._do_api_call(SUBMIT_RUN_ENDPOINT, json)
-        return response["run_id"]
+
+        json_data: Dict[str, Any] = {
+            "path": databricks_path,
+            "format": "JUPYTER",
+            "overwrite": overwrite,
+        }
+
+        # open local notebook file and upload
+        with open(local_notebook_path, "rb") as f:
+            contents = f.read()
+
+        data = base64.standard_b64encode(contents)
+        json_data["content"] = data
+        self._do_api_call(NOTEBOOK_IMPORT, json_data)
+
+        return databricks_path
+
+    def export_notebook(self, databricks_path: str) -> bytes:
+        """
+        Export a Databricks notebook as bytes. Note Databricks only supports download of notebooks
+        less than 10MB in size. This function does not support direct download.
+
+        :param databricks_path: Path on Databricks
+        :return: notebook contents
+        """
+
+        json_data: Dict[str, Union[str, bool]] = {
+            "path": databricks_path,
+            "format": "JUPYTER",
+            "direct_download": False,
+        }
+
+        response = self._do_api_call(NOTEBOOK_EXPORT, json_data)
+        file_data = base64.standard_b64decode(response["content"])
+
+        return file_data
+
+    def submit_run(self, file_path: str, cluster_name: str, libs=None, asynchronous=False) -> int:
+        """
+        Submit a local notebook and python file to run on a specific Databricks cluster.
+
+        :param file_path: absolute local file path
+        :param cluster_name: cluster name as specified in the
+            dengbase/conf/databricks_cluster.json file. Note jobs submitted using this function will
+            always start in a new cluster and treated by Databricks as automated workload.
+        :param libs: A list of libraries to be installed on the cluster. If the library is an egg
+            file, then the entire DBFS or S3 uri for the library should be specified. Otherwise it's
+            assumed to be a pypi package from the default pip index. Pypi package name can include
+            version as well like simplejson==3.8.0
+        :param asynchronous: True if the function returns immediately, False if it's blocking and
+            waiting until the job is finished.
+        :return: the job id created by Databricks.
+        """
+
+        if libs is None:
+            libs = []
+        json_data: Dict[str, Any] = {}
+        file_base_name = os.path.basename(file_path)
+        json_data["run_name"] = file_base_name.split(".")[0]
+        config_file_path = os.path.join(self.current_file_dir, "../conf/databricks_cluster.json")
+
+        with open(config_file_path, "r") as f:
+            cluster_config = json.load(f)
+
+        if cluster_name not in cluster_config:
+            raise ValueError(f"{cluster_name} doesn't exist in the deng-base cluster config file.")
+
+        json_data["new_cluster"] = cluster_config[cluster_name]["definition"]
+
+        libraries = []
+        if libs:
+            for lib_name in libs:
+                item: Dict[str, Union[str, Dict[str, str]]] = {}
+                if lib_name.endswith(".egg"):
+                    item["egg"] = lib_name
+                else:
+                    item["pypi"] = {"package": lib_name}
+                libraries.append(item)
+
+            json_data["libraries"] = libraries
+
+        if file_path.endswith(".py"):
+            file_path_on_databricks = self.upload_file(
+                file_path, f"dbfs:/FileStore/uploaded/{file_base_name}", overwrite=True
+            )
+            json_data["spark_python_task"] = {"python_file": file_path_on_databricks}
+        elif file_path.endswith(".ipynb"):
+            file_path_on_databricks = self.import_notebook(
+                file_path, f"/production_jobs/uploaded/{json_data['run_name']}", overwrite=True
+            )
+            json_data["notebook_task"] = {"notebook_path": file_path_on_databricks}
+        else:
+            raise ValueError("Only python source code or python jupyter notebooks are supported")
+
+        self.logger.info(
+            f"json_data sent to databricks for submit run = " f"{pprint.pformat(json_data)}"
+        )
+        return self._submit_run(json_data, asynchronous)
+
+    def upload_file(self, file_name: str, remote_path: str = None, overwrite: bool = False) -> str:
+        """
+        Upload a local file on Databricks dbfs to the location specified by remote_path.  More
+        about the Databricks dbfs util can be found  `here`_. This
+        method uploads 1MB chunk of data at a time and is suitable for uploading big files (data,
+        etc) into Databricks.  If you want the file to be accessible (downloadable) via browser,
+        make sure to start the remote_path with "/FileStore". For example, if you upload the file
+        /FileStore/etl/get_data_from_sf.py, the same file can be downloaded via
+        https://dbc-e73e91a3-52bb.cloud.databricks.com/files/etl/get_data_from_sf.py
+
+        :param file_name: local absolute file path to be uploaded to Databricks
+        :param remote_path: remote location on data bricks for the file. If not specified,
+            the remote file name is under /temp, with the same base name as the local file name.
+            For example, if the local file name is /user/jane/data/etl.py, then the remote path
+            is /temp/etl.py if this parameter is not specified.
+        :param overwrite: True if any existing file will be overwritten in the remote location. If
+            it's set to False and the same file already exists, an exception
+            RESOURCE_ALREADY_EXISTS is raised by Databricks.
+        :return: the path of the file on Databricks
+
+        .. _here: https://docs.databricks.com/data/databricks-file-system.html
+        """
+
+        if not remote_path:
+            base_file_name = os.path.basename(file_name)
+            remote_path = f"/temp/{base_file_name}"
+
+        create_response = self._do_api_call(
+            CREATE_FILE_STREAM, {"path": remote_path, "overwrite": overwrite}
+        )
+        file_handle = create_response["handle"]
+
+        with open(file_name, "rb") as f:
+            while True:
+                # A block can be at most 1 MB
+                block = f.read(1 << 20)
+                if not block:
+                    break
+                data = base64.standard_b64encode(block)
+                self._do_api_call(ADD_DATA_BLOCK, {"handle": file_handle, "data": data})
+
+        self._do_api_call(CLOSE_FILE_STREAM, {"handle": file_handle})
+
+        return remote_path
+
+    def read_file(self, file_path: str, chunk: int = -1) -> bytes:
+        """
+        Reads file content from location specified by file_path on Databricks. If the file does
+        not exist, this call throws an exception with RESOURCE_DOES_NOT_EXIST. If the path is a
+        directory, the read length is negative, or if the offset is negative,
+        this call throws an exception with INVALID_PARAMETER_VALUE.
+
+        :param file_path: Path to file on Databricks
+        :param chunk: number of bytes each time it reads. If not specified, or -1, it reads 1MB of
+            data at a time
+        :return: The entire file contents in bytes
+        """
+
+        # read 1MB at a time
+        if chunk == -1:
+            chunk = 1 << 20
+
+        offset, bytes_read = 0, 0
+
+        ret = b""
+
+        while True:
+            file_data = self._do_api_call(
+                READ_FILE_CONTENTS,
+                {"path": file_path, "offset": offset, "length": chunk},
+            )
+
+            bytes_read = file_data["bytes_read"]
+            offset += bytes_read
+            ret += base64.standard_b64decode(file_data["data"])
+
+            if bytes_read < chunk:
+                break
+
+        return ret
 
     def get_run_page_url(self, run_id: str) -> str:
         """
@@ -234,8 +435,8 @@ class DatabricksHook(BaseHook):
         :param run_id: id of the run
         :return: URL of the run page
         """
-        json = {"run_id": run_id}
-        response = self._do_api_call(GET_RUN_ENDPOINT, json)
+        json_data = {"run_id": run_id}
+        response = self._do_api_call(GET_RUN_ENDPOINT, json_data)
         return response["run_page_url"]
 
     def get_run_state(self, run_id: str) -> RunState:
@@ -244,8 +445,8 @@ class DatabricksHook(BaseHook):
         :param run_id: id of the run
         :return: state of the run
         """
-        json = {"run_id": run_id}
-        response = self._do_api_call(GET_RUN_ENDPOINT, json)
+        json_data = {"run_id": run_id}
+        response = self._do_api_call(GET_RUN_ENDPOINT, json_data)
         state = response["state"]
         life_cycle_state = state["life_cycle_state"]
         # result_state may not be in the state if not terminal
@@ -258,29 +459,29 @@ class DatabricksHook(BaseHook):
         Cancels the run.
         :param run_id: id of the run
         """
-        json = {"run_id": run_id}
-        self._do_api_call(CANCEL_RUN_ENDPOINT, json)
+        json_data = {"run_id": run_id}
+        self._do_api_call(CANCEL_RUN_ENDPOINT, json_data)
 
-    def restart_cluster(self, json: dict) -> None:
+    def restart_cluster(self, json_data: dict) -> None:
         """
         Restarts the cluster.
-        :param json: json dictionary containing cluster specification.
+        :param json_data: data dictionary containing cluster specification.
         """
-        self._do_api_call(RESTART_CLUSTER_ENDPOINT, json)
+        self._do_api_call(RESTART_CLUSTER_ENDPOINT, json_data)
 
-    def start_cluster(self, json: dict) -> None:
+    def start_cluster(self, json_data: dict) -> None:
         """
         Starts the cluster.
-        :param json: json dictionary containing cluster specification.
+        :param json_data: data dictionary containing cluster specification.
         """
-        self._do_api_call(START_CLUSTER_ENDPOINT, json)
+        self._do_api_call(START_CLUSTER_ENDPOINT, json_data)
 
-    def terminate_cluster(self, json: dict) -> None:
+    def terminate_cluster(self, json_data: dict) -> None:
         """
         Terminates the cluster.
-        :param json: json dictionary containing cluster specification.
+        :param json_data: data dictionary containing cluster specification.
         """
-        self._do_api_call(TERMINATE_CLUSTER_ENDPOINT, json)
+        self._do_api_call(TERMINATE_CLUSTER_ENDPOINT, json_data)
 
 
 def _retryable_error(exception):

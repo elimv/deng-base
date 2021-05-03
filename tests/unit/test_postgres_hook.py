@@ -12,7 +12,7 @@ PG2_ERRORS = (
     ProgrammingError,
 )
 
-BASE_CONFIG = {}
+# BASE_CONFIG = {}
 
 
 class TestPostgresHook(TestCase):

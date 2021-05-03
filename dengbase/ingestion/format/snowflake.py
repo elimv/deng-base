@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Set
 
 
 class SnowflakeConfig:
@@ -10,7 +10,7 @@ class SnowflakeConfig:
 
         if endpoint_type == "source":
             self._required = {"query", "delimiter"}
-            self._optional = {}
+            self._optional: Set[str] = set()
         elif endpoint_type == "target":
             self._required = {"schema", "table_name", "format", "format_options"}
             self._optional = {"schema_file"}
