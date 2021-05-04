@@ -10,7 +10,7 @@ from unittest import TestCase
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import PipelineExecutionAttribute
 from dengbase.ingestion.s3_endpoint import S3EndPoint
-from tests.ingestion.dummy_end_point import DummyTarget
+from tests.unit.ingestion.dummy_end_point import DummyTarget
 
 
 class TestS3EndPoint(TestCase):
