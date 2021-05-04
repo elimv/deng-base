@@ -1,6 +1,6 @@
 # import os
 import os
-
+from typing import Optional
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.sonder_snowflake import SonderSnowflake
 
@@ -32,25 +32,17 @@ def getAwsFromFile():
 
 
 def get_s3():
-    # check the env variable first. If env var is None, check the credential file
-    aws_access_key_id = os.getenv("AWS_ACCESS_KEY_ID")
-    aws_secret_access_key = os.getenv("AWS_SECRET_ACCESS_KEY")
-
-    if aws_access_key_id is None:
-        aws_access_key_id, aws_secret_access_key, aws_session_token = getAwsFromFile()
-
-    return S3Hook(
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
-        aws_session_token=aws_session_token,
-    )
+    return S3Hook()
 
 
-def get_snowflake(database=os.getenv("DATABASE")):
+def get_snowflake(database: Optional[str] = None):
     return SonderSnowflake(
-        user=os.getenv("SNOWFLAKE_USER"),
-        password=os.getenv("SNOWFLAKE_PASSWORD"),
-        database=database,
+        user=os.environ.get("SNOWFLAKE_USER"),
+        password=os.environ.get("SNOWFLAKE_PASSWORD"),
+        role=os.environ.get("SNOWFLAKE_ROLE", "DATA"),
+        database=os.environ.get("SNOWFLAKE_DATABASE", database),
+        warehouse=os.environ.get("SNOWFLAKE_WAREHOUSE", "DATA"),
+        account=os.environ.get("SNOWFLAKE_ACCOUNT", "yq44389.us-east-1"),
     )
 
 
