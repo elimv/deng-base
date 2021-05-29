@@ -65,23 +65,32 @@ class SonderSnowflake(BaseHook):
         if self._cs is None:
             cs = self.ctx.cursor()
             self._cs = cs
+        elif self._cs.is_closed():
+            cs = self.ctx.cursor()
+            self._cs = cs
         else:
             cs = self._cs
         return cs
 
+    def _get_new_connection(self):
+        return snowflake.connector.connect(
+            user=self.user,
+            password=self.password,
+            account=self.account,
+            role=self.role,
+            warehouse=self.warehouse,
+            database=self.database,
+            schema=self.schema,
+            autocommit=True,
+        )
+
     @property
     def ctx(self):
         if self._ctx is None:
-            ctx = snowflake.connector.connect(
-                user=self.user,
-                password=self.password,
-                account=self.account,
-                role=self.role,
-                warehouse=self.warehouse,
-                database=self.database,
-                schema=self.schema,
-                autocommit=True,
-            )
+            ctx = self._get_new_connection()
+            self._ctx = ctx
+        elif self._ctx.is_closed():
+            ctx = self._get_new_connection()
             self._ctx = ctx
         else:
             ctx = self._ctx
