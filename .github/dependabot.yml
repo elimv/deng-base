@@ -1,0 +1,14 @@
+version: 2
+updates:
+- package-ecosystem: pip
+  directory: "/"
+  schedule:
+    interval: daily
+    time: "13:00"
+  pull-request-branch-name:
+    separator: "-"
+  open-pull-requests-limit: 3
+  ignore:
+  - dependency-name: snowflake-connector-python
+    versions:
+    - 2.3.9
