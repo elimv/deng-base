@@ -1,4 +1,11 @@
 version: 2
+registries:
+  python-sonder-nexus:
+    type: python-index
+    url: https://nexus.infra.sndr.to/repository/sonder-python/
+    username: python_user
+    password: ${{secrets.SONDER_NEXUS_PYTHON_REPOSITORY_PASSWORD}}
+    replaces-base: false
 updates:
 - package-ecosystem: pip
   directory: "/"
