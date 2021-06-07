@@ -7,7 +7,7 @@ packages = [{ include = "dengbase" }]
 
 [[tool.poetry.source]]
 name = "sonder"
-url = "https://nexus.infra.sndr.to/repository/sonder-python/"
+url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
 
 [tool.poetry.dependencies]
 python = "^3.7.1"
