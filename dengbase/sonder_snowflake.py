@@ -7,7 +7,7 @@ from datetime import datetime
 from jinja2 import Template
 from snowflake.sqlalchemy import URL
 from textwrap import dedent
-from typing import List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from dengbase.base import BaseHook
 
@@ -316,8 +316,19 @@ class SonderSnowflake(BaseHook):
         sql: str,
         params: Optional[Union[List, Tuple]] = None,
         column_name_tolower: bool = False,
-    ):
-        """return all rows as list of dict"""
+    ) -> List[Dict[str, Any]]:
+        """Execute a query and return all rows as list of dictionaries
+
+        :param sql: The SQL command to execute
+        :param params: Any additional query parameters to bind to `sql`,
+            the SQL command being executed
+        :param column_name_tolower: If True, convert all column names to lower case, if not
+            leave the column names as they are returned by Snowflake.
+
+        :return: A list of dictionaries, one for each row in the result set. They keys of
+            the dictionaries are the names of the columns and the values are the values
+            in the database.
+        """
         cur = self.ctx.cursor(snowflake.connector.DictCursor)
         try:
             cur.execute(sql, params=params)
