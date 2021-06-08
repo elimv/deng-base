@@ -52,6 +52,7 @@ flake8 = "^3.8.4"
 pytest-lazy-fixture = "^0.6.3"
 freezegun = "^1.1.0"
 sqlparse = "^0.3.0"
+pytest-snowflake = "^0.1.8"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
