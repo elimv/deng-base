@@ -1,13 +1,13 @@
 [tool.poetry]
 name = "deng-base"
-version = "0.3.6"
+version = "0.3.7"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
 packages = [{ include = "dengbase" }]
 
 [[tool.poetry.source]]
 name = "sonder"
-url = "https://nexus.infra.sndr.to/repository/sonder-python/"
+url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
 
 [tool.poetry.dependencies]
 python = "^3.7.1"
@@ -52,6 +52,7 @@ flake8 = "^3.8.4"
 pytest-lazy-fixture = "^0.6.3"
 freezegun = "^1.1.0"
 sqlparse = "^0.3.0"
+pytest-snowflake = "^0.1.8"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
