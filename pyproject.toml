@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "deng-base"
-version = "0.3.6"
+version = "0.3.7"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
 packages = [{ include = "dengbase" }]
