@@ -70,7 +70,7 @@ workflows:
           context: dockerization
           filters: &publish-package-tag-filters
             tags:
-              only: /^[0-9]+\.[0-9]+\.[0-9]+$/
+              only: /^[0-9]+\.[0-9]+\.[0-9]+?[0-9A-Za-z-]+?$/
       - aws-ecr/build-and-push-image:
           account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
           dockerfile: Dockerfile
