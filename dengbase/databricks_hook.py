@@ -6,7 +6,7 @@ import requests
 from requests import exceptions as requests_exceptions
 from requests.auth import AuthBase
 from time import sleep
-from typing import Any, Callable, Dict, Union
+from typing import Any, Callable, Dict, List, Tuple, Union
 from urllib.parse import urlparse
 
 from dengbase.base import BaseHook
@@ -25,6 +25,8 @@ CLOSE_FILE_STREAM = ("POST", "api/2.0/dbfs/close")
 READ_FILE_CONTENTS = ("GET", "api/2.0/dbfs/read")
 NOTEBOOK_IMPORT = ("POST", "api/2.0/workspace/import")
 NOTEBOOK_EXPORT = ("GET", "api/2.0/workspace/export")
+CLUSTER_LIST = ("GET", "api/2.0/clusters/list")
+GET_CLUSTER = ("GET", "api/2.0/clusters/get")
 
 request_func_map: Dict[str, Callable[..., requests.Response]] = {
     "POST": requests.post,
@@ -286,37 +288,85 @@ class DatabricksHook(BaseHook):
 
         return file_data
 
-    def submit_run(self, file_path: str, cluster_name: str, libs=None, asynchronous=False) -> int:
-        """
-        Submit a local notebook and python file to run on a specific Databricks cluster.
+    def get_cluster_by_id(self, cluster_id: str) -> Dict[str, Any]:
 
-        :param file_path: absolute local file path
-        :param cluster_name: cluster name as specified in the
-            dengbase/conf/databricks_cluster.json file. Note jobs submitted using this function will
-            always start in a new cluster and treated by Databricks as automated workload.
-        :param libs: A list of libraries to be installed on the cluster. If the library is an egg
-            file, then the entire DBFS or S3 uri for the library should be specified. Otherwise it's
-            assumed to be a pypi package from the default pip index. Pypi package name can include
-            version as well like simplejson==3.8.0
-        :param asynchronous: True if the function returns immediately, False if it's blocking and
-            waiting until the job is finished.
-        :return: the job id created by Databricks.
-        """
+        json_data = {"cluster_id": cluster_id}
+        response = self._do_api_call(GET_CLUSTER, json_data)
+        return response
+
+    def get_cluster_by_name(self, cluster_name: str) -> Dict[str, Any]:
+
+        response = self._do_api_call(CLUSTER_LIST, {})
+        for each_cluster in response["clusters"]:
+            if each_cluster["cluster_name"] == cluster_name:
+                return each_cluster
+
+        raise ValueError(f"Cluster with name {cluster_name} doesn't seem to exist on Databricks")
+
+    def list_all_clusters(self) -> Dict[str, str]:
+        response = self._do_api_call(CLUSTER_LIST, {})
+        name_to_id_mapping: Dict[str, str] = {}
+        for each_cluster in response["clusters"]:
+            name_to_id_mapping[each_cluster["cluster_name"]] = each_cluster["cluster_id"]
+
+        return name_to_id_mapping
+
+    def _copy_config(
+        self, source_config: Dict[str, Any], target_config: Dict[str, Any], key: str
+    ) -> Dict[str, Any]:
+
+        if key in source_config:
+            target_config[key] = source_config[key]
+
+        return target_config
+
+    def _config_cluster(
+        self, cluster_name: str, init_script: str, libs=None, existing_cluster=True
+    ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
 
         if libs is None:
             libs = []
-        json_data: Dict[str, Any] = {}
-        file_base_name = os.path.basename(file_path)
-        json_data["run_name"] = file_base_name.split(".")[0]
-        config_file_path = os.path.join(self.current_file_dir, "../conf/databricks_cluster.json")
 
-        with open(config_file_path, "r") as f:
-            cluster_config = json.load(f)
+        new_cluster = {}
+        if existing_cluster:
+            cluster_info = self.get_cluster_by_name(cluster_name)
+            if init_script:
+                new_cluster["init_scripts"] = [{"dbfs": {"destination": init_script}}]
 
-        if cluster_name not in cluster_config:
-            raise ValueError(f"{cluster_name} doesn't exist in the deng-base cluster config file.")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "autoscale")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "num_workers")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "spark_version")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "spark_conf")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "aws_attributes")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "node_type_id")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "driver_node_type_id")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "ssh_public_keys")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "custom_tags")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "cluster_log_conf")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "docker_image")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "spark_env_vars")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "enable_elastic_disk")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "instance_pool_id")
+            new_cluster = self._copy_config(cluster_info, new_cluster, "idempotency_token")
+            new_cluster = self._copy_config(
+                cluster_info, new_cluster, "apply_policy_default_values"
+            )
+            new_cluster = self._copy_config(
+                cluster_info, new_cluster, "enable_local_disk_encryption"
+            )
 
-        json_data["new_cluster"] = cluster_config[cluster_name]["definition"]
+        else:
+            config_file_path = os.path.join(self.current_file_dir, "conf/databricks_cluster.json")
+
+            with open(config_file_path, "r") as f:
+                cluster_config = json.load(f)
+
+            if cluster_name not in cluster_config:
+                raise ValueError(
+                    f"{cluster_name} doesn't exist in the deng-base cluster config file."
+                )
+
+            new_cluster = cluster_config[cluster_name]["definition"]
 
         libraries = []
         if libs:
@@ -328,6 +378,49 @@ class DatabricksHook(BaseHook):
                     item["pypi"] = {"package": lib_name}
                 libraries.append(item)
 
+        return new_cluster, libraries
+
+    def submit_run_on_cluster_like(
+        self,
+        file_path: str,
+        cluster_name: str,
+        init_script: str,
+        existing_cluster: bool = True,
+        parameters: List[str] = None,
+        libs: List[str] = None,
+        asynchronous: bool = False,
+    ) -> int:
+        """
+        Submit a local notebook and python file to run on a specific Databricks cluster.
+
+        :param file_path: absolute local file path
+        :param cluster_name: cluster name as already exists in Databricks, or specified in the
+            dengbase/conf/databricks_cluster.json file. Note jobs submitted using this function will
+            always start in a new cluster and treated by Databricks as automated workload.
+        :param init_script: cluster_scoped initialization script, if any. Typically the init script
+            performs cluster wide initialization or install python packages from password protected
+            private packages
+        :param existing_cluster: If the cluster name already exists in Databricks, this function
+            attempts to clone the existing cluster; if not, it will use the cluster spec in
+            conf/databricks_cluster.json
+        :param libs: A list of libraries to be installed on the cluster. If the library is an egg
+            file, then the entire DBFS or S3 uri for the library should be specified. Otherwise it's
+            assumed to be a pypi package from the default pip index. Pypi package name can include
+            version as well like simplejson==3.8.0
+        :param asynchronous: True if the function returns immediately, False if it's blocking and
+            waiting until the job is finished.
+        :return: the job id created by Databricks.
+        """
+
+        json_data: Dict[str, Any] = {}
+        file_base_name = os.path.basename(file_path)
+        json_data["run_name"] = file_base_name.split(".")[0]
+
+        json_data["new_cluster"], libraries = self._config_cluster(
+            cluster_name, init_script, libs, existing_cluster
+        )
+
+        if libraries:
             json_data["libraries"] = libraries
 
         if file_path.endswith(".py"):
@@ -335,6 +428,8 @@ class DatabricksHook(BaseHook):
                 file_path, f"dbfs:/FileStore/uploaded/{file_base_name}", overwrite=True
             )
             json_data["spark_python_task"] = {"python_file": file_path_on_databricks}
+            if parameters:
+                json_data["spark_python_task"]["parameters"] = parameters
         elif file_path.endswith(".ipynb"):
             file_path_on_databricks = self.import_notebook(
                 file_path, f"/production_jobs/uploaded/{json_data['run_name']}", overwrite=True
@@ -346,6 +441,7 @@ class DatabricksHook(BaseHook):
         self.logger.info(
             f"json_data sent to databricks for submit run = " f"{pprint.pformat(json_data)}"
         )
+
         return self._submit_run(json_data, asynchronous)
 
     def upload_file(self, file_name: str, remote_path: str = None, overwrite: bool = False) -> str:

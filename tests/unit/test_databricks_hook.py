@@ -271,7 +271,9 @@ class DatabricksHookTest(TestCase):
             "dengbase.databricks_hook.request_func_map",
             {"POST": mock_requests.post, "GET": mock_requests.get},
         ):
-            run_id = self.hook.submit_run(NOTEBOOK_PATH, NEW_CLUSTER_NAME, asynchronous=True)
+            run_id = self.hook.submit_run_on_cluster_like(
+                NOTEBOOK_PATH, NEW_CLUSTER_NAME, None, False, asynchronous=True
+            )
 
             self.assertEqual(run_id, "1")
             mock_requests.post.assert_called_once_with(

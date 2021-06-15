@@ -1,17 +1,17 @@
 [tool.poetry]
 name = "deng-base"
-version = "0.3.5"
+version = "0.3.7"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
 packages = [{ include = "dengbase" }]
 
 [[tool.poetry.source]]
 name = "sonder"
-url = "https://nexus.infra.sndr.to/repository/sonder-python/"
+url = "https://nexus.infra.sndr.to/repository/sonder-python/simple"
 
 [tool.poetry.dependencies]
 python = "^3.7.1"
-boto3 = ">=1.4.4,<1.16"
+boto3 = ">=1.4.4,<1.18"
 SQLAlchemy = "^1.3.22"
 psycopg2-binary = "^2.8.6"
 requests = ">=2.18.0,<2.24.0"
@@ -30,7 +30,7 @@ asn1crypto = "^1.4.0"
 paramiko = "^2.7.2"
 sshtunnel = "^0.4.0"
 snowflake-sqlalchemy = "^1.2.4"
-snowflake-connector-python = "=2.3.6"
+snowflake-connector-python = "^2.3.6"
 pandas = "<1.2.0"
 tenacity = "^6.3.1"
 botocore = ">=1.18.18,<1.19.0"
@@ -52,6 +52,7 @@ flake8 = "^3.8.4"
 pytest-lazy-fixture = "^0.6.3"
 freezegun = "^1.1.0"
 sqlparse = "^0.3.0"
+pytest-snowflake = "^0.1.8"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

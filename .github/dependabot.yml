@@ -1,0 +1,21 @@
+version: 2
+registries:
+  python-sonder-nexus:
+    type: python-index
+    url: https://nexus.infra.sndr.to/repository/sonder-python/
+    username: python_user
+    password: ${{secrets.SONDER_NEXUS_PYTHON_REPOSITORY_PASSWORD}}
+    replaces-base: false
+updates:
+- package-ecosystem: pip
+  directory: "/"
+  schedule:
+    interval: daily
+    time: "13:00"
+  pull-request-branch-name:
+    separator: "-"
+  open-pull-requests-limit: 3
+  ignore:
+  - dependency-name: snowflake-connector-python
+    versions:
+    - 2.3.9
