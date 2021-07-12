@@ -374,6 +374,8 @@ class DatabricksHook(BaseHook):
                 item: Dict[str, Union[str, Dict[str, str]]] = {}
                 if lib_name.endswith(".egg"):
                     item["egg"] = lib_name
+                elif lib_name.endswith("whl"):
+                    item["whl"] = lib_name
                 else:
                     item["pypi"] = {"package": lib_name}
                 libraries.append(item)
