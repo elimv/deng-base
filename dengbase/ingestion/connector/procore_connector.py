@@ -1,11 +1,12 @@
 import os
 import requests
 import tempfile
+from collections import defaultdict
 from datetime import datetime
 from requests import codes
-from typing import Dict
+from typing import Any, Dict, List
 
-from dengbase.ingestion.connector.base_connector import BaseConnector
+from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
 from dengbase.util import Util
 
 
@@ -76,4 +77,75 @@ class ProcoreConnector(BaseConnector):
             if remaining_request_count < 0:
                 raise ValueError("We have exhausted all the requests in the current window")
 
-        return self.write_data_to_file(data_item_name, response.json(), params, self.temp_dir)
+        temp_dir_for_data = os.path.join(self.temp_dir, data_item_name)
+        os.makedirs(temp_dir_for_data, exist_ok=True)
+
+        return self.write_data_to_file(data_item_name, response.json(), params, temp_dir_for_data)
+
+    def _resolve_project(self, parent_data_file: str, field_name: str):
+
+        parent_data = read_saved_data(parent_data_file[0])
+
+        key = f"project_list_{field_name}"
+
+        return (
+            [
+                {"field": {key: extract_data(each_project, field_name)}}
+                for each_project in parent_data
+            ],
+            [key],
+        )
+
+    def _resolve_project_submittal(
+        self,
+        project_list_data: List[Dict[str, Any]],
+        parent_data_file: List[str],
+        parent_field_name: str,
+        field_name: str,
+    ):
+
+        ret_data = []
+        keys = [f"project_list_{parent_field_name}", f"project_submittal_list_{field_name}"]
+
+        for project_id in project_list_data:
+            submittal_list = read_saved_data(parent_data_file[project_id["field"][keys[0]]])
+
+            self.logger.info(f"Found {len(submittal_list)} submittals for {project_id}")
+            if submittal_list:
+                for each_submittal in submittal_list:
+                    project_id["field"].update({keys[1]: extract_data(each_submittal, field_name)})
+
+                ret_data.append(project_id)
+
+        return (ret_data, keys)
+
+    def resolve_dependent_data(
+        self, parent: List[str], parent_data_cache: defaultdict, dependency: Dict[str, Any]
+    ):
+
+        if not parent:
+            return None, None
+
+        if len(parent) == 1 and parent[0] == "project_list":
+            # read parent data file
+            # print(f"data cache = {parent_data_cache['project_list']}")
+            resolved_data, keys = self._resolve_project(
+                parent_data_cache["project_list"], dependency["project_list"]
+            )
+            return resolved_data, keys
+        elif len(parent) == 2:
+            if "project_list" in parent:
+                project_list_data, keys = self._resolve_project(
+                    parent_data_cache["project_list"], dependency["project_list"]
+                )
+                if "project_submittal_list" in parent:
+                    resolved_data, keys = self._resolve_project_submittal(
+                        project_list_data,
+                        parent_data_cache["project_submittal_list"],
+                        dependency["project_list"],
+                        dependency["project_submittal_list"],
+                    )
+
+                    return resolved_data, keys
+
+        raise ValueError(f"Parent combination [{parent}] Not supported")

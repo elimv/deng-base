@@ -204,7 +204,8 @@ class GlueCrawler:
             if colon_index == -1 and comma_index == -1:
                 data_type = string_to_parse
                 cleaned_name = re.sub(r"\W+", "__", name)
-                if data_type == "array<string>":
+                # if data_type == "array<string>":
+                if data_type.startswith("array<"):
                     data_type = "variant"
 
                 ret[name] = {"column_name": cleaned_name, "type": data_type}
@@ -216,7 +217,8 @@ class GlueCrawler:
                 string_to_parse = self.parse_json_schema(f"{name}{data_name}", data_type, ret)
             else:
                 data_type = string_to_parse[:comma_index]
-                if data_type == "array<string>":
+                # if data_type == "array<string>":
+                if data_type.startswith("array<"):
                     data_type = "variant"
 
                 cleaned_name = re.sub(r"\W+", "__", name)
