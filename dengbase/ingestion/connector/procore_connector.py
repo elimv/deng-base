@@ -1,3 +1,6 @@
+"""
+This module implements the ProcoreConnector and its related logic
+"""
 import os
 import requests
 import tempfile
@@ -11,6 +14,11 @@ from dengbase.util import Util
 
 
 class ProcoreConnector(BaseConnector):
+    """
+    Connector class that extends the BaseConnector and provides ProCore specific connection logic
+    and data retrieval logic.
+    """
+
     def __init__(self):
 
         self.temp_dir = tempfile.mkdtemp()
@@ -26,10 +34,16 @@ class ProcoreConnector(BaseConnector):
         self.access_token = None
 
         self.logger = Util.get_logger("ProcoreConnector")
+        self.headers: Dict[str, str] = {}
 
         super().__init__()
 
     def _get_token(self) -> None:
+
+        """
+        retrieve token from ProCore and initialize internal structure with the token
+        :return: None
+        """
 
         post_data = {
             "grant_type": self.grant_type,
@@ -55,6 +69,10 @@ class ProcoreConnector(BaseConnector):
         )
 
     def authenticate(self) -> None:
+        """
+        Authenticate the token with ProCore
+        :return: None
+        """
 
         self._get_token()
         self.headers = {
@@ -63,7 +81,13 @@ class ProcoreConnector(BaseConnector):
         }
 
     def retrieve_data(self, data_item_name: str, remote_uri: str, params: Dict[str, str]) -> str:
-
+        """
+        This method retrieves data using the rest API from Procore and persist data locally.
+        :param data_item_name: Name of the data item
+        :param remote_uri: Fully resolved URL of remote end point
+        :param params: Dict of parameters, if any, to pass to the remote host with the API
+        :return:
+        """
         response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
 
         if "x-rate-limit-remaining" in response.headers:
@@ -84,6 +108,22 @@ class ProcoreConnector(BaseConnector):
 
     def _resolve_project(self, parent_data_file: str, field_name: str):
 
+        """
+        Generate a collection of project_id that can be used by the api(s) that depend on project
+        id.
+
+        For example, to get project details, the url requires project_id in the url path.
+        Therefore, the project_detail url depends on project_list. To build the correct url for
+        project details for each project, the WebapiEndPoint code would need data generated from
+        this function.
+        :param parent_data_file: path to the parent file. In the case for project_list, there is
+                    only one file that lists all the projects.
+        :param field_name: the field name to extract from the data file. This typically is the id
+                    field, but is not limited to the id field
+        :return: a Tuple where the first item is a list of dict containing resolved data, and the
+                    second item is a list of resolved keys
+        """
+
         parent_data = read_saved_data(parent_data_file[0])
 
         key = f"project_list_{field_name}"
@@ -103,6 +143,14 @@ class ProcoreConnector(BaseConnector):
         parent_field_name: str,
         field_name: str,
     ):
+        """
+
+        :param project_list_data:
+        :param parent_data_file:
+        :param parent_field_name:
+        :param field_name:
+        :return:
+        """
 
         ret_data = []
         keys = [f"project_list_{parent_field_name}", f"project_submittal_list_{field_name}"]
@@ -117,17 +165,28 @@ class ProcoreConnector(BaseConnector):
 
                 ret_data.append(project_id)
 
-        return (ret_data, keys)
+        return ret_data, keys
 
     def resolve_dependent_data(
         self, parent: List[str], parent_data_cache: defaultdict, dependency: Dict[str, Any]
     ):
+        """
+        Given a list of parent and parent data file location, the function returns a dataset that's
+        required to build api url that depends on the list of parents.
 
+
+
+        :param parent: a list of parent data items (as defined in the yaml file)
+        :param parent_data_cache: A dict of local file paths for the parent data itme
+        :param dependency: A dict containing information about the data field to extract from the
+                            parent data
+        :return: a Tuple where the first item is a list of dict containing resolved data, and the
+                    second item is a list of resolved keys
+        """
         if not parent:
             return None, None
 
         if len(parent) == 1 and parent[0] == "project_list":
-            # read parent data file
             # print(f"data cache = {parent_data_cache['project_list']}")
             resolved_data, keys = self._resolve_project(
                 parent_data_cache["project_list"], dependency["project_list"]

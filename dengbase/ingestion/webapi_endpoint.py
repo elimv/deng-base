@@ -1,3 +1,6 @@
+"""
+This module implements Webapi endpoint.
+"""
 import json
 import networkx as nx
 from collections import defaultdict
@@ -61,10 +64,17 @@ class WebApiEndPoint(EndPoint):
         self.data_cache: defaultdict = defaultdict(dict)
 
     @lru_cache()
-    def prepare_connector(self):
+    def prepare_connector(self) -> None:
+        """
+        Authenticate with the remote host. Make sure we only need to authenticate once.
+        :return: None
+        """
         self.connector.authenticate()
 
     def set_up(self):
+        """
+        Perform set up work for this endpoint. For webapi, it calls the prepare_connector.
+        """
         self.prepare_connector()
 
     def _build_dependency(self) -> nx.DiGraph:
@@ -72,7 +82,7 @@ class WebApiEndPoint(EndPoint):
         Builds a dependency map. The key is parent data item name and the value is a list
         of data items. Currently multi dependency is not supported for this source. If a data_item
         has no dependents, the value is empty list
-        :return: {parent_data_item: [dependent_item1, dependent_item2]}
+        :return: a DAG of data item dependencies
         """
 
         dg = nx.DiGraph()
@@ -88,16 +98,6 @@ class WebApiEndPoint(EndPoint):
                 dg.add_edge(parent, item_name)
 
         return dg
-
-    def _populate_field_data(
-        self,
-        field_data: List[Dict[str, Union[str, int]]],
-        field_name: str,
-        extracted_data: List[Union[int, str]],
-    ):
-
-        for ind, each_data in enumerate(extracted_data):
-            field_data[ind].update({field_name: each_data})
 
     def _build_dependent_api_endpoint(
         self, data: List[Dict[str, Any]], dependent_config: WebApiConfig
@@ -134,13 +134,14 @@ class WebApiEndPoint(EndPoint):
         return ret
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
+
         """
-        Collect data from Procore webapi based on the configuration. Some API depends on the
+         Collect data from Procore webapi based on the configuration. Some API depends on the
         results from other API. For example, the project_dates api requires a project_id that's
         retrieved from a separate api call. The parent of the dependent API is called first to
         construct the dependent APIs.
         :param target: target end point implementation
-        :return:
+        :return: None
         """
 
         for generation in nx.topological_generations(self.dependency):
