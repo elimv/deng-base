@@ -4,6 +4,7 @@ import os
 import requests
 import tempfile
 from collections import defaultdict
+from itertools import chain
 from requests import Response
 from typing import IO, Any, Dict, List, Union
 
@@ -129,6 +130,7 @@ class BaseConnector:
         data_item_name: str,
         data: Union[List, Dict[str, Any]],
         params: Dict[str, str],
+        path_params: Dict[str, Any],
         temp_dir: str,
     ) -> str:
         """
@@ -139,7 +141,9 @@ class BaseConnector:
         :param temp_dir:
         :return:
         """
-        for param_name, param_val in params.items():
+
+        gen = chain(params.items(), path_params.items())
+        for param_name, param_val in gen:
             if isinstance(data, list):
                 for each_item in data:
                     each_item[f"param_{param_name}"] = param_val
@@ -153,7 +157,13 @@ class BaseConnector:
 
         return fd.name
 
-    def retrieve_data(self, data_item_name: str, remote_uri: str, params: Dict[str, str]) -> str:
+    def retrieve_data(
+        self,
+        data_item_name: str,
+        remote_uri: str,
+        params: Dict[str, str],
+        path_params: Dict[str, Any],
+    ) -> str:
         """
 
         :param data_item_name:

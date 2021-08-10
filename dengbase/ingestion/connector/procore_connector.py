@@ -80,7 +80,13 @@ class ProcoreConnector(BaseConnector):
             "Procore-Company-Id": f"{self.company_id}",
         }
 
-    def retrieve_data(self, data_item_name: str, remote_uri: str, params: Dict[str, str]) -> str:
+    def retrieve_data(
+        self,
+        data_item_name: str,
+        remote_uri: str,
+        params: Dict[str, str],
+        path_params: Dict[str, Any],
+    ) -> str:
         """
         This method retrieves data using the rest API from Procore and persist data locally.
         :param data_item_name: Name of the data item
@@ -104,7 +110,9 @@ class ProcoreConnector(BaseConnector):
         temp_dir_for_data = os.path.join(self.temp_dir, data_item_name)
         os.makedirs(temp_dir_for_data, exist_ok=True)
 
-        return self.write_data_to_file(data_item_name, response.json(), params, temp_dir_for_data)
+        return self.write_data_to_file(
+            data_item_name, response.json(), params, path_params, temp_dir_for_data
+        )
 
     def _resolve_project(self, parent_data_file: str, field_name: str):
 

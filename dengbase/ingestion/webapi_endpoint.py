@@ -94,7 +94,7 @@ class WebApiEndPoint(EndPoint):
                 continue
 
             for parent in config.dependency:
-                print(parent, item_name)
+                # print(parent, item_name)
                 dg.add_edge(parent, item_name)
 
         return dg
@@ -116,7 +116,7 @@ class WebApiEndPoint(EndPoint):
         """
 
         if data is None:
-            return [(0, dependent_config.url, dependent_config.params)]
+            return [({"field": {}}, dependent_config.url, dependent_config.params)]
 
         uri_template = Template(dependent_config.url)
         params = dependent_config.params
@@ -156,13 +156,16 @@ class WebApiEndPoint(EndPoint):
 
                 # print(list(parents), self.config[node].dependency)
 
-                uri, params = self.config[node].url, self.config[node].params
-                print(uri, params)
-
+                # uri, params = self.config[node].url, self.config[node].params
+                # print(uri, params)
+                #
+                # print(parent_data)
                 api_endpoint = self._build_dependent_api_endpoint(parent_data, self.config[node])
 
                 for each_api in api_endpoint:
-                    temp_file_child = self.connector.retrieve_data(node, each_api[1], each_api[2])
+                    temp_file_child = self.connector.retrieve_data(
+                        node, each_api[1], each_api[2], each_api[0]["field"]
+                    )
 
                     data = read_json(temp_file_child)
                     if data:
@@ -173,7 +176,7 @@ class WebApiEndPoint(EndPoint):
                             f"Skipping transfer to target. "
                         )
 
-                    if each_api[0] != 0:
+                    if each_api[0]["field"]:
                         self.logger.info(
                             f"Caching file loc[{temp_file_child}] for {node} at "
                             f"{each_api[0]['field'][parent_data_key[0]]}"
@@ -183,7 +186,7 @@ class WebApiEndPoint(EndPoint):
                             each_api[0]["field"][parent_data_key[0]]
                         ] = temp_file_child
                     else:
-                        self.data_cache[node][each_api[0]] = temp_file_child
+                        self.data_cache[node][0] = temp_file_child
 
     def dump_data(self, data_item_name, uri) -> None:
         raise ValueError("Function not applicable and not implemented")
