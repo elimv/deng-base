@@ -144,13 +144,14 @@ class JsonHandler(BaseHandler):
             index = alias.rfind("->")
             if index == -1:
                 lateral_clauses = (
-                    f'{lateral_clauses}, lateral flatten (input=>src:{alias}) "{alias}" '
+                    f"{lateral_clauses}, lateral flatten (input=>src:{alias}, OUTER=>TRUE) "
+                    f'"{alias}" '
                 )
             else:
                 lateral_clauses = (
                     f"{lateral_clauses}, "
                     f"lateral flatten "
-                    f'(input=>"{alias[:index]}".value:{alias[index + 2:]}) "{alias}" '
+                    f'(input=>"{alias[:index]}".value:{alias[index + 2:]}, OUTER=>TRUE) "{alias}" '
                 )
 
         table_cols, select_cols = [], []

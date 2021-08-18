@@ -1,6 +1,7 @@
 """
 This module implements the ProcoreConnector and its related logic
 """
+import copy
 import os
 import requests
 import tempfile
@@ -169,9 +170,12 @@ class ProcoreConnector(BaseConnector):
             self.logger.info(f"Found {len(submittal_list)} submittals for {project_id}")
             if submittal_list:
                 for each_submittal in submittal_list:
-                    project_id["field"].update({keys[1]: extract_data(each_submittal, field_name)})
-
-                ret_data.append(project_id)
+                    # print(each_submittal)
+                    project_field_map = copy.deepcopy(project_id)
+                    project_field_map["field"].update(
+                        {keys[1]: extract_data(each_submittal, field_name)}
+                    )
+                    ret_data.append(project_field_map)
 
         return ret_data, keys
 
