@@ -3,7 +3,6 @@ import pathlib
 import yaml
 from collections import defaultdict
 from datetime import datetime
-from freezegun import freeze_time
 from moto import mock_s3
 from unittest import TestCase
 
@@ -14,9 +13,9 @@ from tests.unit.ingestion.dummy_end_point import DummyTarget
 
 
 class TestS3EndPoint(TestCase):
-    #@freeze_time("2021-03-04")
-    #(VG) This decorator breaks when a timestamp() gets called on a UTC date it freezes
-    #I don't see this value being used anywhere. Tests work without it.
+    # @freeze_time("2021-03-04")
+    # (VG) This decorator breaks when a timestamp() gets called on a UTC date it freezes
+    # I don't see this value being used anywhere. Tests work without it.
     def setUp(self):
 
         path = pathlib.Path(__file__).parent
@@ -49,7 +48,7 @@ class TestS3EndPoint(TestCase):
             aws_session_token="token",
             region_name="us-sfo1-1",
         )
-        
+
         unix_ts_str = str(int(self.utcnow.timestamp()))
 
         hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
@@ -87,7 +86,13 @@ class TestS3EndPoint(TestCase):
         unix_ts_str = str(int(self.utcnow.timestamp()))
 
         hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
-        self.s3ep_target.dump_data("project_list_static", os.path.join(path, "data/local_test_file"))
+        self.s3ep_target.dump_data(
+            "project_list_static", os.path.join(path, "data/local_test_file")
+        )
+        # testing that s3_hooks 'copy' method overwrites properly
+        self.s3ep_target.dump_data(
+            "project_list_static", os.path.join(path, "data/local_test_file")
+        )
 
         archive_keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
@@ -102,14 +107,18 @@ class TestS3EndPoint(TestCase):
         self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
 
         self.assertTrue(
-            len([
-                key for key in all_bucket_keys if
-                key.startswith(f"procore/working/project_list_static/{self.utcdate}/{unix_ts_str}/project_list_static_{unix_ts_str}")
-                or key.startswith("procore/working/project_list_static/project_list_static")
-                ]) == 2
-            ,
+            len(
+                [
+                    key
+                    for key in all_bucket_keys
+                    if key.startswith(
+                        f"procore/working/project_list_static/{self.utcdate}/{unix_ts_str}/project_list_static_{unix_ts_str}"
+                    )
+                    or key.startswith("procore/working/project_list_static/project_list_static")
+                ]
+            )
+            == 2,
             "File names are incorrect",
-
         )
 
     @mock_s3

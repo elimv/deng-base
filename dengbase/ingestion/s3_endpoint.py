@@ -1,9 +1,7 @@
 import logging
 import os
 import tempfile
-import uuid
 from datetime import datetime
-import time
 from functools import lru_cache
 from typing import Dict, Tuple
 
@@ -98,18 +96,17 @@ class S3EndPoint(EndPoint):
         suffix = data_item_config.suffix
         prefix = data_item_config.prefix
         unix_timestamp = str(int(self.pipeline_attr.utc_now.timestamp()))
-        
+
         archived_path = f"{prefix}/{self.job_exec_date_utc}/{unix_timestamp}"
         static_path = prefix
-        
+
         archived_file_name = f"{data_item_name}_{unix_timestamp}.{suffix}"
         static_file_name = f"{data_item_name}.{suffix}"
-        
-        return (
-             os.path.join(archived_path, archived_file_name),
-             os.path.join(static_path, static_file_name)
-        )
 
+        return (
+            os.path.join(archived_path, archived_file_name),
+            os.path.join(static_path, static_file_name),
+        )
 
     def dump_data(self, data_item_name: str, uri: str) -> None:
         """
@@ -130,10 +127,10 @@ class S3EndPoint(EndPoint):
         if data_item_config.static_copy:
             self.logger.info(f"Static key name to overwrite: {static_key}")
             self.s3hook.copy(
-                source_bucket_key=archived_key, 
+                source_bucket_key=archived_key,
                 dest_bucket_key=static_key,
                 source_bucket_name=data_bucket_name,
-                dest_bucket_name=data_bucket_name
+                dest_bucket_name=data_bucket_name,
             )
 
     def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None):
