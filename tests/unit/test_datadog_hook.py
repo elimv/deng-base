@@ -1,4 +1,5 @@
 import itertools
+import pytest
 from datadog.api.exceptions import HTTPError
 from tenacity import wait_none
 from unittest import TestCase, mock
@@ -22,6 +23,47 @@ PRIORITY = "normal"
 RELATED_EVENT_ID = 7
 DEVICE_NAME = "device-name"
 HOST = "xxx.datadog.com"
+
+
+class TestDatadogHookCreateEvent(TestCase):
+    def setUp(self):
+        self.hook = DatadogHook(api_key=API_KEY, app_key=APP_KEY)
+
+    @mock.patch("dengbase.datadog_hook.api.Event.create")
+    def test_send_event_success(self, mock_create_event):
+        mock_create_event.return_value = {"status": "ok"}
+        self.hook.send_event(
+            title="event title",
+            description="event description",
+            tags=["one", "two"],
+            alert_type="error",
+        )
+        mock_create_event.assert_called_with(
+            title="event title", text="event description", tags=["one", "two"], alert_type="error"
+        )
+
+    @mock.patch("dengbase.datadog_hook.api.Event.create")
+    def test_send_event_with_defaults(self, mock_create_event):
+        mock_create_event.return_value = {"status": "ok"}
+        self.hook.send_event(
+            title="event title",
+            description="event description",
+        )
+        mock_create_event.assert_called_with(
+            title="event title", text="event description", tags=[], alert_type="info"
+        )
+
+    @mock.patch("dengbase.datadog_hook.api.Event.create")
+    def test_send_event_failure(self, mock_create_event):
+        mock_create_event.return_value = {"status": "error"}
+
+        with pytest.raises(Exception, match="Error status received from Datadog"):
+            self.hook.send_event(
+                title="event title",
+                description="event description",
+                tags=["one", "two"],
+                alert_type="error",
+            )
 
 
 class TestDatadogHook(TestCase):

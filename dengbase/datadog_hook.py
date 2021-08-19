@@ -1,6 +1,7 @@
 from datadog import api, initialize
 from datadog.api.exceptions import HTTPError
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
+from typing import Any, Dict, List, Optional
 
 from dengbase.base import BaseHook
 
@@ -95,6 +96,31 @@ class DatadogHook(BaseHook):
             interval=interval,
         )
 
+        self.validate_response(response)
+        return response
+
+    def send_event(
+        self,
+        *,
+        title: str,
+        description: str,
+        tags: Optional[List[str]] = None,
+        alert_type: str = "info"
+    ) -> Dict[str, Any]:
+        """
+        Posts an event to the Datadog API
+
+        :param title: A short descriptive title for the event
+        :param description: A description of the event
+        :param tags: A list of tags to be used to find and group events
+        :param alert_type: Level of the alert.
+            Should be one of ["error", "warning", "info", "success"]. (Default: "info")
+
+        :return: The API's response
+        """
+        tags = tags or []
+
+        response = api.Event.create(title=title, text=description, tags=tags, alert_type=alert_type)
         self.validate_response(response)
         return response
 
