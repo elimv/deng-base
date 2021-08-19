@@ -50,24 +50,25 @@ class TestS3EndPoint(TestCase):
         )
 
         unix_ts_str = str(int(self.utcnow.timestamp()))
+        prefix = self.s3ep_target.config["project_list"].prefix
 
         hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
         self.s3ep_target.dump_data("project_list", os.path.join(path, "data/local_test_file"))
 
         keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=f"procore/working/project_list/{self.utcdate}/{unix_ts_str}",
+            prefix=f"{prefix}/{self.utcdate}/{unix_ts_str}",
         )
         total_bucket_keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=f"procore/working/project_list/",
+            prefix=prefix,
         )
         self.assertTrue(len(keys) == 1, "Data not saved to S3")
         self.assertTrue(len(total_bucket_keys) == 1, "Duplicate files created")
 
         self.assertTrue(
             str(keys[0]).startswith(
-                f"procore/working/project_list/{self.utcdate}/{unix_ts_str}/project_list_{unix_ts_str}"
+                f"{prefix}/{self.utcdate}/{unix_ts_str}/project_list_{unix_ts_str}"
             ),
             "File name is incorrect",
         )
@@ -84,24 +85,20 @@ class TestS3EndPoint(TestCase):
         )
 
         unix_ts_str = str(int(self.utcnow.timestamp()))
+        prefix = self.s3ep_target.config["project_list_static"].prefix
 
         hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
         self.s3ep_target.dump_data(
             "project_list_static", os.path.join(path, "data/local_test_file")
         )
-        # testing that s3_hooks 'copy' method overwrites properly
-        self.s3ep_target.dump_data(
-            "project_list_static", os.path.join(path, "data/local_test_file")
-        )
-
         archive_keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=f"procore/working/project_list_static/{self.utcdate}/{unix_ts_str}",
+            prefix=f"{prefix}/{self.utcdate}/{unix_ts_str}",
         )
 
         all_bucket_keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=f"procore/working/project_list_static",
+            prefix=prefix,
         )
         self.assertTrue(len(archive_keys) == 1, "Data not saved to S3")
         self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
@@ -112,7 +109,7 @@ class TestS3EndPoint(TestCase):
                     key
                     for key in all_bucket_keys
                     if key.startswith(
-                        f"procore/working/project_list_static/{self.utcdate}/{unix_ts_str}/project_list_static_{unix_ts_str}"
+                        f"{prefix}/{self.utcdate}/{unix_ts_str}/project_list_static_{unix_ts_str}"
                     )
                     or key.startswith("procore/working/project_list_static/project_list_static")
                 ]

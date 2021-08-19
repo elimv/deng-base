@@ -88,7 +88,8 @@ class S3EndPoint(EndPoint):
 
     def _create_key_names(self, data_item_name: str) -> Tuple[str, str]:
         """
-        Return the path with and without the filename depending on whether the config specifies to overwrite the file.
+        Return the path with and without the filename depending on whether the config
+        specifies to overwrite the file.
         :param data_item_name: name of the data item
         :return: Tuple
         """
