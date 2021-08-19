@@ -101,5 +101,3 @@ class S3Config:
         if not isinstance(value, bool):
             raise ValueError("The 'static_copy' setting must be a boolean")
         self._properties["static_copy"] = value
-
-
