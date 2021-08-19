@@ -3,6 +3,7 @@ import os
 import tempfile
 import uuid
 from datetime import datetime
+import time
 from functools import lru_cache
 from typing import Dict, Tuple
 
@@ -87,10 +88,28 @@ class S3EndPoint(EndPoint):
             if len(keys_to_delete):
                 self.s3hook.delete_objects(source_bucket, keys_to_delete)
 
-    def _create_key_name(self, prefix: str, data_item_name: str, suffix: str) -> Tuple[str, str]:
+    def _create_key_names(self, data_item_name: str) -> Tuple[str, str]:
+        """
+        Return the path with and without the filename depending on whether the config specifies to overwrite the file.
+        :param data_item_name: name of the data item
+        :return: Tuple
+        """
+        data_item_config = self.config[data_item_name]
+        suffix = data_item_config.suffix
+        prefix = data_item_config.prefix
+        unix_timestamp = str(int(self.pipeline_attr.utc_now.timestamp()))
+        
+        archived_path = f"{prefix}/{self.job_exec_date_utc}/{unix_timestamp}"
+        static_path = prefix
+        
+        archived_file_name = f"{data_item_name}_{unix_timestamp}.{suffix}"
+        static_file_name = f"{data_item_name}.{suffix}"
+        
+        return (
+             os.path.join(archived_path, archived_file_name),
+             os.path.join(static_path, static_file_name)
+        )
 
-        path = os.path.join(prefix, self.job_exec_date_utc)
-        return path, os.path.join(path, f"{data_item_name}_{str(uuid.uuid4())}.{suffix}")
 
     def dump_data(self, data_item_name: str, uri: str) -> None:
         """
@@ -100,17 +119,22 @@ class S3EndPoint(EndPoint):
         :return:
         """
 
+        archived_key, static_key = self._create_key_names(data_item_name)
+
         data_item_config = self.config[data_item_name]
         data_bucket_name = data_item_config.bucket
-        uuid_decorated_prefix = f"{data_item_config.prefix}/{self.pipeline_attr.uuid}"
-        path, file_name = self._create_key_name(
-            uuid_decorated_prefix,
-            data_item_name,
-            data_item_config.suffix,
-        )
 
-        self.logger.info(f"Key of file in S3 bucket: {file_name}")
-        self.s3hook.load_file(uri, file_name, data_bucket_name)
+        self.logger.info(f"Key of file in S3 bucket: {archived_key}")
+        self.s3hook.load_file(uri, archived_key, data_bucket_name)
+
+        if data_item_config.static_copy:
+            self.logger.info(f"Static key name to overwrite: {static_key}")
+            self.s3hook.copy(
+                source_bucket_key=archived_key, 
+                dest_bucket_key=static_key,
+                source_bucket_name=data_bucket_name,
+                dest_bucket_name=data_bucket_name
+            )
 
     def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None):
         fd = tempfile.NamedTemporaryFile(

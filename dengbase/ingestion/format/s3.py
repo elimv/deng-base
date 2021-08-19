@@ -32,6 +32,7 @@ class S3Config:
             self._required = {"bucket", "prefix", "suffix", "archive"}
         elif endpoint_type == "target":
             self._required = {"bucket", "prefix", "suffix"}
+            self._optional = {"static_copy"}
         else:
             raise ValueError(
                 f"Got endpoint_type {endpoint_type}. endpoint_type must be either source or target."
@@ -90,3 +91,15 @@ class S3Config:
     @suffix.setter
     def suffix(self, value):
         self._properties["suffix"] = value
+
+    @property
+    def static_copy(self):
+        return self._properties["static_copy"] if self._properties.get("static_copy") else False
+
+    @static_copy.setter
+    def static_copy(self, value):
+        if not isinstance(value, bool):
+            raise ValueError("The 'static_copy' setting must be a boolean")
+        self._properties["static_copy"] = value
+
+
