@@ -25,14 +25,19 @@ DEVICE_NAME = "device-name"
 HOST = "xxx.datadog.com"
 
 
-class TestDatadogHookCreateEvent(TestCase):
-    def setUp(self):
-        self.hook = DatadogHook(api_key=API_KEY, app_key=APP_KEY)
+@pytest.fixture()
+def datadog_hook():
+    hook = DatadogHook(api_key=API_KEY, app_key=APP_KEY)
+    return hook
 
-    @mock.patch("dengbase.datadog_hook.api.Event.create")
-    def test_send_event_success(self, mock_create_event):
-        mock_create_event.return_value = {"status": "ok"}
-        self.hook.send_event(
+
+class TestDatadogHookCreateEvent:
+    def test_send_event_success(self, datadog_hook, mocker):
+
+        mock_create_event = mocker.patch(
+            "dengbase.datadog_hook.api.Event.create", return_value={"status": "ok"}
+        )
+        datadog_hook.send_event(
             title="event title",
             description="event description",
             tags=["one", "two"],
@@ -42,10 +47,11 @@ class TestDatadogHookCreateEvent(TestCase):
             title="event title", text="event description", tags=["one", "two"], alert_type="error"
         )
 
-    @mock.patch("dengbase.datadog_hook.api.Event.create")
-    def test_send_event_with_defaults(self, mock_create_event):
-        mock_create_event.return_value = {"status": "ok"}
-        self.hook.send_event(
+    def test_send_event_with_defaults(self, datadog_hook, mocker):
+        mock_create_event = mocker.patch(
+            "dengbase.datadog_hook.api.Event.create", return_value={"status": "ok"}
+        )
+        datadog_hook.send_event(
             title="event title",
             description="event description",
         )
@@ -53,12 +59,11 @@ class TestDatadogHookCreateEvent(TestCase):
             title="event title", text="event description", tags=[], alert_type="info"
         )
 
-    @mock.patch("dengbase.datadog_hook.api.Event.create")
-    def test_send_event_failure(self, mock_create_event):
-        mock_create_event.return_value = {"status": "error"}
+    def test_send_event_failure(self, datadog_hook, mocker):
+        mocker.patch("dengbase.datadog_hook.api.Event.create", return_value={"status": "error"})
 
         with pytest.raises(Exception, match="Error status received from Datadog"):
-            self.hook.send_event(
+            datadog_hook.send_event(
                 title="event title",
                 description="event description",
                 tags=["one", "two"],
