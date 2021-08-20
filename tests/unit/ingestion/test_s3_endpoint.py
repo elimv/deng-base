@@ -3,6 +3,7 @@ import pathlib
 import yaml
 from collections import defaultdict
 from datetime import datetime
+from freezegun import freeze_time
 from moto import mock_s3
 from unittest import TestCase
 
@@ -13,9 +14,7 @@ from tests.unit.ingestion.dummy_end_point import DummyTarget
 
 
 class TestS3EndPoint(TestCase):
-    # @freeze_time("2021-03-04")
-    # (VG) This decorator breaks when a timestamp() gets called on a UTC date it freezes
-    # I don't see this value being used anywhere. Tests work without it.
+    @freeze_time("2021-03-04")
     def setUp(self):
 
         path = pathlib.Path(__file__).parent
@@ -38,7 +37,7 @@ class TestS3EndPoint(TestCase):
         self.s3ep_target.set_up()
 
     @mock_s3
-    def test_dump_data_without_static(self):
+    def test_dump_data_without_latest_prefix(self):
 
         path = pathlib.Path(__file__).parent.absolute()
 
@@ -49,7 +48,7 @@ class TestS3EndPoint(TestCase):
             region_name="us-sfo1-1",
         )
 
-        unix_ts_str = str(int(self.utcnow.timestamp()))
+        timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
         prefix = self.s3ep_target.config["project_list"].prefix
 
         hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
@@ -57,24 +56,24 @@ class TestS3EndPoint(TestCase):
 
         keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=f"{prefix}/{self.utcdate}/{unix_ts_str}",
+            prefix=f"{prefix}/{self.utcdate}/{timestamp}",
         )
         total_bucket_keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=prefix,
+            prefix="",
         )
         self.assertTrue(len(keys) == 1, "Data not saved to S3")
         self.assertTrue(len(total_bucket_keys) == 1, "Duplicate files created")
 
         self.assertTrue(
             str(keys[0]).startswith(
-                f"{prefix}/{self.utcdate}/{unix_ts_str}/project_list_{unix_ts_str}"
+                f"{prefix}/{self.utcdate}/{timestamp}/project_list_{timestamp}"
             ),
             "File name is incorrect",
         )
 
     @mock_s3
-    def test_dump_data_with_static_copy(self):
+    def test_dump_data_with_latest_prefx(self):
         path = pathlib.Path(__file__).parent.absolute()
 
         hook = S3Hook(
@@ -84,39 +83,46 @@ class TestS3EndPoint(TestCase):
             region_name="us-sfo1-1",
         )
 
-        unix_ts_str = str(int(self.utcnow.timestamp()))
-        prefix = self.s3ep_target.config["project_list_static"].prefix
+        bucket_name = "sonder-datalake-prod"
+        timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+        prefix = self.s3ep_target.config["project_list_with_latest"].prefix
+        latest_prefix = self.s3ep_target.config["project_list_with_latest"].latest_file_prefix
 
-        hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
+        hook.create_bucket(bucket_name, "us-sfo1-1")
         self.s3ep_target.dump_data(
-            "project_list_static", os.path.join(path, "data/local_test_file")
-        )
-        archive_keys = hook.list_keys(
-            bucket_name="sonder-datalake-prod",
-            prefix=f"{prefix}/{self.utcdate}/{unix_ts_str}",
+            "project_list_with_latest", os.path.join(path, "data/local_test_file")
         )
 
+        archive_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=f"{prefix}/{self.utcdate}/{timestamp}",
+        )
         all_bucket_keys = hook.list_keys(
-            bucket_name="sonder-datalake-prod",
-            prefix=prefix,
+            bucket_name=bucket_name,
+            prefix="",
         )
         self.assertTrue(len(archive_keys) == 1, "Data not saved to S3")
         self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
-
         self.assertTrue(
             len(
                 [
                     key
                     for key in all_bucket_keys
                     if key.startswith(
-                        f"{prefix}/{self.utcdate}/{unix_ts_str}/project_list_static_{unix_ts_str}"
+                        f"{prefix}/{self.utcdate}/{timestamp}/project_list_with_latest_{timestamp}"
                     )
-                    or key.startswith("procore/working/project_list_static/project_list_static")
+                    or key.startswith(f"{latest_prefix}")
                 ]
             )
             == 2,
             "File names are incorrect",
         )
+
+        self.s3ep_target.dump_data(
+            "project_list_with_latest", os.path.join(path, "data/local_test_file")
+        )
+        latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
+        self.assertTrue(len(latest_keys) == 1)
 
     @mock_s3
     def test_collect_data_moves_files_from_source_to_target(self):

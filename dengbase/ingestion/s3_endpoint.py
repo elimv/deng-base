@@ -1,9 +1,10 @@
 import logging
 import os
 import tempfile
+import uuid
 from datetime import datetime
 from functools import lru_cache
-from typing import Dict, Tuple
+from typing import Dict
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
@@ -86,28 +87,37 @@ class S3EndPoint(EndPoint):
             if len(keys_to_delete):
                 self.s3hook.delete_objects(source_bucket, keys_to_delete)
 
-    def _create_key_names(self, data_item_name: str) -> Tuple[str, str]:
+    def _create_archive_key_name(self, data_item_name: str) -> str:
         """
-        Return the path with and without the filename depending on whether the config
-        specifies to overwrite the file.
+        Return the archive key name which is based on the date and time
         :param data_item_name: name of the data item
-        :return: Tuple
+        :return: The path string
         """
         data_item_config = self.config[data_item_name]
         suffix = data_item_config.suffix
         prefix = data_item_config.prefix
-        unix_timestamp = str(int(self.pipeline_attr.utc_now.timestamp()))
+        timestamp = self.pipeline_attr.utc_now.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+        archived_path = f"{prefix}/{self.job_exec_date_utc}/{timestamp}"
 
-        archived_path = f"{prefix}/{self.job_exec_date_utc}/{unix_timestamp}"
-        static_path = prefix
+        archived_file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
 
-        archived_file_name = f"{data_item_name}_{unix_timestamp}.{suffix}"
-        static_file_name = f"{data_item_name}.{suffix}"
+        return os.path.join(archived_path, archived_file_name)
 
-        return (
-            os.path.join(archived_path, archived_file_name),
-            os.path.join(static_path, static_file_name),
-        )
+    def _create_latest_key_name(self, data_item_name: str) -> str:
+        """
+        Return a key name that doesn't change and points to the latest file.
+        :param data_item_name: name of the data item
+        :return: The path string
+        """
+
+        data_item_config = self.config[data_item_name]
+        prefix = data_item_config.latest_file_prefix
+        suffix = data_item_config.suffix
+        timestamp = self.pipeline_attr.utc_now.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+
+        static_file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
+
+        return os.path.join(prefix, static_file_name)
 
     def dump_data(self, data_item_name: str, uri: str) -> None:
         """
@@ -117,19 +127,27 @@ class S3EndPoint(EndPoint):
         :return:
         """
 
-        archived_key, static_key = self._create_key_names(data_item_name)
+        archive_key = self._create_archive_key_name(data_item_name)
 
         data_item_config = self.config[data_item_name]
         data_bucket_name = data_item_config.bucket
 
-        self.logger.info(f"Key of file in S3 bucket: {archived_key}")
-        self.s3hook.load_file(uri, archived_key, data_bucket_name)
+        self.logger.info(f"Key of file in S3 bucket: {archive_key}")
+        self.s3hook.load_file(uri, archive_key, data_bucket_name)
 
-        if data_item_config.static_copy:
-            self.logger.info(f"Static key name to overwrite: {static_key}")
+        if data_item_config.latest_file_prefix:
+            previous_keys = self.s3hook.list_keys(
+                bucket_name=data_bucket_name, prefix=data_item_config.latest_file_prefix
+            )
+            self.logger.info(
+                f"Deleting {len(previous_keys)} previous key(s) in the 'latest' folder"
+            )
+            self.s3hook.delete_objects(bucket=data_bucket_name, keys=previous_keys)
+            latest_key_name = self._create_latest_key_name(data_item_name)
+            self.logger.info(f"Latest key name: {latest_key_name}")
             self.s3hook.copy(
-                source_bucket_key=archived_key,
-                dest_bucket_key=static_key,
+                source_bucket_key=archive_key,
+                dest_bucket_key=latest_key_name,
                 source_bucket_name=data_bucket_name,
                 dest_bucket_name=data_bucket_name,
             )
