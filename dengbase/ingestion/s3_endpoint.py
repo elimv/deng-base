@@ -4,7 +4,7 @@ import tempfile
 import uuid
 from datetime import datetime
 from functools import lru_cache
-from typing import Dict
+from typing import Dict, Tuple
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
@@ -51,6 +51,27 @@ class S3EndPoint(EndPoint):
 
     def set_up(self) -> None:
         self.s3hook = self.get_s3_hook()
+        self._purge_latest_prefixes()
+
+    def _purge_latest_prefixes(self) -> None:
+        latest_keys_to_purge = dict()
+        for data_item in self.config.values():
+            if (
+                data_item._type == "target"
+                and data_item.latest_file_prefix
+                and self.s3hook.check_for_bucket(data_item.bucket)
+            ):
+                keys_in_bucket = self.s3hook.list_keys(
+                    bucket_name=data_item.bucket, prefix=data_item.latest_file_prefix
+                )
+                if keys_in_bucket:
+                    latest_keys_to_purge.setdefault(data_item.bucket, set()).update(
+                        set(keys_in_bucket)
+                    )
+
+        for bucket, keys in latest_keys_to_purge.items():
+            self.s3hook.delete_objects(bucket, list(keys))
+            self.logger.info(f"Deleting key(s) {keys} in bucket '{bucket}'")
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
         """
@@ -87,23 +108,7 @@ class S3EndPoint(EndPoint):
             if len(keys_to_delete):
                 self.s3hook.delete_objects(source_bucket, keys_to_delete)
 
-    def _create_archive_key_name(self, data_item_name: str) -> str:
-        """
-        Return the archive key name which is based on the date and time
-        :param data_item_name: name of the data item
-        :return: The path string
-        """
-        data_item_config = self.config[data_item_name]
-        suffix = data_item_config.suffix
-        prefix = data_item_config.prefix
-        timestamp = self.pipeline_attr.utc_now.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
-        archived_path = f"{prefix}/{self.job_exec_date_utc}/{timestamp}"
-
-        archived_file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
-
-        return os.path.join(archived_path, archived_file_name)
-
-    def _create_latest_key_name(self, data_item_name: str) -> str:
+    def _create_key_names(self, data_item_name: str) -> Tuple[str, str]:
         """
         Return a key name that doesn't change and points to the latest file.
         :param data_item_name: name of the data item
@@ -111,13 +116,17 @@ class S3EndPoint(EndPoint):
         """
 
         data_item_config = self.config[data_item_name]
-        prefix = data_item_config.latest_file_prefix
+        prefix = prefix = data_item_config.prefix
+        latest_file_prefix = data_item_config.latest_file_prefix
         suffix = data_item_config.suffix
         timestamp = self.pipeline_attr.utc_now.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
 
-        static_file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
+        backup_path = f"{prefix}/{self.job_exec_date_utc}/{timestamp}"
+        file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
 
-        return os.path.join(prefix, static_file_name)
+        backup_key = os.path.join(backup_path, file_name)
+        latest_key = os.path.join(latest_file_prefix, file_name) if latest_file_prefix else None
+        return backup_key, latest_key
 
     def dump_data(self, data_item_name: str, uri: str) -> None:
         """
@@ -127,27 +136,19 @@ class S3EndPoint(EndPoint):
         :return:
         """
 
-        archive_key = self._create_archive_key_name(data_item_name)
-
         data_item_config = self.config[data_item_name]
         data_bucket_name = data_item_config.bucket
 
-        self.logger.info(f"Key of file in S3 bucket: {archive_key}")
-        self.s3hook.load_file(uri, archive_key, data_bucket_name)
+        backup_key, latest_key = self._create_key_names(data_item_name)
+
+        self.logger.info(f"Key of file in S3 bucket: {backup_key}")
+        self.s3hook.load_file(uri, backup_key, data_bucket_name)
 
         if data_item_config.latest_file_prefix:
-            previous_keys = self.s3hook.list_keys(
-                bucket_name=data_bucket_name, prefix=data_item_config.latest_file_prefix
-            )
-            self.logger.info(
-                f"Deleting {len(previous_keys)} previous key(s) in the 'latest' folder"
-            )
-            self.s3hook.delete_objects(bucket=data_bucket_name, keys=previous_keys)
-            latest_key_name = self._create_latest_key_name(data_item_name)
-            self.logger.info(f"Latest key name: {latest_key_name}")
+            self.logger.info(f"Latest key name: {latest_key}")
             self.s3hook.copy(
-                source_bucket_key=archive_key,
-                dest_bucket_key=latest_key_name,
+                source_bucket_key=backup_key,
+                dest_bucket_key=latest_key,
                 source_bucket_name=data_bucket_name,
                 dest_bucket_name=data_bucket_name,
             )

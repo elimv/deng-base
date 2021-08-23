@@ -15,6 +15,7 @@ from tests.unit.ingestion.dummy_end_point import DummyTarget
 
 class TestS3EndPoint(TestCase):
     @freeze_time("2021-03-04")
+    @mock_s3
     def setUp(self):
 
         path = pathlib.Path(__file__).parent
@@ -73,7 +74,7 @@ class TestS3EndPoint(TestCase):
         )
 
     @mock_s3
-    def test_dump_data_with_latest_prefx(self):
+    def test_dump_data_with_latest_prefix(self):
         path = pathlib.Path(__file__).parent.absolute()
 
         hook = S3Hook(
@@ -118,10 +119,19 @@ class TestS3EndPoint(TestCase):
             "File names are incorrect",
         )
 
-        self.s3ep_target.dump_data(
+        with open(os.path.join(path, "config/procore_s3_test.yaml"), "r") as f:
+            config_target = yaml.safe_load(f)
+        with freeze_time("2021-03-04"):
+            new_s3ep_target = S3EndPoint(
+                config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid")
+            )
+            new_s3ep_target.set_up()
+        new_s3ep_target.dump_data(
             "project_list_with_latest", os.path.join(path, "data/local_test_file")
         )
+
         latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
+        print(latest_keys)
         self.assertTrue(len(latest_keys) == 1)
 
     @mock_s3
