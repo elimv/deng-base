@@ -4,6 +4,7 @@ import re
 import tempfile
 from datetime import datetime
 from functools import lru_cache
+from pygsheets.client import Client
 from typing import Dict
 
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
@@ -90,7 +91,7 @@ class GsheetEndPoint(EndPoint):
         raise ValueError("Function not applicable and not implemented")
 
     @lru_cache()
-    def get_api(self) -> pygsheets.Client:
+    def get_api(self) -> Client:
 
         # Gsheet authorization
         try:
