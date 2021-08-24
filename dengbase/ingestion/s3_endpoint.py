@@ -64,10 +64,7 @@ class S3EndPoint(EndPoint):
                 keys_in_bucket = self.s3hook.list_keys(
                     bucket_name=data_item.bucket, prefix=data_item.latest_file_prefix
                 )
-                if keys_in_bucket:
-                    latest_keys_to_purge.setdefault(data_item.bucket, set()).update(
-                        set(keys_in_bucket)
-                    )
+                latest_keys_to_purge.setdefault(data_item.bucket, set()).update(set(keys_in_bucket))
 
         for bucket, keys in latest_keys_to_purge.items():
             self.s3hook.delete_objects(bucket, list(keys))
