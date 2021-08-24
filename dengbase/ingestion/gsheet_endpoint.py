@@ -90,7 +90,7 @@ class GsheetEndPoint(EndPoint):
         raise ValueError("Function not applicable and not implemented")
 
     @lru_cache()
-    def get_api(self):
+    def get_api(self) -> pygsheets.Client:
 
         # Gsheet authorization
         try:
@@ -103,5 +103,8 @@ class GsheetEndPoint(EndPoint):
             self.logger.error(e)
             raise e
 
-    def set_up(self):
+    def set_up(self) -> None:
         self.api = self.get_api()
+
+    def tear_down(self) -> None:
+        pass

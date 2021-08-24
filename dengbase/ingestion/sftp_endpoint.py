@@ -67,3 +67,6 @@ class SFTPEndPoint(EndPoint):
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
         raise NotImplementedError("SFTP has not yet implemented collectData")
+
+    def tear_down(self) -> None:
+        pass

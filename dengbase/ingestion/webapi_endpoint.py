@@ -201,3 +201,6 @@ class WebApiEndPoint(EndPoint):
 
     def dump_data(self, data_item_name, uri) -> None:
         raise ValueError("Function not applicable and not implemented")
+
+    def tear_down(self) -> None:
+        pass
