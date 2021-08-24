@@ -42,3 +42,9 @@ class EndPoint(ABC):
         Performs any necessary additional initialization, e.g. connecting to external systems, etc
         """
         pass
+
+    @abstractmethod
+    def tear_down(self) -> None:
+        """
+        Performs any necessary clean up operations. e.g. removing temoorary files, etc
+        """
