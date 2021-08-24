@@ -54,20 +54,27 @@ class S3EndPoint(EndPoint):
         self._purge_latest_prefixes()
 
     def _purge_latest_prefixes(self) -> None:
-        latest_keys_to_purge = dict()
-        for data_item in self.config.values():
-            if (
+        def needs_to_be_cleaned(data_item) -> bool:
+            return (
                 data_item._type == "target"
                 and data_item.latest_file_prefix
                 and self.s3hook.check_for_bucket(data_item.bucket)
-            ):
-                keys_in_bucket = self.s3hook.list_keys(
-                    bucket_name=data_item.bucket, prefix=data_item.latest_file_prefix
-                )
-                latest_keys_to_purge.setdefault(data_item.bucket, set()).update(set(keys_in_bucket))
+            )
+
+        def get_valid_buckets() -> dict:
+            for data_item in self.config.values():
+                if needs_to_be_cleaned(data_item):
+                    yield data_item
+
+        latest_keys_to_purge = dict()
+        for data_item in get_valid_buckets():
+            keys_in_bucket = self.s3hook.list_keys(
+                bucket_name=data_item.bucket, prefix=data_item.latest_file_prefix
+            )
+            latest_keys_to_purge.setdefault(data_item.bucket, list()).append(set(keys_in_bucket))
 
         for bucket, keys in latest_keys_to_purge.items():
-            self.s3hook.delete_objects(bucket, list(keys))
+            self.s3hook.delete_objects(bucket, keys)
             self.logger.info(f"Deleting key(s) {keys} in bucket '{bucket}'")
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
