@@ -24,3 +24,6 @@ class DummyTarget(EndPoint):
 
     def set_up(self):
         pass
+
+    def tear_down(self) -> None:
+        pass
