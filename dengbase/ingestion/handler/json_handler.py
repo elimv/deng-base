@@ -120,7 +120,7 @@ class JsonHandler(BaseHandler):
         :return: A Tuple of table column identifies, select column names and lateral clauses.
         """
 
-        latteral_flatten_set = set()
+        latteral_flatten_set = []
         alias_mapping = {}
 
         if not self.schema:
@@ -134,21 +134,24 @@ class JsonHandler(BaseHandler):
                 # get the string up to the last '->'
                 path_str = key[:index]
                 alias_mapping[key] = path_str
-                latteral_flatten_set.add(path_str)
+                if path_str not in latteral_flatten_set:
+                    latteral_flatten_set.append(path_str)
 
         # Need to figure out the flatten clause
         lateral_clauses = ""
         for alias in latteral_flatten_set:
+            print(f"alias = {alias}")
             index = alias.rfind("->")
             if index == -1:
                 lateral_clauses = (
-                    f'{lateral_clauses}, lateral flatten (input=>src:{alias}) "{alias}" '
+                    f"{lateral_clauses}, lateral flatten (input=>src:{alias}, OUTER=>TRUE) "
+                    f'"{alias}" '
                 )
             else:
                 lateral_clauses = (
                     f"{lateral_clauses}, "
                     f"lateral flatten "
-                    f'(input=>"{alias[:index]}".value:{alias[index + 2:]}) "{alias}" '
+                    f'(input=>"{alias[:index]}".value:{alias[index + 2:]}, OUTER=>TRUE) "{alias}" '
                 )
 
         table_cols, select_cols = [], []

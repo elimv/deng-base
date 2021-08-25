@@ -107,5 +107,5 @@ class GsheetEndPoint(EndPoint):
     def set_up(self) -> None:
         self.api = self.get_api()
 
-    def tear_down(self) -> None:
+    def clean_up(self) -> None:
         pass

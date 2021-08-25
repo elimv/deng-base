@@ -118,5 +118,5 @@ class S3EndPoint(EndPoint):
         )
         return fd
 
-    def tear_down(self) -> None:
+    def clean_up(self) -> None:
         pass
