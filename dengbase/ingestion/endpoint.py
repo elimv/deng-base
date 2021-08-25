@@ -44,7 +44,7 @@ class EndPoint(ABC):
         pass
 
     @abstractmethod
-    def tear_down(self) -> None:
+    def clean_up(self) -> None:
         """
         Performs any necessary clean up operations. e.g. removing temporary files, etc
         """

@@ -193,5 +193,5 @@ class SnowflakeEndPoint(EndPoint):
 
         return db_name, schema_name
 
-    def tear_down(self) -> None:
+    def clean_up(self) -> None:
         pass
