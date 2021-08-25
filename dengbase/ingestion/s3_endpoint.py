@@ -117,3 +117,6 @@ class S3EndPoint(EndPoint):
             mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
         )
         return fd
+
+    def clean_up(self) -> None:
+        pass

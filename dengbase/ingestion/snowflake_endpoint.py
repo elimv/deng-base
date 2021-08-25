@@ -192,3 +192,6 @@ class SnowflakeEndPoint(EndPoint):
             return f"{db_name}_{self.env}", schema_name
 
         return db_name, schema_name
+
+    def clean_up(self) -> None:
+        pass

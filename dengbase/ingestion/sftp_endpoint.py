@@ -105,3 +105,6 @@ class SFTPEndPoint(EndPoint):
                             f"{str(uuid.uuid4())}" f"_{file_name}",
                         ),
                     )
+
+    def clean_up(self) -> None:
+        pass

@@ -153,6 +153,7 @@ class Pipeline:
             source_ep.set_up()
             target_ep.set_up()
             source_ep.collect_data_and_transfer_to(target_ep)
+            target_ep.clean_up()
 
     def run(self, environment: str) -> None:
         """
