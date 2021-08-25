@@ -20,6 +20,7 @@ class S3EndPoint(EndPoint):
     """
 
     ENDPOINT_NAME = "s3"
+    LATEST_TEMP_FOLDER = "temp"
 
     def __init__(
         self,
@@ -51,31 +52,6 @@ class S3EndPoint(EndPoint):
 
     def set_up(self) -> None:
         self.s3hook = self.get_s3_hook()
-        self._purge_latest_prefixes()
-
-    def _purge_latest_prefixes(self) -> None:
-        def needs_to_be_cleaned(data_item) -> bool:
-            return (
-                data_item._type == "target"
-                and data_item.latest_file_prefix
-                and self.s3hook.check_for_bucket(data_item.bucket)
-            )
-
-        def get_valid_buckets() -> dict:
-            for data_item in self.config.values():
-                if needs_to_be_cleaned(data_item):
-                    yield data_item
-
-        latest_keys_to_purge = dict()
-        for data_item in get_valid_buckets():
-            keys_in_bucket = self.s3hook.list_keys(
-                bucket_name=data_item.bucket, prefix=data_item.latest_file_prefix
-            )
-            latest_keys_to_purge.setdefault(data_item.bucket, list()).append(set(keys_in_bucket))
-
-        for bucket, keys in latest_keys_to_purge.items():
-            self.s3hook.delete_objects(bucket, keys)
-            self.logger.info(f"Deleting key(s) {keys} in bucket '{bucket}'")
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
         """
@@ -127,9 +103,13 @@ class S3EndPoint(EndPoint):
 
         backup_path = f"{prefix}/{self.job_exec_date_utc}/{timestamp}"
         file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
+        temp_folder = S3EndPoint.LATEST_TEMP_FOLDER
 
         backup_key = os.path.join(backup_path, file_name)
-        latest_key = os.path.join(latest_file_prefix, file_name) if latest_file_prefix else None
+        latest_key = (
+            os.path.join(latest_file_prefix, temp_folder, file_name) if latest_file_prefix else None
+        )
+
         return backup_key, latest_key
 
     def dump_data(self, data_item_name: str, uri: str) -> None:
@@ -162,3 +142,52 @@ class S3EndPoint(EndPoint):
             mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
         )
         return fd
+
+    def clean_up(self) -> None:
+        """
+        Go through all data items and, where needed, move the latest file keys from a temp location
+        to the one specified in the 'latest_file_prefix' config key.
+        """
+
+        for data_item in self._get_valid_buckets():
+            temp_keys = self._get_new_temp_keys(data_item)
+            current_keys = self._get_current_latest_keys(data_item)
+            bucket = data_item.bucket
+            for key in temp_keys:
+                destination_key = os.path.join(data_item.latest_file_prefix, os.path.basename(key))
+                self.s3hook.copy(
+                    source_bucket_name=bucket,
+                    dest_bucket_name=bucket,
+                    source_bucket_key=key,
+                    dest_bucket_key=destination_key,
+                )
+            if temp_keys:
+                self.logger.info(f"Deleting temp key(s) {temp_keys} in bucket '{bucket}'")
+                self.s3hook.delete_objects(bucket=bucket, keys=temp_keys)
+            if current_keys and temp_keys:
+                self.logger.info(
+                    f"Deleting the previous current key(s) {current_keys} in bucket '{bucket}'"
+                )
+                self.s3hook.delete_objects(bucket=bucket, keys=current_keys)
+
+    def _get_valid_buckets(self) -> dict:
+        for data_item in self.config.values():
+            if self._needs_to_be_cleaned(data_item):
+                yield data_item
+
+    def _needs_to_be_cleaned(self, data_item) -> bool:
+        return (
+            data_item._type == "target"
+            and data_item.latest_file_prefix
+            and self.s3hook.check_for_bucket(data_item.bucket)
+        )
+
+    def _get_current_latest_keys(self, data_item) -> list:
+        all_keys = self.s3hook.list_keys(data_item.bucket, data_item.latest_file_prefix)
+        current_keys = [key for key in all_keys if key not in self._get_new_temp_keys(data_item)]
+        return current_keys
+
+    def _get_new_temp_keys(self, data_item) -> list:
+        temp_path = os.path.join(data_item.latest_file_prefix, S3EndPoint.LATEST_TEMP_FOLDER)
+        new_temp_keys = self.s3hook.list_keys(data_item.bucket, temp_path)
+        return new_temp_keys

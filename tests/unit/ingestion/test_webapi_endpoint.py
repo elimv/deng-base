@@ -6,6 +6,7 @@ from datetime import datetime
 from freezegun import freeze_time
 from unittest import TestCase, mock
 
+from dengbase.ingestion.connector.base_connector import extract_data
 from dengbase.ingestion.endpoint import PipelineExecutionAttribute
 from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.ingestion.webapi_endpoint import WebApiEndPoint
@@ -35,17 +36,23 @@ class TestProcoreEndpoint(TestCase):
 
     def test_build_dependency_api_endpoint(self):
 
-        data_str = """[{ "company": {
-                            "id": 562949953425320,
-                            "name": "Sonder" },
-                          "id": 562949953431498,
-                          "country_code": "US"},
-                          {  "company": {
-                                "id": 562949953425320,
-                                "name": "Sonder" },
-                             "id": 562949953510984,
-                             "country_code": "US"}]
-                  """
+        # data_str = """[{ "company": {
+        #                     "id": 562949953425320,
+        #                     "name": "Sonder" },
+        #                   "id": 562949953431498,
+        #                   "country_code": "US"},
+        #                   {  "company": {
+        #                         "id": 562949953425320,
+        #                         "name": "Sonder" },
+        #                      "id": 562949953510984,
+        #                      "country_code": "US"}]
+        #           """
+
+        data_str = """[
+        {"field": {"project_list_id": 562949953431498}},
+        {"field": {"project_list_id": 562949953510984}}
+        ]
+        """
 
         data = json.loads(data_str)
         apis = self.procore._build_dependent_api_endpoint(
@@ -57,21 +64,22 @@ class TestProcoreEndpoint(TestCase):
             ),
         )
 
+        print(apis)
+
         self.assertTrue(
-            apis[0][0] == "https://api.procore.com/rest/v1.0/projects/562949953431498",
+            apis[0][1] == "https://api.procore.com/rest/v1.0/projects/562949953431498",
             f"failed test {apis[0][0]}",
         )
         self.assertTrue(
-            apis[1][0] == "https://api.procore.com/rest/v1.0/projects/562949953510984",
-            f"failed test {apis[0][0]}",
+            apis[1][1] == "https://api.procore.com/rest/v1.0/projects/562949953510984",
+            f"failed test {apis[1][0]}",
         )
 
     def test_build_dependency(self):
 
-        self.assertTrue(
-            self.procore.dependency["project_list"][0].url,
-            "https://api.procore.com/rest/v1.0/project_dates",
-        )
+        parent_of_project_dates = self.procore.dependency.predecessors("project_dates")
+
+        self.assertTrue(parent_of_project_dates, "project_list")
 
     def test_extract_data(self):
 
@@ -87,10 +95,10 @@ class TestProcoreEndpoint(TestCase):
              }"""
 
         data = json.loads(data_json)
-        extracted_item = self.procore._extract_data(data, "id")
+        extracted_item = extract_data(data, "id")
         self.assertTrue(extracted_item == 100, "failed extracting id from data")
 
-        extracted_item = self.procore._extract_data(data, "company.id")
+        extracted_item = extract_data(data, "company.id")
         self.assertTrue(
             extracted_item == 562949953425320,
             f"failed extracting company.id from data. Extracted_data => {extracted_item}",
@@ -119,7 +127,7 @@ class TestProcoreEndpoint(TestCase):
             """
 
         data = json.loads(array_data_json)
-        extracted_item = [self.procore._extract_data(i, "id") for i in data]
+        extracted_item = [extract_data(i, "id") for i in data]
         self.assertListEqual(
             [100, 200],
             extracted_item,

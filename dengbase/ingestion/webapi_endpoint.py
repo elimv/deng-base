@@ -1,11 +1,14 @@
-import jmespath
+"""
+This module implements Webapi endpoint.
+"""
 import json
-import os
+import networkx as nx
 from collections import defaultdict
 from functools import lru_cache
 from jinja2 import Template
 from typing import Any, Dict, List, Union
 
+from dengbase.ingestion.connector.base_connector import read_json
 from dengbase.ingestion.connector.procore_connector import ProcoreConnector
 from dengbase.ingestion.connector.stella_connector import StellaConnector
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
@@ -58,49 +61,47 @@ class WebApiEndPoint(EndPoint):
         )
         self.temp_saved_data: Dict[str, str] = {}
 
+        self.data_cache: defaultdict = defaultdict(dict)
+
     @lru_cache()
-    def prepare_connector(self):
+    def prepare_connector(self) -> None:
+        """
+        Authenticate with the remote host. Make sure we only need to authenticate once.
+        :return: None
+        """
         self.connector.authenticate()
 
     def set_up(self):
+        """
+        Perform set up work for this endpoint. For webapi, it calls the prepare_connector.
+        """
         self.prepare_connector()
 
-    def _build_dependency(self) -> Dict[str, List[WebApiConfig]]:
+    def _build_dependency(self) -> nx.DiGraph:
         """
         Builds a dependency map. The key is parent data item name and the value is a list
         of data items. Currently multi dependency is not supported for this source. If a data_item
         has no dependents, the value is empty list
-        :return: {parent_data_item: [dependent_item1, dependent_item2]}
+        :return: a DAG of data item dependencies
         """
-        ret_dict = defaultdict(list)
+
+        dg = nx.DiGraph()
 
         for key, config in self.config.items():
             item_name = key
 
-            if config.dependency:
-                ret_dict[config.dependency].append(self.config[item_name])
-            else:
-                if item_name not in ret_dict:
-                    ret_dict[item_name] = []
+            if config.dependency is None:
+                continue
 
-        return ret_dict
+            for parent in config.dependency:
+                # print(parent, item_name)
+                dg.add_edge(parent, item_name)
 
-    def _extract_data(self, data: Dict[str, Any], field_name):
-        return jmespath.search(field_name, data)
-
-    def _populate_field_data(
-        self,
-        field_data: List[Dict[str, Union[str, int]]],
-        field_name: str,
-        extracted_data: List[Union[int, str]],
-    ):
-
-        for ind, each_data in enumerate(extracted_data):
-            field_data[ind].update({field_name: each_data})
+        return dg
 
     def _build_dependent_api_endpoint(
         self, data: List[Dict[str, Any]], dependent_config: WebApiConfig
-    ) -> list:
+    ) -> List:
 
         """
         This method builds dependent APIs based on the parent data. Assuming two APIs, a and b, if
@@ -114,90 +115,81 @@ class WebApiEndPoint(EndPoint):
         :return: a list of dependent APIs
         """
 
-        field_names = [] if not dependent_config.field_name else dependent_config.field_name
+        if data is None:
+            return [({"field": {}}, dependent_config.url, dependent_config.params)]
 
         uri_template = Template(dependent_config.url)
         params = dependent_config.params
         params_template = Template(json.dumps(params))
-        field_data: List[Dict[str, Union[str, int]]] = [{} for i in data]
-
-        for field_name in field_names:
-            # for each data item in data, extract the data according to the field_name
-            extracted_parent_data = [
-                self._extract_data(each_item, field_name) for each_item in data
-            ]
-
-            self._populate_field_data(field_data, field_name, extracted_parent_data)
+        field_data = data
 
         ret = [
             (
-                uri_template.render(field_name=e),
-                json.loads(params_template.render(field_name=e)),
+                e,
+                uri_template.render(e),
+                json.loads(params_template.render(e)),
             )
             for e in field_data
         ]
         return ret
 
-    def _read_json(self, file_path) -> List[Dict[str, Any]]:
-
-        with open(file_path, "r") as f:
-            ret = json.load(f)
-
-        if not isinstance(ret, list):
-            ret = [ret]
-
-        return ret
-
-    def _read_saved_data(self, file_path: str) -> List[Dict[str, Any]]:
-        if os.path.exists(file_path):
-            if file_path.endswith(".json"):
-                return self._read_json(file_path)
-            else:
-                raise ValueError("{file_path} has unsupported file type")
-
-        raise ValueError(f"File does not exist {file_path}")
-
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
+
         """
-        Collect data from Procore webapi based on the configuration. Some API depends on the
+         Collect data from Procore webapi based on the configuration. Some API depends on the
         results from other API. For example, the project_dates api requires a project_id that's
         retrieved from a separate api call. The parent of the dependent API is called first to
         construct the dependent APIs.
         :param target: target end point implementation
-        :return:
+        :return: None
         """
-        for parent_data_item_name, children in self.dependency.items():
-            # loop through each key, val pair in the dependency list:
-            uri, params = (
-                self.config[parent_data_item_name].url,
-                self.config[parent_data_item_name].params,
-            )
 
-            temp_file = self.connector.retrieve_data(parent_data_item_name, uri, params)
-            target.dump_data(parent_data_item_name, temp_file)
+        for generation in nx.topological_generations(self.dependency):
+            self.logger.info(f"Current generation in dag: {generation}")
 
-            if children:
-                parent_data = self._read_saved_data(temp_file)
+            for node in generation:
+                parents = self.dependency.predecessors(node)
 
-            for child_config in children:
+                parent_data, parent_data_key = self.connector.resolve_dependent_data(
+                    list(parents), self.data_cache, self.config[node].dependency
+                )
 
-                item_name = child_config.name
+                # print(list(parents), self.config[node].dependency)
 
-                if child_config.dependency != parent_data_item_name:
-                    raise ValueError(
-                        f"Data item {item_name} does not depend on {parent_data_item_name}"
-                    )
-
-                if not child_config.field_name:
-                    raise ValueError("Dependent child data must specify field name")
-
-                api_endpoint = self._build_dependent_api_endpoint(parent_data, child_config)
+                # uri, params = self.config[node].url, self.config[node].params
+                # print(uri, params)
+                #
+                # print(parent_data)
+                api_endpoint = self._build_dependent_api_endpoint(parent_data, self.config[node])
 
                 for each_api in api_endpoint:
                     temp_file_child = self.connector.retrieve_data(
-                        item_name, each_api[0], each_api[1]
+                        node, each_api[1], each_api[2], each_api[0]["field"]
                     )
-                    target.dump_data(item_name, temp_file_child)
+
+                    data = read_json(temp_file_child)
+                    if data:
+                        target.dump_data(node, temp_file_child)
+                    else:
+                        self.logger.info(
+                            f"File [{temp_file_child}] appears to have empty json. "
+                            f"Skipping transfer to target. "
+                        )
+
+                    if each_api[0]["field"]:
+                        self.logger.info(
+                            f"Caching file loc[{temp_file_child}] for {node} at "
+                            f"{each_api[0]['field'][parent_data_key[0]]}"
+                        )
+
+                        self.data_cache[node][
+                            each_api[0]["field"][parent_data_key[0]]
+                        ] = temp_file_child
+                    else:
+                        self.data_cache[node][0] = temp_file_child
 
     def dump_data(self, data_item_name, uri) -> None:
         raise ValueError("Function not applicable and not implemented")
+
+    def clean_up(self) -> None:
+        pass

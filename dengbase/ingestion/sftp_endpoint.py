@@ -1,4 +1,6 @@
 import os
+import re
+import uuid
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict
@@ -16,13 +18,15 @@ class SFTPEndPoint(EndPoint):
 
         self.logger = Util.get_logger("S3")
 
-        self.config = config["data_item"]
+        self.config = config["data_items"]
 
         self.username = os.environ["SFTP_REMOTE_USERNAME"]
-        self.password = os.environ["SFTP_REMOTE_PASSWORD"]
+        self.password = None
+        # self.password = os.environ["SFTP_REMOTE_PASSWORD"]
         self.host = os.environ["SFTP_REMOTE_HOST"]
         self.key_file = os.environ["SFTP_REMOTE_KEY_FILE"]
-        self.pkey = os.environ["SFTP_REMOTE_PKEY"]
+        self.pkey = None
+        # self.pkey = os.environ["SFTP_REMOTE_PKEY"]
         self.port = os.environ.get("SFTP_REMOTE_PORT", 22)
 
     @lru_cache()
@@ -66,4 +70,41 @@ class SFTPEndPoint(EndPoint):
         )
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
-        raise NotImplementedError("SFTP has not yet implemented collectData")
+        """
+        Collect data from remote sftp host and transfer the data to the target endpoint
+        :param target: An endpoint instance representing the target
+        :return:
+        """
+
+        for data_item_name, data_config in self.config.items():
+
+            files = self.hook.list_dir(data_config["source"]["directory"])
+
+            for file_name in files:
+                match_object = re.match(data_config["source"]["pattern"], file_name)
+                if match_object is not None:
+                    self.logger.info(
+                        f"Matched file {file_name} with pattern "
+                        f'{data_config["source"]["pattern"]}'
+                    )
+
+                    self.hook.copy(
+                        self.host,
+                        file_name,
+                        os.path.join(data_config["source"]["directory"], file_name),
+                        SFTPOperation.GET,
+                        confirm=False,
+                    )
+
+                    target.dump_data(data_item_name, file_name)
+
+                    self.hook.rename(
+                        os.path.join(data_config["source"]["directory"], file_name),
+                        os.path.join(
+                            data_config["source"]["archive_dir"],
+                            f"{str(uuid.uuid4())}" f"_{file_name}",
+                        ),
+                    )
+
+    def clean_up(self) -> None:
+        pass

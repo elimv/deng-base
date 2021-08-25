@@ -93,8 +93,9 @@ class TestS3EndPoint(TestCase):
         self.s3ep_target.dump_data(
             "project_list_with_latest", os.path.join(path, "data/local_test_file")
         )
+        self.s3ep_target.clean_up()
 
-        archive_keys = hook.list_keys(
+        backup_keys = hook.list_keys(
             bucket_name=bucket_name,
             prefix=f"{prefix}/{self.utcdate}/{timestamp}",
         )
@@ -102,7 +103,8 @@ class TestS3EndPoint(TestCase):
             bucket_name=bucket_name,
             prefix="",
         )
-        self.assertTrue(len(archive_keys) == 1, "Data not saved to S3")
+
+        self.assertTrue(len(backup_keys) == 1, "Data not saved to S3")
         self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
         self.assertTrue(
             len(
@@ -119,6 +121,12 @@ class TestS3EndPoint(TestCase):
             "File names are incorrect",
         )
 
+        temp_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=os.path.join(latest_prefix, S3EndPoint.LATEST_TEMP_FOLDER),
+        )
+        self.assertTrue(len(temp_keys) == 0)
+
         with open(os.path.join(path, "config/procore_s3_test.yaml"), "r") as f:
             config_target = yaml.safe_load(f)
         with freeze_time("2021-03-04"):
@@ -126,13 +134,16 @@ class TestS3EndPoint(TestCase):
                 config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid")
             )
             new_s3ep_target.set_up()
+
         new_s3ep_target.dump_data(
             "project_list_with_latest", os.path.join(path, "data/local_test_file")
         )
+        new_s3ep_target.clean_up()
 
         latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
-        print(latest_keys)
+        backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
         self.assertTrue(len(latest_keys) == 1)
+        self.assertTrue(len(backup_keys) == 2)
 
     @mock_s3
     def test_collect_data_moves_files_from_source_to_target(self):

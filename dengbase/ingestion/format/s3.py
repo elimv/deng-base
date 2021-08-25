@@ -16,7 +16,7 @@ class S3Config:
                                'prefix': 'prefix/working/data_item',
                                'archive': 'prefix/archive/data_item',
                                'suffix': 'csv'},
-                    'target': {'bucket': 'sonder-datalake-prod',
+            'target': {'bucket': 'sonder-datalake-prod',
                                'prefix': 'prefix/working/data_item',
                                'suffix': 'csv'}
            }
@@ -41,6 +41,7 @@ class S3Config:
         self._properties = {}
 
         for property_name in self._required:
+
             try:
                 self._properties[property_name] = config[endpoint_type][property_name]
             except KeyError:
