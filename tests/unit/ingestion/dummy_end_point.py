@@ -25,5 +25,5 @@ class DummyTarget(EndPoint):
     def set_up(self):
         pass
 
-    def tear_down(self) -> None:
+    def clean_up(self) -> None:
         pass
