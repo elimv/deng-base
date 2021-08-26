@@ -90,9 +90,10 @@ class S3EndPoint(EndPoint):
 
     def _create_key_names(self, data_item_name: str) -> Tuple[str, str]:
         """
-        Return a key name that doesn't change and points to the latest file.
+        Returnd a tuple that has a dynamic path (date/timestamp) and a fixed path
+        to a temp folder that gets used if the data_item requires latest_file_prefix.
         :param data_item_name: name of the data item
-        :return: The path string
+        :return: The tuple of paths
         """
 
         data_item_config = self.config[data_item_name]
