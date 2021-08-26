@@ -90,7 +90,7 @@ class S3EndPoint(EndPoint):
 
     def _create_key_names(self, data_item_name: str) -> Tuple[str, str]:
         """
-        Returnd a tuple that has a dynamic path (date/timestamp) and a fixed path
+        Returns a tuple that has a dynamic path (date/timestamp) and a fixed path
         to a temp folder that gets used if the data_item requires latest_file_prefix.
         :param data_item_name: name of the data item
         :return: The tuple of paths
@@ -107,11 +107,11 @@ class S3EndPoint(EndPoint):
         temp_folder = S3EndPoint.LATEST_TEMP_FOLDER
 
         backup_key = os.path.join(backup_path, file_name)
-        latest_key = (
+        latest_key_in_temp_folder = (
             os.path.join(latest_file_prefix, temp_folder, file_name) if latest_file_prefix else None
         )
 
-        return backup_key, latest_key
+        return backup_key, latest_key_in_temp_folder
 
     def dump_data(self, data_item_name: str, uri: str) -> None:
         """
@@ -150,7 +150,7 @@ class S3EndPoint(EndPoint):
         to the one specified in the 'latest_file_prefix' config key.
         """
         for data_item in self._get_valid_buckets():
-            temp_keys = self._get_new_temp_keys(data_item)
+            temp_keys = self._get_new_latest_files_from_temp_folder(data_item)
             current_keys = self._get_current_keys_in_latest_prefix(data_item)
             self._copy_to_latest_file_prefix(data_item=data_item, keys=temp_keys)
             keys_to_delete = temp_keys + current_keys if temp_keys else []
@@ -169,14 +169,18 @@ class S3EndPoint(EndPoint):
             and self.s3hook.check_for_bucket(data_item.bucket)
         )
 
-    def _get_new_temp_keys(self, data_item: S3Config) -> list:
+    def _get_new_latest_files_from_temp_folder(self, data_item: S3Config) -> list:
         temp_path = os.path.join(data_item.latest_file_prefix, S3EndPoint.LATEST_TEMP_FOLDER)
         new_temp_keys = self.s3hook.list_keys(data_item.bucket, temp_path)
         return new_temp_keys
 
     def _get_current_keys_in_latest_prefix(self, data_item: S3Config) -> list:
         all_keys = self.s3hook.list_keys(data_item.bucket, data_item.latest_file_prefix)
-        current_keys = [key for key in all_keys if key not in self._get_new_temp_keys(data_item)]
+        current_keys = [
+            key
+            for key in all_keys
+            if key not in self._get_new_latest_files_from_temp_folder(data_item)
+        ]
         return current_keys
 
     def _copy_to_latest_file_prefix(self, data_item: S3Config, keys: list) -> None:
