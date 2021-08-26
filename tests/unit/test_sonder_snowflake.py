@@ -1,6 +1,7 @@
 import pandas as pd
 import pathlib
 import pytest
+from pytest_snowflake.mock_snowflake import MockSnowflake
 
 from dengbase.sonder_snowflake import SonderSnowflake
 
@@ -49,3 +50,54 @@ def test_ret_query_accepts_query_params(snowfake, table_data_df):
     rows = sonder_snowflake.ret_query(sql=query, params=(3,))
 
     assert rows == table_data_df.to_dict(orient="records")
+
+
+def test_insert_from_df(snowfake: MockSnowflake, table_data_df):
+    snowfake.allow_query_to_be_executed_multiple_times = True
+    snowfake.allow_non_registered_queries = True
+
+    cursor_description = [
+        ("name", 2, None, 16777216, None, None, True),
+        ("type", 2, None, 16777216, None, None, True),
+        ("kind", 2, None, 16777216, None, None, True),
+        ("null?", 2, None, 16777216, None, None, True),
+        ("default", 2, None, 16777216, None, None, True),
+        ("primary key", 2, None, 16777216, None, None, True),
+        ("unique key", 2, None, 16777216, None, None, True),
+        ("check", 2, None, 16777216, None, None, True),
+        ("expression", 2, None, 16777216, None, None, True),
+        ("comment", 2, None, 16777216, None, None, True),
+        ("policy name", 2, None, 16777216, None, None, True),
+    ]
+    snowfake.register_query_from_csv(
+        'DESC TABLE /* sqlalchemy:_has_object */ schema."table"',
+        path=str(RESOURCES_DIRECTORY / "sonder_snowflake" / "table_description.csv"),
+        cursor_description=cursor_description,
+    )
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    table_schema = {"database": "db", "schema": "schema", "tablename": "table"}
+    sonder_snowflake.insert_from_df(table_data_df, schema=table_schema, if_exists="append")
+
+    inserts = [
+        (query, params)
+        for (query, params) in snowfake.queries_executed
+        if query.startswith('INSERT INTO schema."table"')
+    ]
+    assert len(inserts) == len(table_data_df)
+    inserted_data = pd.DataFrame(params for (query, params) in inserts)
+    pd.testing.assert_frame_equal(inserted_data, table_data_df)
+
+    # `SonderSnowflake` objects connect to the database lazily, the connection is only made
+    # when first executing a query, so we only expect a single connection here
+    # (from pd.DataFrame.to_sql in the `insert_from_df` method)
+    assert len(snowfake.connection_parameters) == 1
+    args, kwargs = snowfake.connection_parameters[0]
+    assert kwargs["database"] == "database"
