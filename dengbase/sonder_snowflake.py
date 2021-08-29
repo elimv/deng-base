@@ -135,7 +135,13 @@ class SonderSnowflake(BaseHook):
         )
         self.execute(sql)
 
-    def insert_from_df(self, df, schema, if_exists=None):
+    def insert_from_df(
+        self,
+        df: pd.DataFrame,
+        schema: Dict[str, str],
+        if_exists: Optional[str] = None,
+        override_database: bool = False,
+    ):
         """
         df.to_sql only works with sqlalchemy and since we use
         snowflake.connector, had to create a connection using
@@ -144,12 +150,16 @@ class SonderSnowflake(BaseHook):
         snowflake.connector because sqlalchemy doesn't have a cursor
         and some downstream jobs leverage cursor from SonderSnowflake
         """
+        database = self.database
+        if override_database:
+            database = schema["database"]
+
         engine = sqlalchemy.create_engine(
             URL(
                 account=self.account,
                 user=self.user,
                 password=self.password,
-                database=self.database,
+                database=database,
                 warehouse=self.warehouse,
                 role=self.role,
                 cache_column_metadata=True,
@@ -164,7 +174,7 @@ class SonderSnowflake(BaseHook):
         )
         self.log.info(
             "Inserted df to %s.%s.%s",
-            schema["database"],
+            database,
             schema["schema"],
             schema["tablename"],
         )
