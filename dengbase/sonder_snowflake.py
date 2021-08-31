@@ -140,6 +140,7 @@ class SonderSnowflake(BaseHook):
         df: pd.DataFrame,
         schema: Dict[str, str],
         if_exists: Optional[str] = None,
+        method: Optional[str] = None,
         override_database: bool = False,
     ):
         """
@@ -171,6 +172,7 @@ class SonderSnowflake(BaseHook):
             index=False,
             schema=schema["schema"],
             if_exists=if_exists,
+            method=method,
         )
         self.log.info(
             "Inserted df to %s.%s.%s",

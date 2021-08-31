@@ -128,3 +128,39 @@ def test_insert_from_df_can_override_database(snowfake_prepared_for_insert_from_
     # (from pd.DataFrame.to_sql in the `insert_from_df` method)
     args, kwargs = snowfake.connection_parameters[0]
     assert kwargs["database"] == "db"
+
+
+def test_insert_from_df_can_insert_many_in_single_query(
+    snowfake_prepared_for_insert_from_df, table_data_df
+):
+    snowfake = snowfake_prepared_for_insert_from_df
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    table_schema = {"database": "db", "schema": "schema", "tablename": "table"}
+    sonder_snowflake.insert_from_df(
+        table_data_df, schema=table_schema, if_exists="append", method="multi"
+    )
+
+    inserts = [
+        (query, params)
+        for (query, params) in snowfake.queries_executed
+        if query.startswith('INSERT INTO schema."table"')
+    ]
+    assert len(inserts) == 1
+    params = inserts[0][1]
+    data = {"name": [], "age": []}
+    for key in sorted(params):
+        if key.startswith("name"):
+            data["name"].append(params[key])
+        elif key.startswith("age"):
+            data["age"].append(params[key])
+
+    inserted_data = pd.DataFrame(data)
+    pd.testing.assert_frame_equal(inserted_data, table_data_df)
