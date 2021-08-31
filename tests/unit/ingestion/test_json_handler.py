@@ -324,7 +324,7 @@ def test_copy_data(json_handler_using_non_nested_json_crawl_results, mocker):
     expected_copy = sqlparse.format(
         """insert into test_db.test_schema.import_table (ingestion_timestamp, ingest_date,file_name,
         COMPANY__ID, COMPANY__NAME, DISPLAY_NAME, ID, NAME, PARAM_COMPANY_ID )
-        select '2021-03-04 00:00:00', split_part(file_name, '/', -2), file_name,
+        select '2021-03-04 00:00:00', split_part(file_name, '/', -3), file_name,
          src:"company":"id", src:"company":"name", src:"display_name", src:"id", src:"name",
          src:"param_company_id" from test_db.test_schema_staging.raw_import_table
         """,
