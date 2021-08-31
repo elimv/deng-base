@@ -166,21 +166,23 @@ class SonderSnowflake(BaseHook):
                 cache_column_metadata=True,
             )
         )
-        df.to_sql(
-            schema["tablename"],
-            con=engine,
-            index=False,
-            schema=schema["schema"],
-            if_exists=if_exists,
-            method=method,
-        )
-        self.log.info(
-            "Inserted df to %s.%s.%s",
-            database,
-            schema["schema"],
-            schema["tablename"],
-        )
-        engine.dispose()
+        try:
+            df.to_sql(
+                schema["tablename"],
+                con=engine,
+                index=False,
+                schema=schema["schema"],
+                if_exists=if_exists,
+                method=method,
+            )
+            self.log.info(
+                "Inserted df to %s.%s.%s",
+                database,
+                schema["schema"],
+                schema["tablename"],
+            )
+        finally:
+            engine.dispose()
 
     def insert(self, table_schema, insert_sql):
         sql = """

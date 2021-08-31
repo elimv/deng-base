@@ -164,3 +164,25 @@ def test_insert_from_df_can_insert_many_in_single_query(
 
     inserted_data = pd.DataFrame(data)
     pd.testing.assert_frame_equal(inserted_data, table_data_df)
+
+
+def test_insert_from_df_engine_is_disposed_even_if_query_fails(snowfake, table_data_df, mocker):
+    mocked_dispose = mocker.patch("sqlalchemy.engine.Engine.dispose")
+    mocker.patch("pandas.DataFrame.to_sql", side_effect=Exception("to_sql failure is being tested"))
+
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    table_schema = {"database": "db", "schema": "schema", "tablename": "table"}
+    with pytest.raises(Exception, match=r"to_sql failure is being tested"):
+        sonder_snowflake.insert_from_df(
+            table_data_df, schema=table_schema, if_exists="append", method="multi"
+        )
+
+    mocked_dispose.assert_called_once()
