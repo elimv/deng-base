@@ -13,7 +13,7 @@ class SnowflakeConfig:
             self._optional: Set[str] = set()
         elif endpoint_type == "target":
             self._required = {"schema", "table_name", "format", "format_options"}
-            self._optional = {"schema_file"}
+            self._optional = {"schema_file", "db_clean_up_query"}
         else:
             raise ValueError(
                 f"Got endpoint_type {endpoint_type}. endpoint_type must be either source or target."
@@ -55,6 +55,10 @@ class SnowflakeConfig:
     @property
     def schema_file(self):
         return self._properties.get("schema_file")
+
+    @property
+    def db_clean_up_query(self):
+        return self._properties.get("db_clean_up_query")
 
     @property
     def query(self) -> str:

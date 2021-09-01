@@ -24,9 +24,14 @@ class SFTPEndPoint(EndPoint):
         self.password = None
         # self.password = os.environ["SFTP_REMOTE_PASSWORD"]
         self.host = os.environ["SFTP_REMOTE_HOST"]
-        self.key_file = os.environ["SFTP_REMOTE_KEY_FILE"]
+        private_key_contents = os.environ["SFTP_PRIVATE_KEY"]
+
+        self.key_file = f"sftp_private_key_{str(uuid.uuid4())}"
+
+        with open(self.key_file, "w") as f:
+            f.write(private_key_contents)
+
         self.pkey = None
-        # self.pkey = os.environ["SFTP_REMOTE_PKEY"]
         self.port = os.environ.get("SFTP_REMOTE_PORT", 22)
 
     @lru_cache()
