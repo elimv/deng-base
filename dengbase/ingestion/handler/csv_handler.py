@@ -85,7 +85,7 @@ class CsvHandler(BaseHandler):
                                         """
         table_cols_str = f"ingestion_timestamp, ingest_date, file_name, {','.join(table_cols)} "
         select_cols_str = (
-            f" '{self.utc_now}', split_part(metadata$filename, '/', -2), "
+            f" '{self.utc_now}', split_part(metadata$filename, '/', -3), "
             f" metadata$filename,  {','.join(select_cols)}"
         )
 

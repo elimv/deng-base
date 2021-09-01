@@ -223,7 +223,7 @@ def test_copy_data(csv_handler_using_crawl_results, mocker):
         """
         Copy into test_db.test_schema.import_table (ingestion_timestamp, ingest_date, file_name,
          FIXED_1, FIXED_2, COL_TO_BE_ADDED)  from ( select '2021-03-04 00:00:00',
-         split_part(metadata$filename, '/', -2), metadata$filename, $1, $2, $3 from @stage )
+         split_part(metadata$filename, '/', -3), metadata$filename, $1, $2, $3 from @stage )
          file_format = ( type = csv, EMPTY_FIELD_AS_NULL = True, SKIP_HEADER = 1)
         """,
         reindent=True,
