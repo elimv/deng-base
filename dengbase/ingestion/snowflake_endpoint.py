@@ -75,77 +75,81 @@ class SnowflakeEndPoint(EndPoint):
         :return:
         """
         self.logger.info(f"data_item_name = {data_item_name}")
-        target = self._get_data_item_def(data_item_name)
+        targets = self._get_data_item_def(data_item_name)
 
-        self.logger.info(f"target = {target}")
+        self.logger.info(f"target = {targets}")
 
-        snowflake_schema = target.schema
-        table_name = target.table_name
-        file_format = target.format
-        format_options = target.format_options
+        for each_target in targets.get_targets():
 
-        # create a temporary stage
-        stage_name = self._create_temporary_snowflake_stage(
-            data_item_name,
-            data_location_uri,
-            snowflake_schema,
-            file_format,
-            format_options,
-        )
+            # for these required attributes, we can just use "[]" into the dict
+            snowflake_schema = each_target["schema"]
+            table_name = each_target["table_name"]
+            file_format = each_target["format"]
+            format_options = each_target["format_options"]
 
-        # Now get schema
-        schema_file_path = self.config[data_item_name].schema_file
-        if schema_file_path and len(schema_file_path):
-
-            schema_file_path = os.path.join(
-                self.config_file_base_dir, self.config[data_item_name].schema_file
+            # create a temporary stage
+            stage_name = self._create_temporary_snowflake_stage(
+                data_item_name,
+                data_location_uri,
+                snowflake_schema,
+                file_format,
+                format_options,
             )
 
-        handler_dict = {
-            "csv": "dengbase.ingestion.handler.csv_handler.CsvHandler",
-            "json": "dengbase.ingestion.handler.json_handler.JsonHandler",
-        }
+            # Now get schema
+            # schema file is not required, but optional, so use get
+            schema_file_path = each_target.get("schema_file")
+            if schema_file_path and len(schema_file_path):
 
-        if file_format not in handler_dict:
-            raise ValueError("Only json or csv data is supported for ingestion")
+                schema_file_path = os.path.join(self.config_file_base_dir, schema_file_path)
 
-        handler_class_name = handler_dict[file_format]
+            handler_dict = {
+                "csv": "dengbase.ingestion.handler.csv_handler.CsvHandler",
+                "json": "dengbase.ingestion.handler.json_handler.JsonHandler",
+            }
 
-        module_import_path, class_import_name = handler_class_name.rsplit(".", maxsplit=1)
-        module = import_module(module_import_path)
-        handler = getattr(module, class_import_name)(
-            self.s3hook, data_item_name, schema_file_path, table_name, self.utc_now
-        )
+            if file_format not in handler_dict:
+                raise ValueError("Only json or csv data is supported for ingestion")
 
-        db_name, schema_name = snowflake_schema.split(".")
+            handler_class_name = handler_dict[file_format]
 
-        db_name, schema_name = self._decorate_db_schema_name(db_name, schema_name)
-
-        handler.infer_schema(data_location_uri)
-
-        table_columns = handler.create_db_columns()
-        table_schema = {
-            "database": db_name,
-            "schema": schema_name,
-            "tablename": table_name,
-            "columns": table_columns,
-        }
-
-        handler.create_table(table_schema, self.snowflake)
-        handler.rename_columns(table_schema, self.snowflake)
-        handler.match_table_schema_with_data(table_schema, self.snowflake)
-        handler.copy_data(stage_name, self.snowflake, format_options, f"{db_name}.{schema_name}")
-
-        # If we need to do any clean up, do it here:
-        if self.config[data_item_name].db_clean_up_query:
-            query_template = Template(self.config[data_item_name].db_clean_up_query)
-            query = query_template.render(
-                fq_table_name=f"{table_schema['database']}."
-                f"{table_schema['schema']}."
-                f"{table_schema['tablename']}"
+            module_import_path, class_import_name = handler_class_name.rsplit(".", maxsplit=1)
+            module = import_module(module_import_path)
+            handler = getattr(module, class_import_name)(
+                self.s3hook, data_item_name, schema_file_path, table_name, self.utc_now
             )
 
-            self.snowflake.execute(query)
+            db_name, schema_name = snowflake_schema.split(".")
+
+            db_name, schema_name = self._decorate_db_schema_name(db_name, schema_name)
+
+            handler.infer_schema(data_location_uri)
+
+            table_columns = handler.create_db_columns()
+            table_schema = {
+                "database": db_name,
+                "schema": schema_name,
+                "tablename": table_name,
+                "columns": table_columns,
+            }
+
+            handler.create_table(table_schema, self.snowflake)
+            handler.rename_columns(table_schema, self.snowflake)
+            handler.match_table_schema_with_data(table_schema, self.snowflake)
+            handler.copy_data(
+                stage_name, self.snowflake, format_options, f"{db_name}.{schema_name}"
+            )
+
+            # If we need to do any clean up, do it here:
+            if each_target.get("db_clean_up_query"):
+                query_template = Template(each_target.get("db_clean_up_query"))
+                query = query_template.render(
+                    fq_table_name=f"{table_schema['database']}."
+                    f"{table_schema['schema']}."
+                    f"{table_schema['tablename']}"
+                )
+
+                self.snowflake.execute(query)
 
     def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None):
         fd = tempfile.NamedTemporaryFile(

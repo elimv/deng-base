@@ -64,15 +64,15 @@ class TestProcoreEndpoint(TestCase):
             ),
         )
 
-        print(apis)
+        api_list = list(apis)
 
         self.assertTrue(
-            apis[0][1] == "https://api.procore.com/rest/v1.0/projects/562949953431498",
-            f"failed test {apis[0][0]}",
+            api_list[0][1] == "https://api.procore.com/rest/v1.0/projects/562949953431498",
+            f"failed test {api_list[0][0]}",
         )
         self.assertTrue(
-            apis[1][1] == "https://api.procore.com/rest/v1.0/projects/562949953510984",
-            f"failed test {apis[1][0]}",
+            api_list[1][1] == "https://api.procore.com/rest/v1.0/projects/562949953510984",
+            f"failed test {api_list[1][0]}",
         )
 
     def test_build_dependency(self):

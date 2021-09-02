@@ -2,6 +2,7 @@
 This module implements the ProcoreConnector and its related logic
 """
 import copy
+import itertools
 import os
 import requests
 import tempfile
@@ -115,7 +116,7 @@ class ProcoreConnector(BaseConnector):
             data_item_name, response.json(), params, path_params, temp_dir_for_data
         )
 
-    def _resolve_project(self, parent_data_file: str, field_name: str):
+    def _resolve_project(self, parent_data_files: List[str], field_name: str):
 
         """
         Generate a collection of project_id that can be used by the api(s) that depend on project
@@ -133,7 +134,12 @@ class ProcoreConnector(BaseConnector):
                     second item is a list of resolved keys
         """
 
-        parent_data = read_saved_data(parent_data_file[0])
+        parent_data_list = [
+            read_saved_data(parent_data_file) for parent_data_file in parent_data_files
+        ]
+        # self.logger.info(f"parent data list = {parent_data_list}")
+
+        parent_data = list(itertools.chain(*parent_data_list))
 
         key = f"project_list_{field_name}"
 
@@ -153,11 +159,11 @@ class ProcoreConnector(BaseConnector):
         field_name: str,
     ):
         """
-
-        :param project_list_data:
-        :param parent_data_file:
-        :param parent_field_name:
-        :param field_name:
+        Resolve project submittal dependent variables
+        :param project_list_data: List of project id info
+        :param parent_data_file: List of parent data files
+        :param parent_field_name: parent field name
+        :param field_name: current field name
         :return:
         """
 
@@ -165,12 +171,16 @@ class ProcoreConnector(BaseConnector):
         keys = [f"project_list_{parent_field_name}", f"project_submittal_list_{field_name}"]
 
         for project_id in project_list_data:
-            submittal_list = read_saved_data(parent_data_file[project_id["field"][keys[0]]])
+
+            submittal_list_of_list = [
+                read_saved_data(f) for f in parent_data_file[project_id["field"][keys[0]]]
+            ]
+
+            submittal_list = list(itertools.chain(*submittal_list_of_list))
 
             self.logger.info(f"Found {len(submittal_list)} submittals for {project_id}")
             if submittal_list:
                 for each_submittal in submittal_list:
-                    # print(each_submittal)
                     project_field_map = copy.deepcopy(project_id)
                     project_field_map["field"].update(
                         {keys[1]: extract_data(each_submittal, field_name)}
@@ -186,8 +196,6 @@ class ProcoreConnector(BaseConnector):
         Given a list of parent and parent data file location, the function returns a dataset that's
         required to build api url that depends on the list of parents.
 
-
-
         :param parent: a list of parent data items (as defined in the yaml file)
         :param parent_data_cache: A dict of local file paths for the parent data itme
         :param dependency: A dict containing information about the data field to extract from the
@@ -199,15 +207,16 @@ class ProcoreConnector(BaseConnector):
             return None, None
 
         if len(parent) == 1 and parent[0] == "project_list":
-            # print(f"data cache = {parent_data_cache['project_list']}")
+
+            # Project list is the root of everything, therefore we get the "root" value
             resolved_data, keys = self._resolve_project(
-                parent_data_cache["project_list"], dependency["project_list"]
+                parent_data_cache["project_list"]["root"], dependency["project_list"]
             )
             return resolved_data, keys
         elif len(parent) == 2:
             if "project_list" in parent:
                 project_list_data, keys = self._resolve_project(
-                    parent_data_cache["project_list"], dependency["project_list"]
+                    parent_data_cache["project_list"]["root"], dependency["project_list"]
                 )
                 if "project_submittal_list" in parent:
                     resolved_data, keys = self._resolve_project_submittal(

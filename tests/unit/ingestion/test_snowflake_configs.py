@@ -25,13 +25,15 @@ def snowflake_source_config_with_sql_file(tmp_path, sql_query):
 @pytest.fixture
 def snowflake_target_config():
     return {
-        "target": {
-            "schema": "schema",
-            "table_name": "table_name",
-            "format": "format",
-            "format_options": "format_options",
-            "schema_file": "schema_file",
-        }
+        "target": [
+            {
+                "schema": "schema",
+                "table_name": "table_name",
+                "format": "format",
+                "format_options": "format_options",
+                "schema_file": "schema_file",
+            }
+        ]
     }
 
 
@@ -54,12 +56,6 @@ def test_snowflake_source(snowflake_source_config_with_raw_sql, sql_query):
     assert snowflake_config.query == sql_query
     assert snowflake_config.delimiter == "|"
 
-    for attr in ["schema", "format", "format_options", "table_name"]:
-        with pytest.raises(KeyError):
-            getattr(snowflake_config, attr)
-
-    assert snowflake_config.schema_file is None
-
 
 def test_snowflake_target(snowflake_target_config):
     snowflake_config = SnowflakeConfig(
@@ -69,14 +65,12 @@ def test_snowflake_target(snowflake_target_config):
     assert snowflake_config.name == "name"
     assert snowflake_config._type == "target"
 
-    assert snowflake_config.schema == "schema"
-    assert snowflake_config.format == "format"
-    assert snowflake_config.format_options == "format_options"
-    assert snowflake_config.table_name == "table_name"
+    assert snowflake_config.get_targets()[0]["schema"] == "schema"
+    assert snowflake_config.get_targets()[0]["format"] == "format"
+    assert snowflake_config.get_targets()[0]["format_options"] == "format_options"
+    assert snowflake_config.get_targets()[0]["table_name"] == "table_name"
 
-    assert snowflake_config.schema_file == "schema_file"
-
-    assert snowflake_config.delimiter is None
+    assert snowflake_config.get_targets()[0]["schema_file"] == "schema_file"
 
     with pytest.raises(KeyError):
         snowflake_config.query

@@ -12,10 +12,10 @@ data_items:
       archive: gsheet/archive/math_test_result
       suffix: csv
     target:
-      schema: dwh.gsheet
-      schema_file: ../config/csv_schema_file.json
-      format: csv
-      table_name: math_test_result
-      format_options:
-        EMPTY_FIELD_AS_NULL: TRUE
-        SKIP_HEADER : 1
+      - schema: dwh.gsheet
+        schema_file: ../config/csv_schema_file.json
+        format: csv
+        table_name: math_test_result
+        format_options:
+          EMPTY_FIELD_AS_NULL: TRUE
+          SKIP_HEADER : 1

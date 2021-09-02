@@ -4,7 +4,7 @@ import tempfile
 import uuid
 from datetime import datetime
 from functools import lru_cache
-from typing import Dict, Tuple
+from typing import Dict, Generator, List, Optional, Tuple
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
@@ -88,7 +88,7 @@ class S3EndPoint(EndPoint):
             if len(keys_to_delete):
                 self.s3hook.delete_objects(source_bucket, keys_to_delete)
 
-    def _create_key_names(self, data_item_name: str) -> Tuple[str, str]:
+    def _create_key_names(self, data_item_name: str) -> Tuple[str, Optional[str]]:
         """
         Returns a tuple that has a dynamic path (date/timestamp) and a fixed path
         to a temp folder that gets used if the data_item requires latest_file_prefix.
@@ -97,7 +97,7 @@ class S3EndPoint(EndPoint):
         """
 
         data_item_config = self.config[data_item_name]
-        prefix = prefix = data_item_config.prefix
+        prefix = data_item_config.prefix
         latest_file_prefix = data_item_config.latest_file_prefix
         suffix = data_item_config.suffix
         timestamp = self.pipeline_attr.utc_now.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
@@ -157,24 +157,24 @@ class S3EndPoint(EndPoint):
             self.logger.info(f"Deleting keys {keys_to_delete} from '{data_item.bucket}'")
             self.s3hook.delete_objects(bucket=data_item.bucket, keys=keys_to_delete)
 
-    def _get_valid_buckets(self) -> S3Config:
+    def _get_valid_buckets(self) -> Generator:
         for data_item in self.config.values():
             if self._needs_to_be_cleaned(data_item):
                 yield data_item
 
     def _needs_to_be_cleaned(self, data_item: S3Config) -> bool:
-        return (
+        return bool(
             data_item._type == "target"
             and data_item.latest_file_prefix
             and self.s3hook.check_for_bucket(data_item.bucket)
         )
 
-    def _get_new_latest_files_from_temp_folder(self, data_item: S3Config) -> list:
-        temp_path = os.path.join(data_item.latest_file_prefix, S3EndPoint.LATEST_TEMP_FOLDER)
+    def _get_new_latest_files_from_temp_folder(self, data_item: S3Config) -> List:
+        temp_path = os.path.join(str(data_item.latest_file_prefix), S3EndPoint.LATEST_TEMP_FOLDER)
         new_temp_keys = self.s3hook.list_keys(data_item.bucket, temp_path)
         return new_temp_keys
 
-    def _get_current_keys_in_latest_prefix(self, data_item: S3Config) -> list:
+    def _get_current_keys_in_latest_prefix(self, data_item: S3Config) -> List:
         all_keys = self.s3hook.list_keys(data_item.bucket, data_item.latest_file_prefix)
         current_keys = [
             key
@@ -185,7 +185,7 @@ class S3EndPoint(EndPoint):
 
     def _copy_to_latest_file_prefix(self, data_item: S3Config, keys: list) -> None:
         for key in keys:
-            destination_key = os.path.join(data_item.latest_file_prefix, os.path.basename(key))
+            destination_key = os.path.join(str(data_item.latest_file_prefix), os.path.basename(key))
             self.s3hook.copy(
                 source_bucket_name=data_item.bucket,
                 dest_bucket_name=data_item.bucket,

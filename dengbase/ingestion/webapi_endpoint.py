@@ -4,16 +4,32 @@ This module implements Webapi endpoint.
 import json
 import networkx as nx
 from collections import defaultdict
-from functools import lru_cache
+from functools import lru_cache, partial
+from itertools import product
 from jinja2 import Template
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, Generator, List, Union
 
 from dengbase.ingestion.connector.base_connector import read_json
+from dengbase.ingestion.connector.otainsight_connector import OtaInsightConnector
 from dengbase.ingestion.connector.procore_connector import ProcoreConnector
 from dengbase.ingestion.connector.stella_connector import StellaConnector
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
 from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.util import Util
+
+
+def expand_params(raw_params) -> Generator:
+    """
+    Create an iterator of all combinations of list values in a map. For example, for a map of
+    {"a": [1,2], "b": [3,4]}, caller of the function can expect to iterate {"a": 1, "b": 3},
+    {"a": 1, "b": 4}, {"a": 2: "b": 3}, {"a": 2, "b": 4}
+    :param raw_params:
+    :return:
+    """
+
+    keys = raw_params.keys()
+    for val in product(*map(raw_params.get, keys)):
+        yield dict(zip(keys, val))
 
 
 class WebApiEndPoint(EndPoint):
@@ -48,9 +64,13 @@ class WebApiEndPoint(EndPoint):
             self.config[key] = WebApiConfig(key, each_config, "source")
 
         if pipeline_config["source"]["connector"] == "procore":
-            self.connector: Union[ProcoreConnector, StellaConnector] = ProcoreConnector()
+            self.connector: Union[
+                ProcoreConnector, StellaConnector, OtaInsightConnector
+            ] = ProcoreConnector()
         elif pipeline_config["source"]["connector"] == "stella":
             self.connector = StellaConnector()
+        elif pipeline_config["source"]["connector"] == "otainsight":
+            self.connector = OtaInsightConnector()
         else:
             raise ValueError(f'{pipeline_config["data_items"]["connector"] } not supported yet')
 
@@ -61,7 +81,8 @@ class WebApiEndPoint(EndPoint):
         )
         self.temp_saved_data: Dict[str, str] = {}
 
-        self.data_cache: defaultdict = defaultdict(dict)
+        defaultlist = partial(defaultdict, list)
+        self.data_cache: defaultdict = defaultdict(defaultlist)
 
     @lru_cache()
     def prepare_connector(self) -> None:
@@ -91,17 +112,17 @@ class WebApiEndPoint(EndPoint):
             item_name = key
 
             if config.dependency is None:
+                dg.add_node(item_name)
                 continue
 
             for parent in config.dependency:
-                # print(parent, item_name)
                 dg.add_edge(parent, item_name)
 
         return dg
 
     def _build_dependent_api_endpoint(
         self, data: List[Dict[str, Any]], dependent_config: WebApiConfig
-    ) -> List:
+    ) -> Generator:
 
         """
         This method builds dependent APIs based on the parent data. Assuming two APIs, a and b, if
@@ -115,23 +136,20 @@ class WebApiEndPoint(EndPoint):
         :return: a list of dependent APIs
         """
 
-        if data is None:
-            return [({"field": {}}, dependent_config.url, dependent_config.params)]
+        # if data is None:
+        #     return [({"field": {}}, dependent_config.url, dependent_config.params)]
 
         uri_template = Template(dependent_config.url)
-        params = dependent_config.params
-        params_template = Template(json.dumps(params))
+        params = expand_params(dependent_config.params)
+        params_template = map(lambda x: Template(json.dumps(x)), params)
         field_data = data
 
-        ret = [
-            (
-                e,
-                uri_template.render(e),
-                json.loads(params_template.render(e)),
-            )
-            for e in field_data
-        ]
-        return ret
+        for pt in params_template:
+            if field_data is None:
+                yield ({"field": {}}, dependent_config.url, json.loads(pt.render({})))
+            else:
+                for e in field_data:
+                    yield (e, uri_template.render(e), json.loads(pt.render(e)))
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
 
@@ -148,23 +166,31 @@ class WebApiEndPoint(EndPoint):
             self.logger.info(f"Current generation in dag: {generation}")
 
             for node in generation:
-                parents = self.dependency.predecessors(node)
 
-                parent_data, parent_data_key = self.connector.resolve_dependent_data(
-                    list(parents), self.data_cache, self.config[node].dependency
+                parents = self.dependency.predecessors(node)
+                parent_list = list(parents)
+
+                self.logger.info(
+                    f"Parents of current node {node} is {parent_list}, data_cache "
+                    f"= {self.data_cache}"
                 )
 
-                # print(list(parents), self.config[node].dependency)
+                parent_data, parent_data_key = self.connector.resolve_dependent_data(
+                    parent_list, self.data_cache, self.config[node].dependency
+                )
 
-                # uri, params = self.config[node].url, self.config[node].params
-                # print(uri, params)
-                #
-                # print(parent_data)
+                self.logger.info(f"{parent_data}, {parent_data_key}")
                 api_endpoint = self._build_dependent_api_endpoint(parent_data, self.config[node])
+                self.logger.info(f"{api_endpoint}")
 
-                for each_api in api_endpoint:
+                for field_data, uri, each_param in api_endpoint:
+                    self.logger.info(
+                        f"Each api = {uri}, field_data = {field_data}, each_param = "
+                        f"{each_param}"
+                    )
+
                     temp_file_child = self.connector.retrieve_data(
-                        node, each_api[1], each_api[2], each_api[0]["field"]
+                        node, uri, each_param, field_data["field"]
                     )
 
                     data = read_json(temp_file_child)
@@ -176,17 +202,17 @@ class WebApiEndPoint(EndPoint):
                             f"Skipping transfer to target. "
                         )
 
-                    if each_api[0]["field"]:
+                    if field_data["field"]:
                         self.logger.info(
                             f"Caching file loc[{temp_file_child}] for {node} at "
-                            f"{each_api[0]['field'][parent_data_key[0]]}"
+                            f"{field_data['field'][parent_data_key[0]]}"
                         )
 
-                        self.data_cache[node][
-                            each_api[0]["field"][parent_data_key[0]]
-                        ] = temp_file_child
+                        self.data_cache[node][field_data["field"][parent_data_key[0]]].append(
+                            temp_file_child
+                        )
                     else:
-                        self.data_cache[node][0] = temp_file_child
+                        self.data_cache[node]["root"].append(temp_file_child)
 
     def dump_data(self, data_item_name, uri) -> None:
         raise ValueError("Function not applicable and not implemented")

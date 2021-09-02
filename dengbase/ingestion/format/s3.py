@@ -1,4 +1,4 @@
-from typing import Any, Dict, Set
+from typing import Any, Dict, Optional, Set
 
 
 class S3Config:
@@ -94,7 +94,7 @@ class S3Config:
         self._properties["suffix"] = value
 
     @property
-    def latest_file_prefix(self) -> str:
+    def latest_file_prefix(self) -> Optional[str]:
         return self._properties.get("latest_file_prefix")
 
     @latest_file_prefix.setter

@@ -11,8 +11,8 @@ data_items:
       archive: procore/archive/project_list
       suffix: json
     target:
-      schema: dwh.procore
-      format: json
-      table_name: project_list
-      format_options:
-        strip_outer_array: True
+      - schema: dwh.procore
+        format: json
+        table_name: project_list
+        format_options:
+          strip_outer_array: True

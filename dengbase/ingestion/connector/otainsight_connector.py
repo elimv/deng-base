@@ -1,0 +1,128 @@
+"""
+This module implements the otainsight data connection and retrieval and its related logic
+"""
+import itertools
+import os
+import tempfile
+from collections import defaultdict
+from typing import Any, Dict, List
+
+from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
+from dengbase.util import Util
+
+
+class OtaInsightConnector(BaseConnector):
+    """
+    Connector class that extends the BaseConnector and provides OTAInsight specific connection
+    logic and data retrieval logic. OTAInsight requires every REST api to contain a token sent as
+    a param. We store the token in the secret 'prod/ally/env' in AWS secrets manager of prod data
+    account. When this class is used Ally, the token is automatically extracted into an environment
+    variable in the container. When using this class locally, please make sure the token is stored
+    in the environment variable called OTAInsight_token
+    """
+
+    def __init__(self):
+        self.token = os.environ["OTAInsight_token"]
+        self.temp_dir = tempfile.mkdtemp()
+        self.headers = {}
+
+        super().__init__()
+        self.logger = Util.get_logger("OTAInsightConnector")
+
+    def retrieve_data(
+        self,
+        data_item_name: str,
+        remote_uri: str,
+        params: Dict[str, str],
+        path_params: Dict[str, Any],
+    ) -> str:
+
+        """
+        Retrieve the data from remote server via REST api.
+
+        :param data_item_name: name of the data item. This value is defined in the config file
+        and usually not required in the REST api. It's used for book-keeping purposes.
+        :param remote_uri: the remote uri used to retrieve data.
+        :param params: parameters to send with the api
+        :param path_params: parameters resolved in the uri path.
+        :return:
+        """
+
+        params["token"] = self.token
+        response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
+        data_retrieved = response.json()
+
+        if data_item_name == "hotels":
+            total_page_num = data_retrieved["meta"]["total_pages"]
+            data_retrieved = data_retrieved["hotels"]
+
+            for iteration in range(total_page_num - 1):
+                params["page"] = str(iteration + 1)
+                response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
+                data_retrieved.extend(response.json()["hotels"])
+
+        temp_dir_for_data = os.path.join(self.temp_dir, data_item_name)
+        os.makedirs(temp_dir_for_data, exist_ok=True)
+
+        return self.write_data_to_file(
+            data_item_name, data_retrieved, params, path_params, temp_dir_for_data
+        )
+
+    def _resolve_hotels(self, parent_data_files: List[str], field_name: str):
+
+        """
+        This function reads the "hotels" data file and extract the field name from the data file.
+        :param parent_data_file: path to the parent file. There can be more than 1 parent data files
+        containing hotels info.
+        :param field_name: the field name to extract from the data file. This field name is
+        specified in the dependency section of the config file
+        :return: a Tuple where the first item is a list of dict containing resolved data, and the
+                    second item is a list of resolved keys
+        """
+        parent_data_list = [
+            read_saved_data(parent_data_file) for parent_data_file in parent_data_files
+        ]
+        self.logger.info(f"parent data list = {parent_data_list}")
+
+        parent_data = list(itertools.chain(*parent_data_list))
+
+        key = f"hotels_{field_name}"
+
+        return (
+            [
+                {"field": {key: extract_data(each_project, field_name)}}
+                for each_project in parent_data
+            ],
+            [key],
+        )
+
+    def resolve_dependent_data(
+        self, parent: List[str], parent_data_cache: defaultdict, dependency: Dict[str, Any]
+    ):
+        """
+        Given a list of parent and parent data file location, the function returns a dataset that's
+        required to build api url that depends on the list of parents.
+
+        :param parent: a list of parent data items (as defined in the yaml file)
+        :param parent_data_cache: A dict of local file paths for the parent data itme
+        :param dependency: A dict containing information about the data field to extract from the
+                            parent data
+        :return: a Tuple where the first item is a list of dict containing resolved data, and the
+                    second item is a list of resolved keys
+        """
+
+        if not parent:
+            return None, None
+
+        if len(parent) == 1 and parent[0] == "hotels":
+            self.logger.info(f"data cache = {parent_data_cache['hotels']}")
+            # parent_data_cache is a defaultdict(dict). For "hotels" data
+            # the key of the "dict" is 0 since it's at the root.
+            resolved_data, keys = self._resolve_hotels(
+                parent_data_cache["hotels"]["root"], dependency["hotels"]
+            )
+
+            self.logger.info(f"{resolved_data}, {keys}")
+            return resolved_data, keys
+
+        raise ValueError(f"Parent combination [{parent}] Not supported")

@@ -181,3 +181,10 @@ class BaseConnector:
         :param parent_data_file:
         """
         pass
+
+    def authenticate(self) -> None:
+        """
+        Subclass should implement any logic to authentic with the remote host
+        :return: None
+        """
+        pass

@@ -166,7 +166,12 @@ class JsonHandler(BaseHandler):
                 select_cols.append(f"src:{modified_data_key}")
             else:
                 index = data_key.rfind("->")
-                select_cols.append(f'"{alias_mapping[data_key]}".value:{data_key[index + 2:]}')
+                print(f"data_key = {data_key}, index = {index}, field = {data_key[index + 2:]}")
+
+                if data_key[index + 2 :]:
+                    select_cols.append(f'"{alias_mapping[data_key]}".value:{data_key[index + 2:]}')
+                else:
+                    select_cols.append(f'"{alias_mapping[data_key]}".value')
 
         return table_cols, select_cols, lateral_clauses
 

@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Dict, Set
+from typing import Any, Dict, Set, Union
 
 
 class SnowflakeConfig:
@@ -23,10 +23,18 @@ class SnowflakeConfig:
 
         for property_name in self._required:
             try:
-                self._properties[property_name] = config[endpoint_type][property_name]
+                if endpoint_type == "target":
+                    if not all([property_name in t for t in config[endpoint_type]]):
+                        raise ValueError(
+                            f"{property_name} not in all configuration for {endpoint_type}"
+                        )
+                else:
+                    self._properties[property_name] = config[endpoint_type][property_name]
             except KeyError as k:
                 errmsg = f"{str(k)} must exist in the configuration for S3 used as {endpoint_type}"
                 raise ValueError(errmsg)
+
+        self._target_properties = config[endpoint_type] if endpoint_type == "target" else []
 
         for property_name in self._optional:
             if property_name in config[endpoint_type]:
@@ -36,29 +44,8 @@ class SnowflakeConfig:
     def name(self):
         return self._name
 
-    @property
-    def schema(self):
-        return self._properties["schema"]
-
-    @property
-    def table_name(self):
-        return self._properties["table_name"]
-
-    @property
-    def format(self):
-        return self._properties["format"]
-
-    @property
-    def format_options(self):
-        return self._properties["format_options"]
-
-    @property
-    def schema_file(self):
-        return self._properties.get("schema_file")
-
-    @property
-    def db_clean_up_query(self):
-        return self._properties.get("db_clean_up_query")
+    def get_targets(self) -> Union[str, Dict[str, Any]]:
+        return self._target_properties
 
     @property
     def query(self) -> str:
