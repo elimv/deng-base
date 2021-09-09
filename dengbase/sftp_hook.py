@@ -46,11 +46,16 @@ class SFTPHook(BaseHook):
         self.ssh_hook = ssh_hook
 
     def list_dir(self, dir_path):
-        dirs = []
         with self.ssh_hook.get_conn() as ssh_client:
             sftp_client = ssh_client.open_sftp()
             dirs = sftp_client.listdir(dir_path)
         return dirs
+
+    def rename(self, old_path: str, new_path: str) -> None:
+
+        with self.ssh_hook.get_conn() as ssh_client:
+            sftp_client = ssh_client.open_sftp()
+            sftp_client.rename(old_path, new_path)
 
     def copy(
         self,

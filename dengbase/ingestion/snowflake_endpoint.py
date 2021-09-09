@@ -2,6 +2,7 @@ import os
 import tempfile
 from functools import lru_cache
 from importlib import import_module
+from jinja2 import Template
 from textwrap import dedent
 from typing import Dict, Set, Tuple
 
@@ -135,6 +136,17 @@ class SnowflakeEndPoint(EndPoint):
         handler.match_table_schema_with_data(table_schema, self.snowflake)
         handler.copy_data(stage_name, self.snowflake, format_options, f"{db_name}.{schema_name}")
 
+        # If we need to do any clean up, do it here:
+        if self.config[data_item_name].db_clean_up_query:
+            query_template = Template(self.config[data_item_name].db_clean_up_query)
+            query = query_template.render(
+                fq_table_name=f"{table_schema['database']}."
+                f"{table_schema['schema']}."
+                f"{table_schema['tablename']}"
+            )
+
+            self.snowflake.execute(query)
+
     def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None):
         fd = tempfile.NamedTemporaryFile(
             mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
@@ -192,3 +204,6 @@ class SnowflakeEndPoint(EndPoint):
             return f"{db_name}_{self.env}", schema_name
 
         return db_name, schema_name
+
+    def clean_up(self) -> None:
+        pass

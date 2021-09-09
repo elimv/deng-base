@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "deng-base"
-version = "0.3.7"
+version = "0.4.2-beta"
 description = ""
 authors = ["Patrick Lazarus <patrick.lazarus@sonder.com>"]
 packages = [{ include = "dengbase" }]
@@ -38,6 +38,7 @@ pygsheets = "^2.0.5"
 PyJWT = "<2.0.0"
 jmespath = "^0.10.0"
 slack-sdk = "^3.4.2"
+networkx = "^2.6.2"
 
 [tool.poetry.dev-dependencies]
 pytest = "^6.2.1"
@@ -52,7 +53,7 @@ flake8 = "^3.8.4"
 pytest-lazy-fixture = "^0.6.3"
 freezegun = "^1.1.0"
 sqlparse = "^0.3.0"
-pytest-snowflake = "^0.1.8"
+pytest-snowflake = "^0.2.2"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]

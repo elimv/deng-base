@@ -11,7 +11,7 @@ class WebApiConfig:
             raise ValueError("Web api currently is not supported as a target in the pipeline")
 
         self._required = {"url"}
-        self._optional = {"params", "dependency", "field_name"}
+        self._optional = {"params", "dependency"}
         self._properties: Dict[str, str] = {}
 
         for property_name in self._required:

@@ -15,6 +15,7 @@ from tests.unit.ingestion.dummy_end_point import DummyTarget
 
 class TestS3EndPoint(TestCase):
     @freeze_time("2021-03-04")
+    @mock_s3
     def setUp(self):
 
         path = pathlib.Path(__file__).parent
@@ -37,7 +38,7 @@ class TestS3EndPoint(TestCase):
         self.s3ep_target.set_up()
 
     @mock_s3
-    def test_dump_data(self):
+    def test_dump_data_without_latest_prefix(self):
 
         path = pathlib.Path(__file__).parent.absolute()
 
@@ -48,21 +49,101 @@ class TestS3EndPoint(TestCase):
             region_name="us-sfo1-1",
         )
 
+        timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+        prefix = self.s3ep_target.config["project_list"].prefix
+
         hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
         self.s3ep_target.dump_data("project_list", os.path.join(path, "data/local_test_file"))
 
         keys = hook.list_keys(
             bucket_name="sonder-datalake-prod",
-            prefix=f"procore/working/project_list/uuid/{self.utcdate}",
+            prefix=f"{prefix}/{self.utcdate}/{timestamp}",
+        )
+        total_bucket_keys = hook.list_keys(
+            bucket_name="sonder-datalake-prod",
+            prefix="",
         )
         self.assertTrue(len(keys) == 1, "Data not saved to S3")
+        self.assertTrue(len(total_bucket_keys) == 1, "Duplicate files created")
 
         self.assertTrue(
             str(keys[0]).startswith(
-                f"procore/working/project_list/uuid/{self.utcdate}/project_list"
+                f"{prefix}/{self.utcdate}/{timestamp}/project_list_{timestamp}"
             ),
             "File name is incorrect",
         )
+
+    @mock_s3
+    def test_dump_data_with_latest_prefix(self):
+        path = pathlib.Path(__file__).parent.absolute()
+
+        hook = S3Hook(
+            aws_access_key_id="access-key",
+            aws_secret_access_key="secretkey",
+            aws_session_token="token",
+            region_name="us-sfo1-1",
+        )
+
+        bucket_name = "sonder-datalake-prod"
+        timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+        prefix = self.s3ep_target.config["project_list_with_latest"].prefix
+        latest_prefix = self.s3ep_target.config["project_list_with_latest"].latest_file_prefix
+
+        hook.create_bucket(bucket_name, "us-sfo1-1")
+        self.s3ep_target.dump_data(
+            "project_list_with_latest", os.path.join(path, "data/local_test_file")
+        )
+        self.s3ep_target.clean_up()
+
+        backup_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=f"{prefix}/{self.utcdate}/{timestamp}",
+        )
+        all_bucket_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix="",
+        )
+
+        self.assertTrue(len(backup_keys) == 1, "Data not saved to S3")
+        self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
+        self.assertTrue(
+            len(
+                [
+                    key
+                    for key in all_bucket_keys
+                    if key.startswith(
+                        f"{prefix}/{self.utcdate}/{timestamp}/project_list_with_latest_{timestamp}"
+                    )
+                    or key.startswith(f"{latest_prefix}")
+                ]
+            )
+            == 2,
+            "File names are incorrect",
+        )
+
+        temp_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=os.path.join(latest_prefix, S3EndPoint.LATEST_TEMP_FOLDER),
+        )
+        self.assertTrue(len(temp_keys) == 0)
+
+        with open(os.path.join(path, "config/procore_s3_test.yaml"), "r") as f:
+            config_target = yaml.safe_load(f)
+        with freeze_time("2021-03-04"):
+            new_s3ep_target = S3EndPoint(
+                config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid")
+            )
+            new_s3ep_target.set_up()
+
+        new_s3ep_target.dump_data(
+            "project_list_with_latest", os.path.join(path, "data/local_test_file")
+        )
+        new_s3ep_target.clean_up()
+
+        latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
+        backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
+        self.assertTrue(len(latest_keys) == 1)
+        self.assertTrue(len(backup_keys) == 2)
 
     @mock_s3
     def test_collect_data_moves_files_from_source_to_target(self):

@@ -1,0 +1,3 @@
+﻿name,type,kind,null?,default,primary key,unique key,check,expression,comment,policy name
+NAME,VARCHAR(16777216),COLUMN,Y,,N,N,,,,
+AGE,"NUMBER(38,0)",COLUMN,Y,,N,N,,,,

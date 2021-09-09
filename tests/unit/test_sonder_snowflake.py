@@ -13,6 +13,31 @@ def table_data_df():
     return df
 
 
+@pytest.fixture
+def snowfake_prepared_for_insert_from_df(snowfake):
+    snowfake.allow_query_to_be_executed_multiple_times = True
+    snowfake.allow_non_registered_queries = True
+    cursor_description = [
+        ("name", 2, None, 16777216, None, None, True),
+        ("type", 2, None, 16777216, None, None, True),
+        ("kind", 2, None, 16777216, None, None, True),
+        ("null?", 2, None, 16777216, None, None, True),
+        ("default", 2, None, 16777216, None, None, True),
+        ("primary key", 2, None, 16777216, None, None, True),
+        ("unique key", 2, None, 16777216, None, None, True),
+        ("check", 2, None, 16777216, None, None, True),
+        ("expression", 2, None, 16777216, None, None, True),
+        ("comment", 2, None, 16777216, None, None, True),
+        ("policy name", 2, None, 16777216, None, None, True),
+    ]
+    snowfake.register_query_from_csv(
+        'DESC TABLE /* sqlalchemy:_has_object */ schema."table"',
+        path=str(RESOURCES_DIRECTORY / "sonder_snowflake" / "table_description.csv"),
+        cursor_description=cursor_description,
+    )
+    return snowfake
+
+
 def test_ret_query_returns_rows_as_dictionaries(snowfake, table_data_df):
     query = "SELECT * FROM people"
     snowfake.register_query_from_dataframe(query=query, dataframe=table_data_df)
@@ -49,3 +74,115 @@ def test_ret_query_accepts_query_params(snowfake, table_data_df):
     rows = sonder_snowflake.ret_query(sql=query, params=(3,))
 
     assert rows == table_data_df.to_dict(orient="records")
+
+
+def test_insert_from_df(snowfake_prepared_for_insert_from_df, table_data_df):
+    snowfake = snowfake_prepared_for_insert_from_df
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    table_schema = {"database": "db", "schema": "schema", "tablename": "table"}
+    sonder_snowflake.insert_from_df(table_data_df, schema=table_schema, if_exists="append")
+
+    inserts = [
+        (query, params)
+        for (query, params) in snowfake.queries_executed
+        if query.startswith('INSERT INTO schema."table"')
+    ]
+    assert len(inserts) == len(table_data_df)
+    inserted_data = pd.DataFrame(params for (query, params) in inserts)
+    pd.testing.assert_frame_equal(inserted_data, table_data_df)
+
+    # `SonderSnowflake` objects connect to the database lazily, the connection is only made
+    # when first executing a query, so we only expect a single connection here
+    # (from pd.DataFrame.to_sql in the `insert_from_df` method)
+    assert len(snowfake.connection_parameters) == 1
+    args, kwargs = snowfake.connection_parameters[0]
+    assert kwargs["database"] == "database"
+
+
+def test_insert_from_df_can_override_database(snowfake_prepared_for_insert_from_df, table_data_df):
+    snowfake = snowfake_prepared_for_insert_from_df
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    table_schema = {"database": "db", "schema": "schema", "tablename": "table"}
+    sonder_snowflake.insert_from_df(
+        table_data_df, schema=table_schema, if_exists="append", override_database=True
+    )
+
+    # `SonderSnowflake` objects connect to the database lazily, the connection is only made
+    # when first executing a query, so we only expect a single connection here
+    # (from pd.DataFrame.to_sql in the `insert_from_df` method)
+    args, kwargs = snowfake.connection_parameters[0]
+    assert kwargs["database"] == "db"
+
+
+def test_insert_from_df_can_insert_many_in_single_query(
+    snowfake_prepared_for_insert_from_df, table_data_df
+):
+    snowfake = snowfake_prepared_for_insert_from_df
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    table_schema = {"database": "db", "schema": "schema", "tablename": "table"}
+    sonder_snowflake.insert_from_df(
+        table_data_df, schema=table_schema, if_exists="append", method="multi"
+    )
+
+    inserts = [
+        (query, params)
+        for (query, params) in snowfake.queries_executed
+        if query.startswith('INSERT INTO schema."table"')
+    ]
+    assert len(inserts) == 1
+    params = inserts[0][1]
+    data = {"name": [], "age": []}
+    for key in sorted(params):
+        if key.startswith("name"):
+            data["name"].append(params[key])
+        elif key.startswith("age"):
+            data["age"].append(params[key])
+
+    inserted_data = pd.DataFrame(data)
+    pd.testing.assert_frame_equal(inserted_data, table_data_df)
+
+
+def test_insert_from_df_engine_is_disposed_even_if_query_fails(snowfake, table_data_df, mocker):
+    mocked_dispose = mocker.patch("sqlalchemy.engine.Engine.dispose")
+    mocker.patch("pandas.DataFrame.to_sql", side_effect=Exception("to_sql failure is being tested"))
+
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    table_schema = {"database": "db", "schema": "schema", "tablename": "table"}
+    with pytest.raises(Exception, match=r"to_sql failure is being tested"):
+        sonder_snowflake.insert_from_df(
+            table_data_df, schema=table_schema, if_exists="append", method="multi"
+        )
+
+    mocked_dispose.assert_called_once()

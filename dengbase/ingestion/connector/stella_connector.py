@@ -2,7 +2,7 @@ import jwt
 import os
 import tempfile
 import time
-from typing import Dict
+from typing import Any, Dict
 
 from dengbase.ingestion.connector.base_connector import BaseConnector
 from dengbase.util import Util
@@ -33,7 +33,13 @@ class StellaConnector(BaseConnector):
             "x-api-key": self.stella_api_key,
         }
 
-    def retrieve_data(self, data_item_name: str, remote_uri: str, params: Dict[str, str]) -> str:
+    def retrieve_data(
+        self,
+        data_item_name: str,
+        remote_uri: str,
+        params: Dict[str, str],
+        path_params: Dict[str, Any],
+    ) -> str:
 
         response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
 
@@ -43,4 +49,4 @@ class StellaConnector(BaseConnector):
             if "questions" in item:
                 del item["questions"]
 
-        return self.write_data_to_file(data_item_name, data, params, self.temp_dir)
+        return self.write_data_to_file(data_item_name, data, params, path_params, self.temp_dir)

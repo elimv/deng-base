@@ -16,7 +16,7 @@ class S3Config:
                                'prefix': 'prefix/working/data_item',
                                'archive': 'prefix/archive/data_item',
                                'suffix': 'csv'},
-                    'target': {'bucket': 'sonder-datalake-prod',
+            'target': {'bucket': 'sonder-datalake-prod',
                                'prefix': 'prefix/working/data_item',
                                'suffix': 'csv'}
            }
@@ -32,6 +32,7 @@ class S3Config:
             self._required = {"bucket", "prefix", "suffix", "archive"}
         elif endpoint_type == "target":
             self._required = {"bucket", "prefix", "suffix"}
+            self._optional = {"latest_file_prefix"}
         else:
             raise ValueError(
                 f"Got endpoint_type {endpoint_type}. endpoint_type must be either source or target."
@@ -40,6 +41,7 @@ class S3Config:
         self._properties = {}
 
         for property_name in self._required:
+
             try:
                 self._properties[property_name] = config[endpoint_type][property_name]
             except KeyError:
@@ -90,3 +92,13 @@ class S3Config:
     @suffix.setter
     def suffix(self, value):
         self._properties["suffix"] = value
+
+    @property
+    def latest_file_prefix(self) -> str:
+        return self._properties.get("latest_file_prefix")
+
+    @latest_file_prefix.setter
+    def latest_file_prefix(self, value: str) -> None:
+        if not isinstance(value, str):
+            raise ValueError("The 'latest_file_prefix' must be a path")
+        self._properties["latest_file_prefix"] = value

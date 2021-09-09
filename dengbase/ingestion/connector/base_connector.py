@@ -1,13 +1,75 @@
+import jmespath
 import json
+import os
 import requests
 import tempfile
+from collections import defaultdict
+from itertools import chain
 from requests import Response
 from typing import IO, Any, Dict, List, Union
 
 from dengbase.util import Util
 
 
+def read_json(file_path: str) -> List[Dict[str, Any]]:
+    """
+    Reads a json file from the given path, if the json itself is not an array, turn it into an array
+    :param file_path: json absolute file path
+    :return: an array of dict
+    """
+    with open(file_path, "r") as f:
+        ret = json.load(f)
+
+    if not isinstance(ret, list):
+        ret = [ret]
+
+    return ret
+
+
+def read_saved_data(file_path: str) -> List[Dict[str, Any]]:
+    """
+    Read saved data. Currently only json files are supprted.
+    :param file_path: abs file path of the json data
+    :return:
+    """
+    if os.path.exists(file_path):
+        if file_path.endswith(".json"):
+            return read_json(file_path)
+        else:
+            raise ValueError("{file_path} has unsupported file type")
+
+    raise ValueError(f"File does not exist {file_path}")
+
+
+def extract_data(data: Dict[str, Any], field_name):
+    """
+
+    :param data:
+    :param field_name:
+    :return:
+    """
+    return jmespath.search(field_name, data)
+
+
+def get_temp_storage_file(mode="w+t", suffix=None, prefix=None, directory=None) -> IO:
+    """
+
+    :param mode:
+    :param suffix:
+    :param prefix:
+    :param directory:
+    :return:
+    """
+    fd = tempfile.NamedTemporaryFile(
+        mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
+    )
+    return fd
+
+
 class BaseConnector:
+    """
+    Serves as a base class for external endpoint specific connectors, such as Procore and Stella
+    """
 
     RETRY_COUNT = 3
 
@@ -18,7 +80,13 @@ class BaseConnector:
     def get_respone_from_remote_server(
         self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
     ) -> Response:
+        """
 
+        :param remote_uri:
+        :param params:
+        :param headers:
+        :return:
+        """
         retry_count = self.RETRY_COUNT
         response = None
 
@@ -57,33 +125,59 @@ class BaseConnector:
 
         return response
 
-    def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None) -> IO:
-        fd = tempfile.NamedTemporaryFile(
-            mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
-        )
-        return fd
-
     def write_data_to_file(
         self,
         data_item_name: str,
         data: Union[List, Dict[str, Any]],
         params: Dict[str, str],
+        path_params: Dict[str, Any],
         temp_dir: str,
     ) -> str:
+        """
 
-        for param_name, param_val in params.items():
+        :param data_item_name:
+        :param data:
+        :param params:
+        :param temp_dir:
+        :return:
+        """
+
+        gen = chain(params.items(), path_params.items())
+        for param_name, param_val in gen:
             if isinstance(data, list):
                 for each_item in data:
                     each_item[f"param_{param_name}"] = param_val
             else:
                 data[f"param_{param_name}"] = param_val
 
-        with self._get_temp_storage_file(
-            suffix=".json", prefix=data_item_name, directory=temp_dir
-        ) as fd:
+        with get_temp_storage_file(suffix=".json", prefix=data_item_name, directory=temp_dir) as fd:
             json.dump(data, fd)
+
+        self.logger.info(f"Writing {data_item_name} to {fd.name}")
 
         return fd.name
 
-    def retrieve_data(self, data_item_name: str, remote_uri: str, params: Dict[str, str]) -> str:
+    def retrieve_data(
+        self,
+        data_item_name: str,
+        remote_uri: str,
+        params: Dict[str, str],
+        path_params: Dict[str, Any],
+    ) -> str:
+        """
+
+        :param data_item_name:
+        :param remote_uri:
+        :param params:
+        """
+        pass
+
+    def resolve_dependent_data(
+        self, parent: List[str], parent_data_file: defaultdict, dependency: Dict[str, Any]
+    ):
+        """
+
+        :param parent:
+        :param parent_data_file:
+        """
         pass
