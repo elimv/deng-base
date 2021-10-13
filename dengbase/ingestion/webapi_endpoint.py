@@ -141,7 +141,7 @@ class WebApiEndPoint(EndPoint):
 
         uri_template = Template(dependent_config.url)
         params = expand_params(dependent_config.params)
-        params_template = map(lambda x: Template(json.dumps(x)), params)
+        params_templates = map(lambda x: Template(json.dumps(x)), params)
         field_data = data
 
         for pt in params_template:
