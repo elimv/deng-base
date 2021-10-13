@@ -28,7 +28,7 @@ def expand_params(raw_params) -> Generator:
     """
 
     keys = raw_params.keys()
-    for val in product(*map(raw_params.get, keys)):
+    for val in product(*raw_params.values()):
         yield dict(zip(keys, val))
 
 
