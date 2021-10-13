@@ -77,7 +77,7 @@ class BaseConnector:
         self.session = requests.Session()
         self.logger = Util.get_logger("BaseConnector")
 
-    def get_respone_from_remote_server(
+    def get_response_from_remote_server(
         self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
     ) -> Response:
         """

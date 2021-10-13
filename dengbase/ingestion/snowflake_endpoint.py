@@ -99,8 +99,7 @@ class SnowflakeEndPoint(EndPoint):
             # Now get schema
             # schema file is not required, but optional, so use get
             schema_file_path = each_target.get("schema_file")
-            if schema_file_path and len(schema_file_path):
-
+            if schema_file_path:
                 schema_file_path = os.path.join(self.config_file_base_dir, schema_file_path)
 
             handler_dict = {

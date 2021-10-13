@@ -41,7 +41,7 @@ class StellaConnector(BaseConnector):
         path_params: Dict[str, Any],
     ) -> str:
 
-        response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
+        response = self.get_response_from_remote_server(remote_uri, params, self.headers)
 
         data = response.json()
 

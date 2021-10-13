@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Dict, Set, Union
+from typing import Any, Dict, List, Set
 
 
 class SnowflakeConfig:
@@ -21,10 +21,20 @@ class SnowflakeConfig:
 
         self._properties = {}
 
+        # config[endpoint_type] may be a dict instead of list of dict, so convert it to be a
+        # list of dict to be backwards compatible
+        if endpoint_type == "target":
+            self._target_properties = (
+                [config[endpoint_type]]
+                if type(config[endpoint_type]) is dict
+                else config[endpoint_type]
+            )
+            print(type(config[endpoint_type]))
+
         for property_name in self._required:
             try:
                 if endpoint_type == "target":
-                    if not all([property_name in t for t in config[endpoint_type]]):
+                    if not all([property_name in t for t in self._target_properties]):
                         raise ValueError(
                             f"{property_name} not in all configuration for {endpoint_type}"
                         )
@@ -34,8 +44,6 @@ class SnowflakeConfig:
                 errmsg = f"{str(k)} must exist in the configuration for S3 used as {endpoint_type}"
                 raise ValueError(errmsg)
 
-        self._target_properties = config[endpoint_type] if endpoint_type == "target" else []
-
         for property_name in self._optional:
             if property_name in config[endpoint_type]:
                 self._properties[property_name] = config[endpoint_type][property_name]
@@ -44,7 +52,13 @@ class SnowflakeConfig:
     def name(self):
         return self._name
 
-    def get_targets(self) -> Union[str, Dict[str, Any]]:
+    def get_targets(self) -> List[Dict[str, Any]]:
+
+        if self._type == "source":
+            raise ValueError(
+                "Invalid call to get_targets when Snowflake endpoint is used as a source"
+            )
+
         return self._target_properties
 
     @property

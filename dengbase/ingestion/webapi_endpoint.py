@@ -7,9 +7,9 @@ from collections import defaultdict
 from functools import lru_cache, partial
 from itertools import product
 from jinja2 import Template
-from typing import Any, Dict, Generator, List, Union
+from typing import Any, Dict, Generator, List
 
-from dengbase.ingestion.connector.base_connector import read_json
+from dengbase.ingestion.connector.base_connector import BaseConnector, read_json
 from dengbase.ingestion.connector.otainsight_connector import OtaInsightConnector
 from dengbase.ingestion.connector.procore_connector import ProcoreConnector
 from dengbase.ingestion.connector.stella_connector import StellaConnector
@@ -30,6 +30,13 @@ def expand_params(raw_params) -> Generator:
     keys = raw_params.keys()
     for val in product(*raw_params.values()):
         yield dict(zip(keys, val))
+
+
+connectors = {
+    "procore": ProcoreConnector,
+    "stella": StellaConnector,
+    "otainsight": OtaInsightConnector,
+}
 
 
 class WebApiEndPoint(EndPoint):
@@ -63,16 +70,13 @@ class WebApiEndPoint(EndPoint):
         for key, each_config in pipeline_config["data_items"].items():
             self.config[key] = WebApiConfig(key, each_config, "source")
 
-        if pipeline_config["source"]["connector"] == "procore":
-            self.connector: Union[
-                ProcoreConnector, StellaConnector, OtaInsightConnector
-            ] = ProcoreConnector()
-        elif pipeline_config["source"]["connector"] == "stella":
-            self.connector = StellaConnector()
-        elif pipeline_config["source"]["connector"] == "otainsight":
-            self.connector = OtaInsightConnector()
-        else:
-            raise ValueError(f'{pipeline_config["data_items"]["connector"] } not supported yet')
+        try:
+            connector_type = connectors[pipeline_config["source"]["connector"]]
+            self.connector: BaseConnector = connector_type()
+        except KeyError as k:
+            raise ValueError(
+                f'{pipeline_config["data_items"]["connector"]} not supported yet'
+            ) from k
 
         self.dependency = self._build_dependency()
         self.launch_time = pipeline_attr.utc_now
@@ -121,7 +125,7 @@ class WebApiEndPoint(EndPoint):
         return dg
 
     def _build_dependent_api_endpoint(
-        self, data: List[Dict[str, Any]], dependent_config: WebApiConfig
+        self, field_data: List[Dict[str, Any]], dependent_config: WebApiConfig
     ) -> Generator:
 
         """
@@ -136,15 +140,11 @@ class WebApiEndPoint(EndPoint):
         :return: a list of dependent APIs
         """
 
-        # if data is None:
-        #     return [({"field": {}}, dependent_config.url, dependent_config.params)]
-
         uri_template = Template(dependent_config.url)
         params = expand_params(dependent_config.params)
         params_templates = map(lambda x: Template(json.dumps(x)), params)
-        field_data = data
 
-        for pt in params_template:
+        for pt in params_templates:
             if field_data is None:
                 yield ({"field": {}}, dependent_config.url, json.loads(pt.render({})))
             else:

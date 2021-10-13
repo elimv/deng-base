@@ -5,6 +5,7 @@ import itertools
 import os
 import tempfile
 from collections import defaultdict
+from requests import Response
 from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
@@ -22,7 +23,7 @@ class OtaInsightConnector(BaseConnector):
     """
 
     def __init__(self):
-        self.token = os.environ["OTAInsight_token"]
+        self.token = os.environ["OTAINSIGHT_TOKEN"]
         self.temp_dir = tempfile.mkdtemp()
         self.headers = {}
 
@@ -48,8 +49,7 @@ class OtaInsightConnector(BaseConnector):
         :return:
         """
 
-        params["token"] = self.token
-        response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
+        response = self.get_response_from_remote_server(remote_uri, params, self.headers)
         data_retrieved = response.json()
 
         if data_item_name == "hotels":
@@ -58,7 +58,7 @@ class OtaInsightConnector(BaseConnector):
 
             for iteration in range(total_page_num - 1):
                 params["page"] = str(iteration + 1)
-                response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
+                response = self.get_response_from_remote_server(remote_uri, params, self.headers)
                 data_retrieved.extend(response.json()["hotels"])
 
         temp_dir_for_data = os.path.join(self.temp_dir, data_item_name)
@@ -68,10 +68,22 @@ class OtaInsightConnector(BaseConnector):
             data_item_name, data_retrieved, params, path_params, temp_dir_for_data
         )
 
+    def get_response_from_remote_server(
+        self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
+    ) -> Response:
+        params_with_api_token = {"token": self.token, **params}
+        return super().get_response_from_remote_server(remote_uri, params_with_api_token, headers)
+
     def _resolve_hotels(self, parent_data_files: List[str], field_name: str):
 
         """
         This function reads the "hotels" data file and extract the field name from the data file.
+
+        For OTAInsight data, we may receive "pages" of hotel data files that are cached in the list
+        of parent_data_files. This function extracts a field in the field_name from the list of
+        files. For example, caller of the function may want to extract all the "subscription_id"
+        field from the hotels file and later use that data to expand subsequent REST api urls.
+
         :param parent_data_file: path to the parent file. There can be more than 1 parent data files
         containing hotels info.
         :param field_name: the field name to extract from the data file. This field name is
@@ -84,7 +96,7 @@ class OtaInsightConnector(BaseConnector):
         ]
         self.logger.info(f"parent data list = {parent_data_list}")
 
-        parent_data = list(itertools.chain(*parent_data_list))
+        parent_data = itertools.chain(*parent_data_list)
 
         key = f"hotels_{field_name}"
 
@@ -114,15 +126,15 @@ class OtaInsightConnector(BaseConnector):
         if not parent:
             return None, None
 
-        if parent == ["hotels"]:
-            self.logger.info(f"data cache = {parent_data_cache['hotels']}")
-            # parent_data_cache is a defaultdict(dict). For "hotels" data
-            # the key of the "dict" is 0 since it's at the root.
-            resolved_data, keys = self._resolve_hotels(
-                parent_data_cache["hotels"]["root"], dependency["hotels"]
-            )
+        if parent != ["hotels"]:
+            raise ValueError(f"Parent combination [{parent}] Not supported")
 
-            self.logger.info(f"{resolved_data}, {keys}")
-            return resolved_data, keys
+        self.logger.info(f"data cache = {parent_data_cache['hotels']}")
+        # parent_data_cache is a defaultdict(dict). For "hotels" data
+        # the key of the "dict" is 0 since it's at the root.
+        resolved_data, keys = self._resolve_hotels(
+            parent_data_cache["hotels"]["root"], dependency["hotels"]
+        )
 
-        raise ValueError(f"Parent combination [{parent}] Not supported")
+        self.logger.info(f"{resolved_data}, {keys}")
+        return resolved_data, keys

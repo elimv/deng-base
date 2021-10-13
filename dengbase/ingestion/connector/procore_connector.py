@@ -96,7 +96,7 @@ class ProcoreConnector(BaseConnector):
         :param params: Dict of parameters, if any, to pass to the remote host with the API
         :return:
         """
-        response = self.get_respone_from_remote_server(remote_uri, params, self.headers)
+        response = self.get_response_from_remote_server(remote_uri, params, self.headers)
 
         if "x-rate-limit-remaining" in response.headers:
             remaining_request_count = int(response.headers["x-rate-limit-remaining"])

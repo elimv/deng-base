@@ -10,7 +10,17 @@ def sql_query():
 
 @pytest.fixture
 def snowflake_source_config_with_raw_sql(sql_query):
-    return {"source": {"query": sql_query, "delimiter": "|"}}
+    return {
+        "source": {"query": sql_query, "delimiter": "|"},
+        "target": [
+            {
+                "schema_file": "schema/hotels.json",
+                "schema": "dwh.otainsight",
+                "format": "json",
+                "format_options": {"strip_outer_array": True},
+            }
+        ],
+    }
 
 
 @pytest.fixture
@@ -86,7 +96,7 @@ def test_snowflake_config_invalid_type_raises_error(snowflake_source_config_with
 
 
 def test_snowflake_target_missing_config_parameters(snowflake_source_config_with_raw_sql):
-    with pytest.raises(ValueError, match=".* must exist in the configuration.*"):
+    with pytest.raises(ValueError, match=".* not in all configuration for target*"):
         SnowflakeConfig(
             name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="target"
         )

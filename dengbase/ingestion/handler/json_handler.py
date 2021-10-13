@@ -140,7 +140,7 @@ class JsonHandler(BaseHandler):
         # Need to figure out the flatten clause
         lateral_clauses = ""
         for alias in latteral_flatten_set:
-            print(f"alias = {alias}")
+
             index = alias.rfind("->")
             if index == -1:
                 lateral_clauses = (
@@ -166,7 +166,7 @@ class JsonHandler(BaseHandler):
                 select_cols.append(f"src:{modified_data_key}")
             else:
                 index = data_key.rfind("->")
-                print(f"data_key = {data_key}, index = {index}, field = {data_key[index + 2:]}")
+                # print(f"data_key = {data_key}, index = {index}, field = {data_key[index + 2:]}")
 
                 if data_key[index + 2 :]:
                     select_cols.append(f'"{alias_mapping[data_key]}".value:{data_key[index + 2:]}')
