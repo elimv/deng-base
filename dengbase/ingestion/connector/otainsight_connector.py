@@ -114,7 +114,7 @@ class OtaInsightConnector(BaseConnector):
         if not parent:
             return None, None
 
-        if len(parent) == 1 and parent[0] == "hotels":
+        if parent == ["hotels"]:
             self.logger.info(f"data cache = {parent_data_cache['hotels']}")
             # parent_data_cache is a defaultdict(dict). For "hotels" data
             # the key of the "dict" is 0 since it's at the root.
