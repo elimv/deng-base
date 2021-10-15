@@ -23,7 +23,7 @@ def expand_params(raw_params) -> Generator:
     Create an iterator of all combinations of list values in a map. For example, for a map of
     {"a": [1,2], "b": [3,4]}, caller of the function can expect to iterate {"a": 1, "b": 3},
     {"a": 1, "b": 4}, {"a": 2: "b": 3}, {"a": 2, "b": 4}
-    :param raw_params:
+    :param raw_params: parameters specified as in maps config file.
     :return:
     """
 
