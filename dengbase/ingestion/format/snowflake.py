@@ -29,7 +29,6 @@ class SnowflakeConfig:
                 if type(config[endpoint_type]) is dict
                 else config[endpoint_type]
             )
-            print(type(config[endpoint_type]))
 
         for property_name in self._required:
             try:

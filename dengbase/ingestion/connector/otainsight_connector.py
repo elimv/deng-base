@@ -127,7 +127,7 @@ class OtaInsightConnector(BaseConnector):
             return None, None
 
         if parent != ["hotels"]:
-            raise ValueError(f"Parent combination [{parent}] Not supported")
+            raise ValueError(f"Parent combination {parent} not supported")
 
         self.logger.info(f"data cache = {parent_data_cache['hotels']}")
         # parent_data_cache is a defaultdict(dict). For "hotels" data
