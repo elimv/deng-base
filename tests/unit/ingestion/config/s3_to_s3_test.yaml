@@ -1,0 +1,17 @@
+source:
+  name: s3
+target:
+  name: s3
+type: landing
+skip: false
+data_items:
+  item_name:
+    source:
+      bucket: source-bucket
+      prefix: path/to/file/testfile.csv
+      archive: path/to/archive/file/{{date.date}}/{{date.date_time}}/testfile.csv
+      suffix: csv
+    target:
+      bucket: target-bucket
+      prefix: new/path/to/file/item
+      suffix: csv

@@ -20,6 +20,9 @@ class TestS3EndPoint(TestCase):
 
         path = pathlib.Path(__file__).parent
 
+        with open(os.path.join(path, "config/s3_to_s3_test.yaml"), "r") as f:
+            s3_to_s3_config = yaml.safe_load(f)
+
         with open(os.path.join(path, "config/s3_snowflake_test.yaml"), "r") as f:
             config = yaml.safe_load(f)
 
@@ -29,13 +32,24 @@ class TestS3EndPoint(TestCase):
         self.utcnow = datetime.utcnow()
         self.utcdate = datetime.strftime(self.utcnow, "%Y-%m-%d")
         self.s3ep_source = S3EndPoint(
-            config, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid")
+            config, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "source"
         )
         self.s3ep_source.set_up()
+
         self.s3ep_target = S3EndPoint(
-            config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid")
+            config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "target"
         )
         self.s3ep_target.set_up()
+
+        self.s3ep_file_move_source = S3EndPoint(
+            s3_to_s3_config, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "source"
+        )
+        self.s3ep_file_move_source.set_up()
+
+        self.s3ep_file_move_target = S3EndPoint(
+            s3_to_s3_config, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "target"
+        )
+        self.s3ep_file_move_target.set_up()
 
     @mock_s3
     def test_dump_data_without_latest_prefix(self):
@@ -144,6 +158,44 @@ class TestS3EndPoint(TestCase):
         backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
         self.assertTrue(len(latest_keys) == 1)
         self.assertTrue(len(backup_keys) == 2)
+
+    @mock_s3
+    def test_collect_data_move_files_between_s3_buckets(self):
+
+        hook = S3Hook(
+            aws_access_key_id="access-key",
+            aws_secret_access_key="secretkey",
+            aws_session_token="token",
+            region_name="us-sfo1-1",
+        )
+
+        hook.create_bucket("source-bucket", "us-sfo1-1")
+        bucket = hook.get_bucket("source-bucket")
+        bucket.put_object(Key="path/to/file/testfile.csv", Body=b"a")
+        prefix = self.s3ep_file_move_target.config["item_name"].prefix
+        timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+
+        hook.create_bucket("target-bucket", "us-sfo1-1")
+
+        self.s3ep_file_move_source.collect_data_and_transfer_to(self.s3ep_file_move_target)
+
+        keys = hook.list_keys(bucket_name="target-bucket", prefix="new/path/to/file")
+
+        # Is the file copied to the target bucket?
+        self.assertTrue(
+            str(keys[0]).startswith(f"{prefix}/{self.utcdate}/{timestamp}/item_name_{timestamp}"),
+            "File is not correctly copied",
+        )
+
+        # Is the file archived correctly
+        keys = hook.list_keys(
+            bucket_name="source-bucket", prefix=f"path/to/archive/file/{self.utcdate}/{timestamp}"
+        )
+
+        self.assertTrue(
+            str(keys[0]).startswith(f"path/to/archive/file/{self.utcdate}/{timestamp}"),
+            "File is not correctly archived",
+        )
 
     @mock_s3
     def test_collect_data_moves_files_from_source_to_target(self):
