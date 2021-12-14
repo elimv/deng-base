@@ -145,7 +145,7 @@ class TestS3EndPoint(TestCase):
             config_target = yaml.safe_load(f)
         with freeze_time("2021-03-04"):
             new_s3ep_target = S3EndPoint(
-                config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid")
+                config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "target"
             )
             new_s3ep_target.set_up()
 

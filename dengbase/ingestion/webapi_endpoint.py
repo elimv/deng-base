@@ -55,7 +55,12 @@ class WebApiEndPoint(EndPoint):
 
     ENDPOINT_NAME = "WebApi"
 
-    def __init__(self, pipeline_config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute):
+    def __init__(
+        self,
+        pipeline_config: Dict[str, Dict],
+        pipeline_attr: PipelineExecutionAttribute,
+        endpoint_type: str,
+    ):
 
         self.logger = Util.get_logger(self.ENDPOINT_NAME)
         self.config: Dict[str, WebApiConfig] = {}
@@ -68,7 +73,7 @@ class WebApiEndPoint(EndPoint):
         # objects which has the connection uri, parameters, etc. At the moment WebApi endpoint is
         # only used as a source endpoint.
         for key, each_config in pipeline_config["data_items"].items():
-            self.config[key] = WebApiConfig(key, each_config, "source")
+            self.config[key] = WebApiConfig(key, each_config, endpoint_type)
 
         try:
             connector_type = connectors[pipeline_config["source"]["connector"]]

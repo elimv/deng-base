@@ -25,12 +25,7 @@ class S3EndPoint(EndPoint):
     LATEST_TEMP_FOLDER = "temp"
 
     def __init__(
-        self,
-        config: Dict[str, Dict],
-        pipeline_attr: PipelineExecutionAttribute
-        # timestamp_utc: datetime,
-        # config_file_base_dir: str,
-        # environment: str,
+        self, config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute, endpoint_type: str
     ):
         self.logger = Util.get_logger("S3 endpoint")
 
@@ -39,10 +34,10 @@ class S3EndPoint(EndPoint):
         data_config = config["data_items"]
         self.config = {}
 
-        type = "source" if config["source"]["name"] == S3EndPoint.ENDPOINT_NAME else "target"
+        # type = "source" if config["source"]["name"] == S3EndPoint.ENDPOINT_NAME else "target"
 
         for key, each_config in data_config.items():
-            self.config[key] = S3Config(key, each_config, type)
+            self.config[key] = S3Config(key, each_config, endpoint_type)
 
         self.pipeline_attr = pipeline_attr
 

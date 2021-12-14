@@ -54,8 +54,12 @@ class EndPointFactory:
         source_class_name = NAME_TO_CLS_MAPPING[source]
         target_class_name = NAME_TO_CLS_MAPPING[target]
 
-        source_ep: EndPoint = cls.__create_instance(source_class_name, config, pipeline_attr)
-        target_ep: EndPoint = cls.__create_instance(target_class_name, config, pipeline_attr)
+        source_ep: EndPoint = cls.__create_instance(
+            source_class_name, config, pipeline_attr, "source"
+        )
+        target_ep: EndPoint = cls.__create_instance(
+            target_class_name, config, pipeline_attr, "target"
+        )
 
         return source_ep, target_ep
 
@@ -65,10 +69,11 @@ class EndPointFactory:
         class_name: str,
         config: Dict[str, str],
         pipeline_attr: PipelineExecutionAttribute,
+        endpoint_type: str,
     ) -> EndPoint:
         module_import_path, class_import_name = class_name.rsplit(".", maxsplit=1)
         module = import_module(module_import_path)
-        instance = getattr(module, class_import_name)(config, pipeline_attr)
+        instance = getattr(module, class_import_name)(config, pipeline_attr, endpoint_type)
         return instance
 
 

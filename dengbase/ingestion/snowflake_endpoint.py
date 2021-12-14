@@ -25,7 +25,12 @@ class SnowflakeEndPoint(EndPoint):
 
     ENDPOINT_NAME = "snowflake"
 
-    def __init__(self, pipeline_config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute):
+    def __init__(
+        self,
+        pipeline_config: Dict[str, Dict],
+        pipeline_attr: PipelineExecutionAttribute,
+        endpoint_type: str,
+    ):
         # snowflake user name and passwords are passed as map params:
         self.logger = Util.get_logger("SnowflakeEndPoint")
         self.user_name = os.environ["SNOWFLAKE_USER"]
@@ -34,10 +39,6 @@ class SnowflakeEndPoint(EndPoint):
         self.warehouse = "DATA"
 
         self.config = {}
-
-        endpoint_type = (
-            "source" if pipeline_config["source"]["name"] == self.ENDPOINT_NAME else "target"
-        )
 
         for key, each_config in pipeline_config["data_items"].items():
             self.config[key] = SnowflakeConfig(key, each_config, endpoint_type)

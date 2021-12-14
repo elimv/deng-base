@@ -16,7 +16,12 @@ class GsheetEndPoint(EndPoint):
 
     ENDPOINT_NAME = "gsheet"
 
-    def __init__(self, pipeline_config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute):
+    def __init__(
+        self,
+        pipeline_config: Dict[str, Dict],
+        pipeline_attr: PipelineExecutionAttribute,
+        endpoint_type: str,
+    ):
 
         # fail fast
         if pipeline_config["target"]["name"] == self.ENDPOINT_NAME:
@@ -35,7 +40,7 @@ class GsheetEndPoint(EndPoint):
         data_config = pipeline_config["data_items"]
 
         for key, each_config in data_config.items():
-            self.config[key] = GSheetConfig(key, each_config, "source")
+            self.config[key] = GSheetConfig(key, each_config, endpoint_type)
 
         self.job_exec_date_utc = datetime.strftime(pipeline_attr.utc_now, "%Y-%m-%d")
         self.logger.info("Created a Gsheet end point")

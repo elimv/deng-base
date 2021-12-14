@@ -15,7 +15,9 @@ from dengbase.util import Util
 class SFTPEndPoint(EndPoint):
     ENDPOINT_NAME = "sftp"
 
-    def __init__(self, config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute):
+    def __init__(
+        self, config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute, endpoint_type: str
+    ):
 
         self.logger = Util.get_logger("S3")
 
