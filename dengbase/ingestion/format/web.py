@@ -37,7 +37,7 @@ class WebApiConfig:
 
     @property
     def params(self):
-        return self._properties["params"] if "params" in self._properties else None
+        return self._properties["params"] if "params" in self._properties else {}
 
     @property
     def dependency(self):
