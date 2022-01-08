@@ -135,10 +135,11 @@ class BaseConnector:
     ) -> str:
         """
 
-        :param data_item_name:
-        :param data:
-        :param params:
-        :param temp_dir:
+        :param data_item_name: name of the data item
+        :param data: data to write
+        :param params: parameter to send wth the api
+        :param path_params: parameters in the path
+        :param temp_dir: temp dir
         :return:
         """
 
@@ -166,9 +167,10 @@ class BaseConnector:
     ) -> str:
         """
 
-        :param data_item_name:
-        :param remote_uri:
-        :param params:
+        :param data_item_name: data item name
+        :param remote_uri: the remote uri used to retrieve data
+        :param params: parameters to send with the api
+        :param path_params: parameters resolved in the uri path.
         """
         pass
 
@@ -177,8 +179,12 @@ class BaseConnector:
     ):
         """
 
-        :param parent:
-        :param parent_data_file:
+        :param parent: A list of parent data items, as defined in the yaml configuration file
+        :param parent_data_file: A list of local file paths for the parent data item
+        :param dependency: A dict containing information about the data field to extract from the
+                            parent data
+        :return: a Tuple where the first item is a list of dict containing resolved data, and the
+                    second item is a list of resolved keys
         """
         pass
 

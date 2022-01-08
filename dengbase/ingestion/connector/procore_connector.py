@@ -126,12 +126,13 @@ class ProcoreConnector(BaseConnector):
         Therefore, the project_detail url depends on project_list. To build the correct url for
         project details for each project, the WebapiEndPoint code would need data generated from
         this function.
-        :param parent_data_file: path to the parent file. In the case for project_list, there is
-                    only one file that lists all the projects.
-        :param field_name: the field name to extract from the data file. This typically is the id
-                    field, but is not limited to the id field
+
+        :param parent_data_file:path to the parent file. In the case for project_list, there is
+        only one file that lists all the projects.
+        :param field_name:the field name to extract from the data file. This typically is the id
+        field, but is not limited to the id field
         :return: a Tuple where the first item is a list of dict containing resolved data, and the
-                    second item is a list of resolved keys
+        second item is a list of resolved keys
         """
 
         parent_data_list = [
@@ -197,7 +198,7 @@ class ProcoreConnector(BaseConnector):
         required to build api url that depends on the list of parents.
 
         :param parent: a list of parent data items (as defined in the yaml file)
-        :param parent_data_cache: A dict of local file paths for the parent data itme
+        :param parent_data_cache: A dict of local file paths for the parent data item
         :param dependency: A dict containing information about the data field to extract from the
                             parent data
         :return: a Tuple where the first item is a list of dict containing resolved data, and the
