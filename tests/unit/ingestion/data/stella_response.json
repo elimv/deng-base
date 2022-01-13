@@ -1,0 +1,170 @@
+[
+   {
+    "uuid": "234da7d5-5d27-412c-88cc-5a97c6b28266",
+    "sequence_id": 16414752587632,
+    "is_recovery": null,
+    "parent_uuid": null,
+    "branding": "Sonder",
+    "channel": "chat",
+    "ext_interaction_id": "5004V00001Bw2o6QAB",
+    "external_url": "https://sonder-es.my.salesforce.com/5004V00001Bw2o6QAB",
+    "language": "en",
+    "survey_id": 650,
+    "survey_name": "Feedback",
+    "tags": [
+      "request early check in: eci, checkin, check-in"
+    ],
+    "request_created_at": "2022-01-06T03:18:09.669Z",
+    "request_delivery_status": "Sent",
+    "request_sent_at": "2022-01-06T03:18:09.669Z",
+    "requested_via": "API",
+    "delivered_at": "2022-01-06T09:18:12.336Z",
+    "response_received_at": "2022-01-06T13:20:37.083Z",
+    "reward_eligible": false,
+    "reward_name": null,
+    "marketing": {
+      "custom_link_eligible": false,
+      "custom_link_initiated": false,
+      "facebook_follow_eligible": false,
+      "facebook_follow_initiated": false,
+      "facebook_share_eligible": false,
+      "facebook_share_initiated": false,
+      "twitter_follow_eligible": false,
+      "twitter_follow_initiated": false,
+      "twitter_share_eligible": false,
+      "twitter_share_initiated": false
+    },
+    "employee": {
+      "custom_id": null,
+      "email": "gabrielle.batto@sonder.com",
+      "first_name": "Gabrielle ",
+      "last_name": "Batto"
+    },
+    "team_leader": {
+      "custom_id": null,
+      "full_name": "Haarmann, Maggie "
+    },
+    "customer": {
+      "custom_id": null,
+      "email": "burchieb@yahoo.com",
+      "full_name": "Bickley"
+    },
+    "custom_properties": {
+      "internal_ref": "PHI - N - 13TH325 - 702",
+      "city": "Philadelphia"
+    },
+    "answers": {
+      "agent_star_rating": {
+        "question_id": 1888,
+        "question_text": "{% case channel %}\n{% when 'phone' %}How satisfied are you with the service you received from {{employee.first_name}} today?\n{% when 'chat' %}How satisfied are you with the service you received from {{employee.first_name}} today?\n{% when 'email' %}How satisfied are you with the service you received from {{employee.first_name}} today?\n{% when 'sms' %}How satisfied are you with the service you received from {{employee.first_name}} today?\n{% endcase %}",
+        "comment": null,
+        "selected_options": {
+           "19586": {
+              "option_id": 19586,
+              "option_text": "5",
+              "integer_value": 5
+           }
+        }
+      },
+      "areas_of_excellence": {
+        "question_id": 1936,
+        "question_text": "{% case channel %}\n{% when 'phone' %}What did {{employee.first_name}} do particularly well?\n{% when 'chat' %}What did {{employee.first_name}} do particularly well?\n{% when 'email' %}What did {{employee.first_name}} do particularly well?\n{% when 'sms' %}What did {{employee.first_name}} do particularly well?\n{% endcase %}",
+        "comment": null,
+        "selected_options": {
+          "20324": {
+            "option_id": 20324,
+            "option_text": "Was Personable",
+            "integer_value": 1
+          },
+          "20329": {
+            "option_id": 20329,
+            "option_text": "Identified my Needs",
+            "integer_value": 2
+          },
+          "20334": {
+            "option_id": 20334,
+            "option_text": "Provided Solutions",
+            "integer_value": 4
+          }
+        }
+      },
+      "scalar": {
+        "question_id": 1972,
+        "question_text": "How much do you agree or disagree with the statement \"Sonder's service made it easy for me to resolve my issue or question\"? ",
+        "comment": null,
+        "selected_options": {
+          "84846": {
+            "option_id": 84846,
+            "option_text": "7",
+            "integer_value": 7
+          }
+        }
+      }
+    },
+    "param_after": "16415024643424"
+  },
+  {
+    "uuid": "6349f92f-a469-4bf6-a1ec-92aca3174da0",
+    "sequence_id": 16414749626674,
+    "is_recovery": null,
+    "parent_uuid": null,
+    "branding": "Sonder",
+    "channel": "phone",
+    "ext_interaction_id": "5004V00001Bw7XjQAJ",
+    "external_url": "https://sonder-es.my.salesforce.com/5004V00001Bw7XjQAJ",
+    "language": "en",
+    "survey_id": 650,
+    "survey_name": "Feedback",
+    "tags": [
+      "modify stay: shorten, change dates, guest driven relocation"
+    ],
+    "request_created_at": "2022-01-06T13:16:02.654Z",
+    "request_delivery_status": "Not sent: suppression period",
+    "request_sent_at": "2022-01-06T13:16:02.654Z",
+    "requested_via": "API",
+    "delivered_at": null,
+    "response_received_at": null,
+    "reward_eligible": null,
+    "reward_name": null,
+    "marketing": {
+      "custom_link_eligible": false,
+      "custom_link_initiated": false,
+      "facebook_follow_eligible": false,
+      "facebook_follow_initiated": false,
+      "facebook_share_eligible": false,
+      "facebook_share_initiated": false,
+      "twitter_follow_eligible": false,
+      "twitter_follow_initiated": false,
+      "twitter_share_eligible": false,
+      "twitter_share_initiated": false
+    },
+    "employee": {
+      "custom_id": null,
+      "email": "victoria.roberts@sonder.com",
+      "first_name": "Victoria",
+      "last_name": "Roberts"
+    },
+    "team_leader": {
+      "custom_id": null,
+      "full_name": "Moffatt, Adrian"
+    },
+    "customer": {
+      "custom_id": null,
+      "email": "henielily@outlook.com",
+      "full_name": "Henrietta-Lily"
+    },
+    "custom_properties": {
+      "internal_ref": "LON - EDGW254 - 402",
+      "city": "London"
+    },
+    "answers": {
+      "agent_star_rating": {
+        "dif_selected_options_list": []
+      },
+      "scalar": {
+        "dif_selected_options_list": []
+      }
+    },
+    "param_after": "16415024643424"
+  }
+]
