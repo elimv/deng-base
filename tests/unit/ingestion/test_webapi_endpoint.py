@@ -31,7 +31,7 @@ class TestProcoreEndpoint(TestCase):
 
         self.utcnow = datetime.utcnow()
         self.procore = WebApiEndPoint(
-            self.config, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid")
+            self.config, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "source"
         )
 
     def test_build_dependency_api_endpoint(self):

@@ -4,7 +4,9 @@ import tempfile
 import uuid
 from datetime import datetime
 from functools import lru_cache
+from jinja2 import Template
 from typing import Dict, Generator, List, Optional, Tuple
+from urllib.parse import urlparse
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
@@ -23,12 +25,7 @@ class S3EndPoint(EndPoint):
     LATEST_TEMP_FOLDER = "temp"
 
     def __init__(
-        self,
-        config: Dict[str, Dict],
-        pipeline_attr: PipelineExecutionAttribute
-        # timestamp_utc: datetime,
-        # config_file_base_dir: str,
-        # environment: str,
+        self, config: Dict[str, Dict], pipeline_attr: PipelineExecutionAttribute, endpoint_type: str
     ):
         self.logger = Util.get_logger("S3 endpoint")
 
@@ -37,10 +34,10 @@ class S3EndPoint(EndPoint):
         data_config = config["data_items"]
         self.config = {}
 
-        type = "source" if config["source"]["name"] == S3EndPoint.ENDPOINT_NAME else "target"
+        # type = "source" if config["source"]["name"] == S3EndPoint.ENDPOINT_NAME else "target"
 
         for key, each_config in data_config.items():
-            self.config[key] = S3Config(key, each_config, type)
+            self.config[key] = S3Config(key, each_config, endpoint_type)
 
         self.pipeline_attr = pipeline_attr
 
@@ -60,7 +57,7 @@ class S3EndPoint(EndPoint):
         Each "source" section in the config file is wrapped in an S3Config object.
         Refer to S3Config object doc for the required and optional fields.
 
-        :param target:
+        :param target: The target endpoint
         :return:
         """
 
@@ -69,7 +66,9 @@ class S3EndPoint(EndPoint):
             source_prefix = data_config.prefix
             archive_prefix = data_config.archive
 
-            # list all files in the bucket+prefix up to the file name
+            # list all keys under the source_prefix in the source_bucket. If the source_prefix
+            # is a key, the key is returned. The prefix of the keys are then replaced with the
+            # archive prefix
             keys = self.s3hook.list_keys(bucket_name=source_bucket, prefix=source_prefix)
             keys_archive = {key: key.replace(source_prefix, archive_prefix) for key in keys}
 
@@ -79,9 +78,20 @@ class S3EndPoint(EndPoint):
             self.logger.info(f"Dump {data_item_name} data at location {path}")
             target.dump_data(data_item_name, path)
 
-            # move data:
-            for landing_key, archive_key in keys_archive.items():
+            # archive data and delete existing files.
+            # If the source prefix is a key, then it's recommended that the archive prefix
+            # contain a data var to ensure earlier archived data is not overwritten. The data
+            # var should be specified using jinja template syntax. If a data var is specified,
+            # then it will be resolved to the execute date and time (utc) of the current job
+            date = {
+                "date": self.job_exec_date_utc,
+                "date_time": self.pipeline_attr.utc_now.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3],
+            }
+
+            for landing_key, archive_key_template in keys_archive.items():
                 if str(landing_key).startswith(source_prefix):
+                    # resolve the date variable in the archive path, if any
+                    archive_key = Template(archive_key_template).render(date=date)
                     self.s3hook.copy_object(landing_key, archive_key, source_bucket, source_bucket)
                     keys_to_delete.append(landing_key)
 
@@ -117,7 +127,7 @@ class S3EndPoint(EndPoint):
         """
         Saves the data in S3 bucket.
         :param data_item_name: name of the data item
-        :param uri: local path to the file name
+        :param uri: path to the file name. This could be a local path, or a path on S3.
         :return:
         """
 
@@ -126,8 +136,32 @@ class S3EndPoint(EndPoint):
 
         backup_key, latest_key = self._create_key_names(data_item_name)
 
-        self.logger.info(f"Key of file in S3 bucket: {backup_key}")
-        self.s3hook.load_file(uri, backup_key, data_bucket_name)
+        self.logger.info(
+            f"File to be backed up with key: <{backup_key}> in target bucket "
+            f"<{data_bucket_name}>"
+        )
+
+        parsed_uri = urlparse(uri)
+
+        # s3 copy function doesn't like key to start with '/' but urlparse keep the leading '/'
+        # in the path
+        if parsed_uri.path[0] == "/":
+            source_key = parsed_uri.path[1:]
+        else:
+            source_key = parsed_uri.path
+
+        source_bucket = parsed_uri.netloc
+
+        if parsed_uri.scheme == "s3":
+            # Only copy if the file exists in S3.
+            if self.s3hook.check_for_key(source_key, source_bucket):
+                self.s3hook.copy(source_key, backup_key, source_bucket, data_bucket_name)
+            else:
+                # we log it for now if the file doesn't exist so other ingestion can continue. We
+                # probably should post a message to a slack channel
+                self.logger.error(f"The file expected as source at {uri} doesn't exist.")
+        else:
+            self.s3hook.load_file(uri, backup_key, data_bucket_name)
 
         if data_item_config.latest_file_prefix:
             self.logger.info(f"Latest key name: {latest_key}")
