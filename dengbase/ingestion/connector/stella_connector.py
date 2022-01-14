@@ -11,7 +11,69 @@ from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
 
+def convert_map_to_array(field_name: str, data_item: Dict[str, Any]) -> None:
+    """
+    helper function to convert the values of a map to a list and store in the passed data
+    item. If the map doesn't exist, just store an empty array
+
+    @param field_name: name of the field
+    @type field_name: str
+    @param data_item: the data item to modify
+    @type data_item: Dict[str, Any]
+    @return: None
+    @rtype:
+    """
+
+    if field_name not in data_item or not data_item[field_name]:
+        data_item[field_name] = {}
+
+    try:
+        data_item[field_name]["dif_selected_options_list"] = list(
+            data_item[field_name]["selected_options"].values()
+        )
+    except KeyError:
+        # ask for forgiveness if "selected_options" don't exist. Per Stella's
+        # documentation, it's possible to have a section with "answers" but no
+        # "selected_options" if the question is not answered
+        data_item[field_name]["dif_selected_options_list"] = []
+
+
+def fix_qa_data(data_item: Dict[str, Any]) -> None:
+    """
+    "Fix" the qa data to turn values of a map into an array, since the key of the map appears to
+    be arbitrary and not useful to the user. An array is much easier to flatten, especially when
+    the key of the map can change between records. The key of the map is preserved with the
+    value in the array
+
+    @param data_item: the data item to change
+    @type data_item: Dict[str, Any]
+    @return: None
+    @rtype:
+    """
+
+    if "questions" not in data_item:
+        return
+
+    for _, each_question in data_item["questions"].items():
+        selected_option = each_question["selected_options"]
+
+        # Stella uses a unique key per json record for selected options, which makes
+        # it impossible for users to query. Here we manually change the key to
+        # "option_detail_#", where # is 1, 2, 3 etc.
+        for key, value in selected_option.items():
+            value["selected_option_key"] = key
+
+        each_question["dif_selected_options_list"] = list(selected_option.values())
+
+    data_item["dif_questions_list"] = list(data_item["questions"].values())
+
+
 class StellaConnector(BaseConnector):
+    """
+    Connector class for stella API. Contains custom logic to convert some of the returned data
+    from map to list for predictable transformation into tables.
+    """
+
     def __init__(self):
         """
         initialize internal vars to use, as well as get the stella secret and api keys. Stella
@@ -113,6 +175,7 @@ class StellaConnector(BaseConnector):
             params["after"] = str(max_sequence_id)
         else:
             self.logger.info(f"Using configured <after> param: {params['after']}")
+            max_sequence_id = int(params["after"])
 
         response = self.get_response_from_remote_server(remote_uri, params, self.headers)
         data = response.json()
@@ -122,13 +185,13 @@ class StellaConnector(BaseConnector):
             for item in data:
 
                 if data_item_name == "qa":
-                    self.fix_qa_data(item)
+                    fix_qa_data(item)
 
                 if data_item_name == "response":
                     if "answers" not in item or item["answers"] is None:
                         item["answers"] = {}
-                    self._convert_map_to_array("agent_star_rating", item["answers"])
-                    self._convert_map_to_array("scalar", item["answers"])
+                    convert_map_to_array("agent_star_rating", item["answers"])
+                    convert_map_to_array("scalar", item["answers"])
 
                 sequence_id = item["sequence_id"]
                 max_sequence_id = max(max_sequence_id, sequence_id)
@@ -142,32 +205,6 @@ class StellaConnector(BaseConnector):
             self.logger.info(f"Number of records retrieved: {len(data)}")
 
         return self.write_data_to_file(data_item_name, all_data, params, {}, self.temp_dir)
-
-    def _convert_map_to_array(self, field_name: str, data_item: Dict[str, Any]) -> None:
-        """
-        helper function to convert the values of a map to a list and store in the passed data
-        item. If the map doesn't exist, just store an empty array
-
-        @param field_name: name of the field
-        @type field_name: str
-        @param data_item: the data item to modify
-        @type data_item: Dict[str, Any]
-        @return: None
-        @rtype:
-        """
-
-        if field_name not in data_item or not data_item[field_name]:
-            data_item[field_name] = {}
-
-        try:
-            data_item[field_name]["dif_selected_options_list"] = list(
-                data_item[field_name]["selected_options"].values()
-            )
-        except KeyError:
-            # ask for forgiveness if "selected_options" don't exist. Per Stella's
-            # documentation, it's possible to have a section with "answers" but no
-            # "selected_options" if the question is not answered
-            data_item[field_name]["dif_selected_options_list"] = []
 
     def _get_max_sequence_id(self, table_name: str) -> int:
         """
@@ -202,32 +239,3 @@ class StellaConnector(BaseConnector):
             self.logger.warn(e)
 
         return max_sequence_id
-
-    def fix_qa_data(self, data_item: Dict[str, Any]) -> None:
-        """
-        "Fix" the qa data to turn values of a map into an array, since the key of the map appears to
-        be arbitrary and not useful to the user. An array is much easier to flatten, especially when
-        the key of the map can change between records. The key of the map is preserved with the
-        value in the array
-
-        @param data_item: the data item to change
-        @type data_item: Dict[str, Any]
-        @return: None
-        @rtype:
-        """
-
-        if "questions" not in data_item:
-            return
-
-        for key, each_question in data_item["questions"].items():
-            selected_option = each_question["selected_options"]
-
-            # Stella uses a unique key per json record for selected options, which makes
-            # it impossible for users to query. Here we manually change the key to
-            # "option_detail_#", where # is 1, 2, 3 etc.
-            for key, value in selected_option.items():
-                value["selected_option_key"] = key
-
-            each_question["dif_selected_options_list"] = list(selected_option.values())
-
-        data_item["dif_questions_list"] = list(data_item["questions"].values())
