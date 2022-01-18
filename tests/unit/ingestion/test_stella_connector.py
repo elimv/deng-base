@@ -1,17 +1,4 @@
-# import json
-# import os
-# import pathlib
-# import yaml
-# from datetime import datetime
-# from freezegun import freeze_time
-# from unittest import TestCase, mock
-
-# from dengbase.ingestion.connector.base_connector import extract_data
-from dengbase.ingestion.connector.stella_connector import convert_map_to_array
-
-# from dengbase.ingestion.endpoint import PipelineExecutionAttribute
-# from dengbase.ingestion.format.web import WebApiConfig
-# from dengbase.ingestion.webapi_endpoint import WebApiEndPoint
+from dengbase.ingestion.connector.stella_connector import convert_map_to_array, fix_qa_data
 
 
 def test_convert_map_to_array(raw_stella_survey_data, mocker):
@@ -33,5 +20,41 @@ def test_convert_map_to_array(raw_stella_survey_data, mocker):
     )
 
 
-def test_fix_qa_data(raw_stella_survey_data, mocker):
-    pass
+def test_fix_qa_data(raw_stella_qa_data, mocker):
+    mocker.patch(
+        "dengbase.ingestion.handler.csv_handler.SonderSnowflake.execute",
+        return_value=raw_stella_qa_data,
+    )
+
+    fix_qa_data(raw_stella_qa_data[0])
+
+    print(raw_stella_qa_data)
+
+    assert raw_stella_qa_data[0]["dif_questions_list"] == [
+        {
+            "question_text": "Convey Empathy",
+            "selected_options": {
+                "123": {
+                    "option_text": "Still " "Developing",
+                    "score": 2.0,
+                    "selected_option_key": "123",
+                }
+            },
+            "dif_selected_options_list": [
+                {"option_text": "Still " "Developing", "score": 2.0, "selected_option_key": "123"}
+            ],
+        },
+        {
+            "question_text": "Engage Personably",
+            "selected_options": {
+                "456": {
+                    "option_text": "Still " "Developing",
+                    "score": 2.0,
+                    "selected_option_key": "456",
+                }
+            },
+            "dif_selected_options_list": [
+                {"option_text": "Still " "Developing", "score": 2.0, "selected_option_key": "456"}
+            ],
+        },
+    ]

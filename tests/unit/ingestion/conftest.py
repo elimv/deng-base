@@ -161,6 +161,14 @@ def raw_stella_survey_data():
 
 
 @pytest.fixture
+def raw_stella_qa_data():
+    with open(os.path.join(file_abs_dir, "data/stella_qa.json"), "r") as f:
+        qa_data = json.load(f)
+
+    return qa_data
+
+
+@pytest.fixture
 def mocked_glue_crawler_response(monkeypatch, mocker):
     r = MockGlueResponse()
 
