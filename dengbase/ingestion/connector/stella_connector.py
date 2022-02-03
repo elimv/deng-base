@@ -24,17 +24,14 @@ def convert_map_to_array(field_name: str, data_item: Dict[str, Any]) -> None:
     @rtype:
     """
 
-    if field_name not in data_item or not data_item[field_name]:
+    if field_name not in data_item:
         data_item[field_name] = {}
 
-    try:
+    if "selected_options" in data_item[field_name]:
         data_item[field_name]["dif_selected_options_list"] = list(
             data_item[field_name]["selected_options"].values()
         )
-    except KeyError:
-        # ask for forgiveness if "selected_options" don't exist. Per Stella's
-        # documentation, it's possible to have a section with "answers" but no
-        # "selected_options" if the question is not answered
+    else:
         data_item[field_name]["dif_selected_options_list"] = []
 
 
@@ -79,6 +76,9 @@ class StellaConnector(BaseConnector):
         initialize internal vars to use, as well as get the stella secret and api keys. Stella
         requires jwt encoded payload using stella secret to pass to the subsequent http requests
         to retrieve survey and qa data.
+
+        @return: None
+        @rtype:
         """
 
         self.temp_dir = tempfile.mkdtemp()

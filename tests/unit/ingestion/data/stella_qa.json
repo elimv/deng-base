@@ -15,9 +15,9 @@
         },
         "employee": {
             "custom_id": null,
-            "email": "michelle.valencia@sonder.com",
-            "first_name": "Michelle",
-            "last_name": "Valencia",
+            "email": "Jane.Doe@sonder.com",
+            "first_name": "Jane",
+            "last_name": "Doe",
             "team_leader": {
                 "custom_id": null,
                 "email": null,
@@ -27,7 +27,7 @@
         },
         "reviewer": {
             "custom_id": null,
-            "email": "aleksandra.kado@sonder.com",
+            "email": "John.Doe@sonder.com",
             "first_name": "Quality ",
             "last_name": "Reviewer E"
         },
