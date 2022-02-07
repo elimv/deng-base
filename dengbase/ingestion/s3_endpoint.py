@@ -1,6 +1,5 @@
 import logging
 import os
-import tempfile
 import uuid
 from datetime import datetime
 from functools import lru_cache
@@ -171,12 +170,6 @@ class S3EndPoint(EndPoint):
                 source_bucket_name=data_bucket_name,
                 dest_bucket_name=data_bucket_name,
             )
-
-    def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None):
-        fd = tempfile.NamedTemporaryFile(
-            mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
-        )
-        return fd
 
     def clean_up(self) -> None:
         """

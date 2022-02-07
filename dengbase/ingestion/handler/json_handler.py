@@ -15,14 +15,21 @@ class JsonHandler(BaseHandler):
         s3hook: S3Hook,
         data_item_name: str,
         schema_file_path: str,
-        table_name: str,
         utc_now: datetime,
+        data_item_config: Dict[str, Any],
+        data_location_uri: str,
     ):
 
-        self.raw_table_name = f"raw_{table_name}"
+        self.raw_table_name = f"raw_{data_item_config['table_name']}"
         self.raw_schema_suffix = "_staging"
         super().__init__(
-            s3hook, data_item_name, schema_file_path, table_name, utc_now, self.__class__.__name__
+            s3hook,
+            data_item_name,
+            schema_file_path,
+            utc_now,
+            data_item_config,
+            self.__class__.__name__,
+            data_location_uri,
         )
 
     def create_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:

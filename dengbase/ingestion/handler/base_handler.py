@@ -15,19 +15,21 @@ class BaseHandler(ABC):
         s3hook: S3Hook,
         data_item_name: str,
         schema_file_path: str,
-        table_name: str,
         utc_now: datetime,
+        data_item_config: Dict[str, Any],
         handler_name: str,
+        data_location_uri: str,
     ):
 
         self.s3hook = s3hook
         self.schema_file_path = schema_file_path
         self.data_item_name = data_item_name
+        self.data_item_config = data_item_config
 
         self.table_to_data_col_mapping: Dict[str, str] = {}
         self.preconfig_schema: Optional[Dict[str, Any]] = None
 
-        self.table_name = table_name
+        self.table_name = self.data_item_config["table_name"]
 
         self.schema: Optional[Dict[str, Any]] = None
         self.renamed_column: List[Dict[str, str]] = []
@@ -47,6 +49,13 @@ class BaseHandler(ABC):
     @abstractmethod
     def _infer_schema(self, uri: str) -> Dict[str, Any]:
         pass
+
+    def get_data_config_for_snowflake(self):
+        return (
+            self.data_item_config["schema"],
+            self.data_item_config["format"],
+            self.data_item_config["format_options"],
+        )
 
     def infer_schema(self, uri: str) -> None:
 
