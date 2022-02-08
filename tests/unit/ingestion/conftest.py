@@ -156,7 +156,6 @@ def raw_stella_survey_data():
 
     with open(os.path.join(file_abs_dir, "data/stella_response.json"), "r") as f:
         survey_data = json.load(f)
-
     return survey_data
 
 
