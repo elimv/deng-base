@@ -104,13 +104,13 @@ def test_get_good_response_from_remote_server(raw_stella_survey_data):
     connector = StellaConnector()
     responses.add(
         responses.GET,
-        "https://api.stellaconnect.net/v2/data",
+        "https://api.stellaconnect.net/v2/data1",
         json=raw_stella_survey_data,
         status=200,
     )
 
     resp = connector.get_response_from_remote_server(
-        "https://api.stellaconnect.net/v2/data", {"after": "0"}, None
+        "https://api.stellaconnect.net/v2/data1", {}, None
     )
 
     assert len(resp.json()) == 2
