@@ -10,6 +10,8 @@ class TestSecretsManager(TestCase):
     @mock_secretsmanager
     def test_get_secret_str(self):
         client = boto3.client("secretsmanager", region_name="us-east-1")
+
+        client.create_secret(Name="secret-id")
         client.put_secret_value(
             SecretId="secret-id",
             SecretString='{"username": "username", "password": "password"}',
@@ -22,6 +24,7 @@ class TestSecretsManager(TestCase):
     @mock_secretsmanager
     def test_get_secret_binary(self):
         client = boto3.client("secretsmanager", region_name="us-east-1")
+        client.create_secret(Name="secret-id")
         client.put_secret_value(
             SecretId="secret-id",
             SecretBinary=b'{"username": "username", "password": "password"}',

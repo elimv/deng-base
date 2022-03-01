@@ -1,4 +1,5 @@
 import boto3
+import json
 import moto
 import os
 import pandas as pd
@@ -148,6 +149,22 @@ def table_column_def_for_json_data_column_already_renamed():
             ]
         }
     )
+
+
+@pytest.fixture
+def raw_stella_survey_data():
+
+    with open(os.path.join(file_abs_dir, "data/stella_response.json"), "r") as f:
+        survey_data = json.load(f)
+    return survey_data
+
+
+@pytest.fixture
+def raw_stella_qa_data():
+    with open(os.path.join(file_abs_dir, "data/stella_qa.json"), "r") as f:
+        qa_data = json.load(f)
+
+    return qa_data
 
 
 @pytest.fixture

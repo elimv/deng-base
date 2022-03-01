@@ -1,0 +1,56 @@
+[
+    {
+        "uuid": "6d5a3321-5fd4-43d8-84fd-2074ec20705e",
+        "interaction_id": "CaSSorR1Sx-_ab-bSA9uKw",
+        "interaction_url": "https://sonder.gladly.com/customer/caj_yr1uQ2elTcTE9-qsCQ/item/CaSSorR1Sx-_ab-bSA9uKw",
+        "completed_at": "2020-02-25 20:37:33 UTC",
+        "count_toward_score": true,
+        "score": "83.0%",
+        "autofailed": false,
+        "solicitation_id": null,
+        "sequence_id": 15826630539432,
+        "scorecard": {
+            "name": "Sonder",
+            "archived_at": "2021-02-18T00:04:02Z"
+        },
+        "employee": {
+            "custom_id": null,
+            "email": "Jane.Doe@sonder.com",
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "team_leader": {
+                "custom_id": null,
+                "email": null,
+                "first_name": null,
+                "last_name": null
+            }
+        },
+        "reviewer": {
+            "custom_id": null,
+            "email": "John.Doe@sonder.com",
+            "first_name": "Quality ",
+            "last_name": "Reviewer E"
+        },
+        "questions": {
+            "1652": {
+                "question_text": "Convey Empathy",
+                "selected_options": {
+                    "123": {
+                        "option_text": "Still Developing",
+                        "score": 2.0
+                    }
+                }
+            },
+            "1653": {
+                "question_text": "Engage Personably",
+                "selected_options": {
+                    "456": {
+                        "option_text": "Still Developing",
+                        "score": 2.0
+                    }
+                }
+            }
+        },
+        "param_after": "16413317816708"
+    }
+  ]
