@@ -102,7 +102,7 @@ class SnowflakeEndPoint(EndPoint):
             }
 
             if file_format not in handler_dict:
-                raise ValueError("Only json or csv data is supported for ingestion")
+                raise ValueError("Only json, excel or csv data is supported for ingestion")
 
             handler_class_name = handler_dict[file_format]
 

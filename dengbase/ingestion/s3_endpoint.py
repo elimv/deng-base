@@ -65,6 +65,10 @@ class S3EndPoint(EndPoint):
             source_prefix = data_config.prefix
             archive_prefix = data_config.archive
 
+            path = f"s3://{source_bucket}/{source_prefix}"
+            self.logger.info(f"Dump {data_item_name} data at location {path}")
+            target.dump_data(data_item_name, path)
+
             # list all keys under the source_prefix in the source_bucket. If the source_prefix
             # is a key, the key is returned. The prefix of the keys are then replaced with the
             # archive prefix
@@ -72,10 +76,6 @@ class S3EndPoint(EndPoint):
             keys_archive = {key: key.replace(source_prefix, archive_prefix) for key in keys}
 
             keys_to_delete = []
-
-            path = f"s3://{source_bucket}/{source_prefix}"
-            self.logger.info(f"Dump {data_item_name} data at location {path}")
-            target.dump_data(data_item_name, path)
 
             # archive data and delete existing files.
             # If the source prefix is a key, then it's recommended that the archive prefix

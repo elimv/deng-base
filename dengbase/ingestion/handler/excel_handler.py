@@ -26,11 +26,12 @@ class ExcelHandler(CsvHandler):
         self.starting_column = data_item_config["starting_column"]
         self.starting_row = data_item_config["starting_row"]
         self.sheet_name = data_item_config["sheet_name"]
-        self.process_all_excel_files(data_location_uri)
 
         super().__init__(
             s3hook, data_item_name, schema_file_path, utc_now, data_item_config, data_location_uri
         )
+
+        self.process_all_excel_files(data_location_uri)
 
     def process_all_excel_files(self, data_location_uri: str):
 
@@ -110,19 +111,4 @@ class ExcelHandler(CsvHandler):
         return fd.name
 
     def get_data_config_for_snowflake(self):
-        return (
-            self.data_item_config["schema"],
-            "csv",
-            {"EMPTY_FIELD_AS_NULL": True, "SKIP_HEADER": 1, "FIELD_OPTIONALLY_ENCLOSED_BY": '"'},
-        )
-
-
-# from datetime import datetime
-# s3 = S3Hook()
-# with open('../../../tests/unit/ingestion/config/s3_to_snowflake_excel.yaml') as f:
-#     c = yaml.safe_load(f)
-#
-# e = ExcelHandler(s3, "project_list", None, datetime.utcnow(),
-#                  c['data_items']['project_list']['target'], 'costar/working/forecast')
-#
-# e.process_all_excel_files('s3://sonder-datalake-staging/costar/working/forecast')
+        return (self.data_item_config["schema"], "csv", self.data_item_config["format_options"])
