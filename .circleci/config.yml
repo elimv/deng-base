@@ -56,7 +56,7 @@ jobs:
       - run:
           name: Build and publish package
           command: |
-            poetry config repositories.sonder-pypi https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/simple/
+            poetry config repositories.sonder-pypi https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/
             poetry version ${CIRCLE_TAG}
             poetry build
             poetry publish --repository sonder-pypi -u ${ARTIFACTORY_PYTHON_USER} -p ${ARTIFACTORY_PYTHON_PASSWORD}
