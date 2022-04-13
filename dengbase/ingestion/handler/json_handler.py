@@ -1,7 +1,7 @@
 import copy
 import json
 from datetime import datetime
-from typing import Any, Dict, List, Tuple, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.handler.base_handler import BaseHandler
