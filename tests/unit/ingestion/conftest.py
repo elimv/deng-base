@@ -7,10 +7,12 @@ import pathlib
 import pytest
 from datetime import datetime
 from freezegun import freeze_time
+from moto import mock_s3
 from unittest.mock import Mock
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.handler.csv_handler import CsvHandler
+from dengbase.ingestion.handler.excel_handler import ExcelHandler
 from dengbase.ingestion.handler.glue_crawler import GlueCrawler
 from dengbase.ingestion.handler.json_handler import JsonHandler
 from dengbase.ingestion.pipeline import PipelineExecutionAttribute
@@ -97,6 +99,83 @@ def table_column_def_column_to_be_renamed():
     )
 
 
+@pytest.fixture()
+def excel_snowflake_target_config():
+
+    return {
+        "schema": "dwh.schema",
+        "format": "excel",
+        "starting_column": 2,
+        "ending_column": 7,
+        "starting_row": 7,
+        "sheet_name": "Forecast Report",
+        "table_name": "import_table",
+        "format_options": {
+            "TRIM_SPACE": True,
+            "EMPTY_FIELD_AS_NULL": True,
+            "FIELD_OPTIONALLY_ENCLOSED_BY": '"',
+            "FIELD_DELIMITER": ",",
+            "SKIP_HEADER": 1,
+        },
+    }
+
+
+@pytest.fixture()
+def csv_snowflake_target_config():
+    return {
+        "schema": "dwh.schema",
+        "format": "csv",
+        "table_name": "import_table",
+        "format_options": {
+            "TRIM_SPACE": True,
+            "EMPTY_FIELD_AS_NULL": True,
+            "FIELD_OPTIONALLY_ENCLOSED_BY": '"',
+            "FIELD_DELIMITER": ",",
+            "SKIP_HEADER": 1,
+        },
+    }
+
+
+@pytest.fixture()
+def json_snowflake_target_config():
+    return {
+        "schema": "dwh.schema",
+        "format": "json",
+        "table_name": "import_table",
+        "format_options": {"strip_outer_array": True},
+    }
+
+
+@pytest.fixture()
+def excel_content_as_dataframe():
+
+    header = [
+        "Portfolio",
+        "Client Lease ID",
+        "System Lease ID",
+        "Lease Template",
+        "Name",
+        "Description",
+    ]
+
+    data = [
+        [
+            f"{base} {ind}"
+            for base in [
+                "Portfolio",
+                "LeaseID",
+                "System ID",
+                "Real Estate Lease",
+                "Name",
+                "Description",
+            ]
+        ]
+        for ind in range(1, 7)
+    ]
+
+    return pd.DataFrame(data, columns=header)
+
+
 @pytest.fixture
 def table_column_def_column_already_renamed():
     return pd.DataFrame(
@@ -179,7 +258,9 @@ def mocked_glue_crawler_response(monkeypatch, mocker):
 
 
 @pytest.fixture
-def csv_handler_using_crawl_results(mocked_glue_crawler_response, mocker, time_now, csv_snowflake_target_config):
+def csv_handler_using_crawl_results(
+    mocked_glue_crawler_response, mocker, time_now, csv_snowflake_target_config
+):
     s3hook = Mock()
     csv_handler = CsvHandler(s3hook, "test_item", None, time_now, csv_snowflake_target_config)
 
@@ -208,8 +289,9 @@ def excel_handler(mocked_glue_crawler_response, mocker, time_now, excel_snowflak
 
 
 @pytest.fixture
-def csv_hanlder_using_specified_preconfig(mocked_glue_crawler_response, time_now,
-                                          csv_snowflake_target_config):
+def csv_hanlder_using_specified_preconfig(
+    mocked_glue_crawler_response, time_now, csv_snowflake_target_config
+):
 
     s3hook = Mock()
     csvHandler = CsvHandler(
