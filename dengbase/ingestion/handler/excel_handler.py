@@ -4,7 +4,7 @@ import tempfile
 import uuid
 from datetime import datetime
 from openpyxl import load_workbook
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple, Optional
 from urllib.parse import urlparse
 
 from dengbase.aws.s3_hook import S3Hook

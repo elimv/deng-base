@@ -114,7 +114,7 @@ class SnowflakeEndPoint(EndPoint):
                 schema_file_path,
                 self.utc_now,
                 target_config,
-                data_location_uri,
+                # data_location_uri,
             )
 
             # create a temporary stage

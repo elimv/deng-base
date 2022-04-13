@@ -170,15 +170,15 @@ def test_create_db_columns(json_handler_using_specified_preconfig_schema):
     assert expected == actual
 
 
-def test_json_handler(time_now):
+def test_json_handler(time_now, json_snowflake_target_config):
 
     s3hook = Mock()
     jsonHandler = JsonHandler(
         s3hook,
         "test_item",
         os.path.join(file_abs_dir, "config/csv_schema_file.json"),
-        "import_table",
         time_now,
+        json_snowflake_target_config,
     )
 
     assert jsonHandler is not None

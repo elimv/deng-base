@@ -14,11 +14,10 @@ class BaseHandler(ABC):
         self,
         s3hook: S3Hook,
         data_item_name: str,
-        schema_file_path: str,
+        schema_file_path: Optional[str],
         utc_now: datetime,
         data_item_config: Dict[str, Any],
         handler_name: str,
-        data_location_uri: str,
     ):
 
         self.s3hook = s3hook
@@ -38,7 +37,7 @@ class BaseHandler(ABC):
         self.logger = Util.get_logger(handler_name)
 
         # read schema
-        if schema_file_path and len(self.schema_file_path):
+        if self.schema_file_path:
             try:
                 with open(self.schema_file_path, "r") as f:
                     self.preconfig_schema = json.load(f)
