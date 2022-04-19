@@ -17,7 +17,6 @@ class BaseHandler(ABC):
         schema_file_path: Optional[str],
         utc_now: datetime,
         data_item_config: Dict[str, Any],
-        handler_name: str,
     ):
 
         self.s3hook = s3hook
@@ -34,7 +33,7 @@ class BaseHandler(ABC):
         self.renamed_column: List[Dict[str, str]] = []
         self.utc_now = utc_now
 
-        self.logger = Util.get_logger(handler_name)
+        self.logger = Util.get_logger(self.__class__.__name__)
 
         # read schema
         if self.schema_file_path:

@@ -19,14 +19,7 @@ class CsvHandler(BaseHandler):
     ):
 
         self.sep = data_item_config["format_options"].get("FIELD_DELIMITER", ",")
-        super().__init__(
-            s3hook,
-            data_item_name,
-            schema_file_path,
-            utc_now,
-            data_item_config,
-            self.__class__.__name__,
-        )
+        super().__init__(s3hook, data_item_name, schema_file_path, utc_now, data_item_config)
 
     def create_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:
 

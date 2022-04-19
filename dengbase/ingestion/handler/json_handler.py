@@ -21,14 +21,7 @@ class JsonHandler(BaseHandler):
 
         self.raw_table_name = f"raw_{data_item_config['table_name']}"
         self.raw_schema_suffix = "_staging"
-        super().__init__(
-            s3hook,
-            data_item_name,
-            schema_file_path,
-            utc_now,
-            data_item_config,
-            self.__class__.__name__,
-        )
+        super().__init__(s3hook, data_item_name, schema_file_path, utc_now, data_item_config)
 
     def create_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:
 
