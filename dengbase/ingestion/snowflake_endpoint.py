@@ -109,12 +109,7 @@ class SnowflakeEndPoint(EndPoint):
             module_import_path, class_import_name = handler_class_name.rsplit(".", maxsplit=1)
             module = import_module(module_import_path)
             handler = getattr(module, class_import_name)(
-                self.s3hook,
-                data_item_name,
-                schema_file_path,
-                self.utc_now,
-                target_config,
-                # data_location_uri,
+                self.s3hook, data_item_name, schema_file_path, self.utc_now, target_config
             )
 
             # create a temporary stage
