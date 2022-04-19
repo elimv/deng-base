@@ -14,29 +14,29 @@ class BaseHandler(ABC):
         self,
         s3hook: S3Hook,
         data_item_name: str,
-        schema_file_path: str,
-        table_name: str,
+        schema_file_path: Optional[str],
         utc_now: datetime,
-        handler_name: str,
+        data_item_config: Dict[str, Any],
     ):
 
         self.s3hook = s3hook
         self.schema_file_path = schema_file_path
         self.data_item_name = data_item_name
+        self.data_item_config = data_item_config
 
         self.table_to_data_col_mapping: Dict[str, str] = {}
         self.preconfig_schema: Optional[Dict[str, Any]] = None
 
-        self.table_name = table_name
+        self.table_name = self.data_item_config["table_name"]
 
         self.schema: Optional[Dict[str, Any]] = None
         self.renamed_column: List[Dict[str, str]] = []
         self.utc_now = utc_now
 
-        self.logger = Util.get_logger(handler_name)
+        self.logger = Util.get_logger(self.__class__.__name__)
 
         # read schema
-        if schema_file_path and len(self.schema_file_path):
+        if self.schema_file_path:
             try:
                 with open(self.schema_file_path, "r") as f:
                     self.preconfig_schema = json.load(f)
@@ -47,6 +47,13 @@ class BaseHandler(ABC):
     @abstractmethod
     def _infer_schema(self, uri: str) -> Dict[str, Any]:
         pass
+
+    def get_data_config_for_snowflake(self):
+        return (
+            self.data_item_config["schema"],
+            self.data_item_config["format"],
+            self.data_item_config["format_options"],
+        )
 
     def infer_schema(self, uri: str) -> None:
 

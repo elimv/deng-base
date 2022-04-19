@@ -7,10 +7,12 @@ import pathlib
 import pytest
 from datetime import datetime
 from freezegun import freeze_time
+from moto import mock_s3
 from unittest.mock import Mock
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.handler.csv_handler import CsvHandler
+from dengbase.ingestion.handler.excel_handler import ExcelHandler
 from dengbase.ingestion.handler.glue_crawler import GlueCrawler
 from dengbase.ingestion.handler.json_handler import JsonHandler
 from dengbase.ingestion.pipeline import PipelineExecutionAttribute
@@ -97,6 +99,83 @@ def table_column_def_column_to_be_renamed():
     )
 
 
+@pytest.fixture()
+def excel_snowflake_target_config():
+
+    return {
+        "schema": "dwh.schema",
+        "format": "excel",
+        "starting_column": 2,
+        "ending_column": 7,
+        "starting_row": 7,
+        "sheet_name": "Forecast Report",
+        "table_name": "import_table",
+        "format_options": {
+            "TRIM_SPACE": True,
+            "EMPTY_FIELD_AS_NULL": True,
+            "FIELD_OPTIONALLY_ENCLOSED_BY": '"',
+            "FIELD_DELIMITER": ",",
+            "SKIP_HEADER": 1,
+        },
+    }
+
+
+@pytest.fixture()
+def csv_snowflake_target_config():
+    return {
+        "schema": "dwh.schema",
+        "format": "csv",
+        "table_name": "import_table",
+        "format_options": {
+            "TRIM_SPACE": True,
+            "EMPTY_FIELD_AS_NULL": True,
+            "FIELD_OPTIONALLY_ENCLOSED_BY": '"',
+            "FIELD_DELIMITER": ",",
+            "SKIP_HEADER": 1,
+        },
+    }
+
+
+@pytest.fixture()
+def json_snowflake_target_config():
+    return {
+        "schema": "dwh.schema",
+        "format": "json",
+        "table_name": "import_table",
+        "format_options": {"strip_outer_array": True},
+    }
+
+
+@pytest.fixture()
+def excel_content_as_dataframe():
+
+    header = [
+        "Portfolio",
+        "Client Lease ID",
+        "System Lease ID",
+        "Lease Template",
+        "Name",
+        "Description",
+    ]
+
+    data = [
+        [
+            f"{base} {ind}"
+            for base in [
+                "Portfolio",
+                "LeaseID",
+                "System ID",
+                "Real Estate Lease",
+                "Name",
+                "Description",
+            ]
+        ]
+        for ind in range(1, 7)
+    ]
+
+    return pd.DataFrame(data, columns=header)
+
+
 @pytest.fixture
 def table_column_def_column_already_renamed():
     return pd.DataFrame(
@@ -179,9 +258,11 @@ def mocked_glue_crawler_response(monkeypatch, mocker):
 
 
 @pytest.fixture
-def csv_handler_using_crawl_results(mocked_glue_crawler_response, mocker, time_now):
+def csv_handler_using_crawl_results(
+    mocked_glue_crawler_response, mocker, time_now, csv_snowflake_target_config
+):
     s3hook = Mock()
-    csv_handler = CsvHandler(s3hook, "test_item", None, "import_table", time_now)
+    csv_handler = CsvHandler(s3hook, "test_item", None, time_now, csv_snowflake_target_config)
 
     mocker.patch(
         "dengbase.ingestion.handler.csv_handler.GlueCrawler.get_crawl_results",
@@ -192,38 +273,58 @@ def csv_handler_using_crawl_results(mocked_glue_crawler_response, mocker, time_n
 
 
 @pytest.fixture
-def csv_hanlder_using_specified_preconfig(mocked_glue_crawler_response, time_now):
+@mock_s3
+def excel_handler(mocked_glue_crawler_response, mocker, time_now, excel_snowflake_target_config):
+
+    s3hook = S3Hook(
+        aws_access_key_id="access-key",
+        aws_secret_access_key="secretkey",
+        aws_session_token="token",
+        region_name="us-sfo1-1",
+    )
+
+    excel_handler = ExcelHandler(s3hook, "test_item", None, time_now, excel_snowflake_target_config)
+
+    return excel_handler
+
+
+@pytest.fixture
+def csv_hanlder_using_specified_preconfig(
+    mocked_glue_crawler_response, time_now, csv_snowflake_target_config
+):
 
     s3hook = Mock()
     csvHandler = CsvHandler(
         s3hook,
         "test_item",
         os.path.join(file_abs_dir, "config/csv_schema_file.json"),
-        "import_table",
         time_now,
+        csv_snowflake_target_config,
     )
     return csvHandler
 
 
 @pytest.fixture
-def json_handler_using_specified_preconfig_schema(mocked_glue_crawler_response, time_now):
+def json_handler_using_specified_preconfig_schema(
+    mocked_glue_crawler_response, time_now, json_snowflake_target_config
+):
     s3hook = Mock()
     jsonHandler = JsonHandler(
         s3hook,
         "test_item",
         os.path.join(file_abs_dir, "config/simple_schema_file.json"),
-        "import_table",
         time_now,
+        json_snowflake_target_config,
     )
     return jsonHandler
 
 
 @pytest.fixture
 def json_handler_using_non_nested_json_crawl_results(
-    mocked_glue_crawler_response, mocker, time_now
+    mocked_glue_crawler_response, mocker, time_now, json_snowflake_target_config
 ):
     s3hook = Mock()
-    jsonHandler = JsonHandler(s3hook, "test_item", None, "import_table", time_now)
+    jsonHandler = JsonHandler(s3hook, "test_item", None, time_now, json_snowflake_target_config)
 
     mocker.patch(
         "dengbase.ingestion.handler.json_handler.GlueCrawler.get_crawl_results",
@@ -235,15 +336,15 @@ def json_handler_using_non_nested_json_crawl_results(
 
 @pytest.fixture
 def json_handler_using_preconfig_schema_with_nested_json(
-    mocked_glue_crawler_response, mocker, time_now
+    mocked_glue_crawler_response, mocker, time_now, json_snowflake_target_config
 ):
     s3hook = Mock()
     jsonHandler = JsonHandler(
         s3hook,
         "test_item",
         os.path.join(file_abs_dir, "config/nested_schema_file.json"),
-        "import_table",
         time_now,
+        json_snowflake_target_config,
     )
 
     mocker.patch(
@@ -256,10 +357,10 @@ def json_handler_using_preconfig_schema_with_nested_json(
 
 @pytest.fixture
 def json_handler_using_nested_complex_json_from_crawler(
-    mocked_glue_crawler_response, mocker, time_now
+    mocked_glue_crawler_response, mocker, time_now, json_snowflake_target_config
 ):
     s3hook = Mock()
-    jsonHandler = JsonHandler(s3hook, "test_item", None, "import_table", time_now)
+    jsonHandler = JsonHandler(s3hook, "test_item", None, time_now, json_snowflake_target_config)
 
     mocker.patch(
         "dengbase.ingestion.handler.json_handler.GlueCrawler.get_crawl_results",
@@ -271,15 +372,15 @@ def json_handler_using_nested_complex_json_from_crawler(
 
 @pytest.fixture
 def json_handler_using_complex_json_data_with_specified_preconfig(
-    mocked_glue_crawler_response, mocker, time_now
+    mocked_glue_crawler_response, mocker, time_now, json_snowflake_target_config
 ):
     s3hook = Mock()
     jsonHandler = JsonHandler(
         s3hook,
         "test_item",
         os.path.join(file_abs_dir, "config/complex_schema_file.json"),
-        "import_table",
         time_now,
+        json_snowflake_target_config,
     )
 
     mocker.patch(
@@ -291,9 +392,11 @@ def json_handler_using_complex_json_data_with_specified_preconfig(
 
 
 @pytest.fixture
-def json_handler_using_complex_json_from_crawler(mocked_glue_crawler_response, mocker, time_now):
+def json_handler_using_complex_json_from_crawler(
+    mocked_glue_crawler_response, mocker, time_now, json_snowflake_target_config
+):
     s3hook = Mock()
-    jsonHandler = JsonHandler(s3hook, "test_item", None, "import_table", time_now)
+    jsonHandler = JsonHandler(s3hook, "test_item", None, time_now, json_snowflake_target_config)
 
     mocker.patch(
         "dengbase.ingestion.handler.json_handler.GlueCrawler.get_crawl_results",

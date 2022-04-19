@@ -1,6 +1,5 @@
 import logging
 import os
-import tempfile
 import uuid
 from datetime import datetime
 from functools import lru_cache
@@ -66,6 +65,10 @@ class S3EndPoint(EndPoint):
             source_prefix = data_config.prefix
             archive_prefix = data_config.archive
 
+            path = f"s3://{source_bucket}/{source_prefix}"
+            self.logger.info(f"Dump {data_item_name} data at location {path}")
+            target.dump_data(data_item_name, path)
+
             # list all keys under the source_prefix in the source_bucket. If the source_prefix
             # is a key, the key is returned. The prefix of the keys are then replaced with the
             # archive prefix
@@ -73,10 +76,6 @@ class S3EndPoint(EndPoint):
             keys_archive = {key: key.replace(source_prefix, archive_prefix) for key in keys}
 
             keys_to_delete = []
-
-            path = f"s3://{source_bucket}/{source_prefix}"
-            self.logger.info(f"Dump {data_item_name} data at location {path}")
-            target.dump_data(data_item_name, path)
 
             # archive data and delete existing files.
             # If the source prefix is a key, then it's recommended that the archive prefix
@@ -171,12 +170,6 @@ class S3EndPoint(EndPoint):
                 source_bucket_name=data_bucket_name,
                 dest_bucket_name=data_bucket_name,
             )
-
-    def _get_temp_storage_file(self, mode="w+t", suffix=None, prefix=None, directory=None):
-        fd = tempfile.NamedTemporaryFile(
-            mode=mode, suffix=suffix, prefix=prefix, dir=directory, delete=False
-        )
-        return fd
 
     def clean_up(self) -> None:
         """

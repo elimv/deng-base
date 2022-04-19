@@ -10,6 +10,7 @@ from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
 from dengbase.ingestion.format.snowflake import SnowflakeConfig
+from dengbase.ingestion.handler.base_handler import BaseHandler
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
@@ -80,43 +81,40 @@ class SnowflakeEndPoint(EndPoint):
 
         self.logger.info(f"target = {targets}")
 
-        for each_target in targets.get_targets():
+        for target_config in targets.get_targets():
 
             # for these required attributes, we can just use "[]" into the dict
-            snowflake_schema = each_target["schema"]
-            table_name = each_target["table_name"]
-            file_format = each_target["format"]
-            format_options = each_target["format_options"]
-
-            # create a temporary stage
-            stage_name = self._create_temporary_snowflake_stage(
-                data_item_name,
-                data_location_uri,
-                snowflake_schema,
-                file_format,
-                format_options,
-            )
+            snowflake_schema = target_config["schema"]
+            table_name = target_config["table_name"]
+            file_format = target_config["format"]
+            format_options = target_config["format_options"]
 
             # Now get schema
             # schema file is not required, but optional, so use get
-            schema_file_path = each_target.get("schema_file")
+            schema_file_path = target_config.get("schema_file")
             if schema_file_path:
                 schema_file_path = os.path.join(self.config_file_base_dir, schema_file_path)
 
             handler_dict = {
                 "csv": "dengbase.ingestion.handler.csv_handler.CsvHandler",
                 "json": "dengbase.ingestion.handler.json_handler.JsonHandler",
+                "excel": "dengbase.ingestion.handler.excel_handler.ExcelHandler",
             }
 
             if file_format not in handler_dict:
-                raise ValueError("Only json or csv data is supported for ingestion")
+                raise ValueError("Only json, excel or csv data is supported for ingestion")
 
             handler_class_name = handler_dict[file_format]
 
             module_import_path, class_import_name = handler_class_name.rsplit(".", maxsplit=1)
             module = import_module(module_import_path)
             handler = getattr(module, class_import_name)(
-                self.s3hook, data_item_name, schema_file_path, table_name, self.utc_now
+                self.s3hook, data_item_name, schema_file_path, self.utc_now, target_config
+            )
+
+            # create a temporary stage
+            stage_name = self._create_temporary_snowflake_stage(
+                data_item_name, data_location_uri, handler
             )
 
             db_name, schema_name = snowflake_schema.split(".")
@@ -141,8 +139,10 @@ class SnowflakeEndPoint(EndPoint):
             )
 
             # If we need to do any clean up, do it here:
-            if each_target.get("db_clean_up_query"):
-                query_template = Template(each_target.get("db_clean_up_query"))
+            # TODO: refactor this. Remove configuration of arbitrary sql statements. Will need to
+            #  test against deloitte's data.
+            if target_config.get("db_clean_up_query"):
+                query_template = Template(target_config.get("db_clean_up_query"))
                 query = query_template.render(
                     fq_table_name=f"{table_schema['database']}."
                     f"{table_schema['schema']}."
@@ -171,8 +171,11 @@ class SnowflakeEndPoint(EndPoint):
             target.dump_data(item, file_to_write.name)
 
     def _create_temporary_snowflake_stage(
-        self, data_item_name, uri, db_and_schema, file_type, format_options
+        self, data_item_name: str, uri: str, handler: BaseHandler
     ) -> str:
+
+        db_and_schema, file_type, format_options = handler.get_data_config_for_snowflake()
+
         if db_and_schema:
             options_str = [f"""{key} = {val}""" for key, val in format_options.items()]
 

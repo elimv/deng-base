@@ -1,6 +1,6 @@
 import re
 from datetime import datetime
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.handler.base_handler import BaseHandler
@@ -13,16 +13,13 @@ class CsvHandler(BaseHandler):
         self,
         s3hook: S3Hook,
         data_item_name: str,
-        schema_file_path: str,
-        table_name: str,
+        schema_file_path: Optional[str],
         utc_now: datetime,
-        sep=",",
+        data_item_config: Dict[str, Any],
     ):
 
-        self.sep = sep
-        super().__init__(
-            s3hook, data_item_name, schema_file_path, table_name, utc_now, self.__class__.__name__
-        )
+        self.sep = data_item_config["format_options"].get("FIELD_DELIMITER", ",")
+        super().__init__(s3hook, data_item_name, schema_file_path, utc_now, data_item_config)
 
     def create_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:
 
@@ -81,6 +78,7 @@ class CsvHandler(BaseHandler):
 
         copy_sql_str_template = f"""Copy into {db_and_schema}.{self.table_name} ( {{}} )
                                     from ( select {{}} from @{stage_name} )
+                                    pattern = '.*[.]csv'
                                     file_format = ( type = csv, {','.join(options_str)})
                                         """
         table_cols_str = f"ingestion_timestamp, ingest_date, file_name, {','.join(table_cols)} "

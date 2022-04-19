@@ -224,6 +224,7 @@ def test_copy_data(csv_handler_using_crawl_results, mocker):
         Copy into test_db.test_schema.import_table (ingestion_timestamp, ingest_date, file_name,
          FIXED_1, FIXED_2, COL_TO_BE_ADDED)  from ( select '2021-03-04 00:00:00',
          split_part(metadata$filename, '/', -3), metadata$filename, $1, $2, $3 from @stage )
+         pattern = '.*[.]csv'
          file_format = ( type = csv, EMPTY_FIELD_AS_NULL = True, SKIP_HEADER = 1)
         """,
         reindent=True,
@@ -231,15 +232,15 @@ def test_copy_data(csv_handler_using_crawl_results, mocker):
     )
 
 
-def test_csv_handler(time_now):
+def test_csv_handler(time_now, csv_snowflake_target_config):
 
     s3hook = Mock()
     csvhandler = CsvHandler(
         s3hook,
         "test_item",
         os.path.join(file_abs_dir, "config/csv_schema_file.json"),
-        "import_table",
         time_now,
+        csv_snowflake_target_config,
     )
 
     assert csvhandler.preconfig_schema is not None

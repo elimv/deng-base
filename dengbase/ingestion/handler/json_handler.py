@@ -1,7 +1,7 @@
 import copy
 import json
 from datetime import datetime
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.handler.base_handler import BaseHandler
@@ -14,16 +14,14 @@ class JsonHandler(BaseHandler):
         self,
         s3hook: S3Hook,
         data_item_name: str,
-        schema_file_path: str,
-        table_name: str,
+        schema_file_path: Optional[str],
         utc_now: datetime,
+        data_item_config: Dict[str, Any],
     ):
 
-        self.raw_table_name = f"raw_{table_name}"
+        self.raw_table_name = f"raw_{data_item_config['table_name']}"
         self.raw_schema_suffix = "_staging"
-        super().__init__(
-            s3hook, data_item_name, schema_file_path, table_name, utc_now, self.__class__.__name__
-        )
+        super().__init__(s3hook, data_item_name, schema_file_path, utc_now, data_item_config)
 
     def create_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:
 

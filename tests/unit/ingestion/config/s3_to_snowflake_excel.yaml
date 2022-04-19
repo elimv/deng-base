@@ -1,0 +1,22 @@
+source:
+  name: s3
+target:
+  name: snowflake
+type: ingestion
+data_items:
+  project_list:
+    source:
+      bucket: sonder-datalake-staging
+      prefix: costar/working/forecast
+      archive: costar/archive/forecast
+      suffix: excel
+    target:
+      schema: database.schema
+      format: excel
+      has_header: True
+      starting_column: 1
+      starting_row: 6
+      sheet_name: Forecast Report
+      table_name: project_list
+      format_options:
+        strip_outer_array: True
