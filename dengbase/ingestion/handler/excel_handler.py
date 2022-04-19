@@ -111,8 +111,6 @@ class ExcelHandler(CsvHandler):
                 output_file_name_on_s3 = key.replace(".xlsx", f"_{str(uuid.uuid4())[-12:]}.csv")
                 self.s3hook.load_file(output_file_name, output_file_name_on_s3, bucket)
 
-        # return f"s3://{bucket}/{tmp_prefix_on_s3}"
-
     def read_and_convert_excel_to_csv(
         self, file_name: str, tmp_dirname: str, chunk_size: int = 1000
     ) -> str:
