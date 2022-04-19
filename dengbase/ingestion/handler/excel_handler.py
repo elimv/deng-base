@@ -149,9 +149,8 @@ class ExcelHandler(CsvHandler):
                 for one_cell in each_row:
                     row_values.append(one_cell.value)
 
-                if len(list_of_rows) < chunk_size:
-                    list_of_rows.append(row_values)
-                else:
+                list_of_rows.append(row_values)
+                if len(list_of_rows) >= chunk_size:
                     dataframe = pd.DataFrame(list_of_rows)
                     dataframe.to_csv(fd, header=False, index=False, mode="a")
                     list_of_rows = []

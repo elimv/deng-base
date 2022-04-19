@@ -39,7 +39,20 @@ def test_read_and_convert_excel(excel_handler, excel_content_as_dataframe):
     file_path = os.path.join(file_abs_dir, "data/test.xlsx")
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        file_path = excel_handler.read_and_convert_excel_to_csv(file_path, tmpdir)
-        df = pd.read_csv(file_path, header=0, index_col=None)
+        output_file_path = excel_handler.read_and_convert_excel_to_csv(file_path, tmpdir)
+        df = pd.read_csv(output_file_path, header=0, index_col=None)
+
+        output_file_path = excel_handler.read_and_convert_excel_to_csv(
+            file_path, tmpdir, chunk_size=3
+        )
+        df_chunk_size_3 = pd.read_csv(output_file_path, header=0, index_col=None)
+
+        output_file_path = excel_handler.read_and_convert_excel_to_csv(
+            file_path, tmpdir, chunk_size=4
+        )
+
+        df_chunk_size_4 = pd.read_csv(output_file_path, header=0, index_col=None)
 
     assert df.equals(excel_content_as_dataframe)
+    assert df_chunk_size_3.equals(excel_content_as_dataframe)
+    assert df_chunk_size_4.equals(excel_content_as_dataframe)
