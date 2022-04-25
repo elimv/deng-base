@@ -108,7 +108,7 @@ class GlueCrawler:
         parts = uri.split("/")
         table_name = parts[-1] if parts[-1] else parts[-2]
         self.logger.info(
-            f"Glue crawler derived the table name for the crawler is {table_name} " f"from uri"
+            f"Glue crawler derived the table name for the crawler is {table_name} from {uri}"
         )
 
         return table_name
