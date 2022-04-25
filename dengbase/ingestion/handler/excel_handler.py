@@ -65,10 +65,10 @@ class ExcelHandler(CsvHandler):
         @rtype:  Dict
         """
 
-        self.process_all_excel_files(data_location_uri)
-        return super()._infer_schema(data_location_uri)
+        transformed_data_location_uir = self._process_all_excel_files(data_location_uri)
+        return super()._infer_schema(transformed_data_location_uir)
 
-    def process_all_excel_files(self, data_location_uri):
+    def _process_all_excel_files(self, data_location_uri):
 
         """
         This function enumerates all the keys located at data_location_uri, and convert each
@@ -90,6 +90,12 @@ class ExcelHandler(CsvHandler):
 
         bucket = parsed_uri.netloc
 
+        source_prefix_parts = source_prefix.split("/")
+        base_part = source_prefix_parts[-1] if source_prefix_parts[-1] else source_prefix_parts[-2]
+        uri_for_tranformed_data = self._update_uri_for_transformed_data(
+            source_prefix, source_prefix, base_part
+        )
+
         keys = self.s3hook.list_keys(bucket_name=bucket, prefix=source_prefix)
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -107,11 +113,20 @@ class ExcelHandler(CsvHandler):
                 self.s3hook.download_file(bucket, key, file_name)
                 self.logger.info(f"Downloading file at {key} in {bucket} to {file_name}")
 
-                output_file_name = self.read_and_convert_excel_to_csv(file_name, tmpdir)
+                output_file_name = self._read_and_convert_excel_to_csv(file_name, tmpdir)
                 output_file_name_on_s3 = key.replace(".xlsx", f"_{str(uuid.uuid4())[-12:]}.csv")
+                output_file_name_on_s3 = self._update_uri_for_transformed_data(
+                    output_file_name_on_s3, source_prefix, base_part
+                )
                 self.s3hook.load_file(output_file_name, output_file_name_on_s3, bucket)
 
-    def read_and_convert_excel_to_csv(
+        return f"s3://{bucket}/{uri_for_tranformed_data}"
+
+    def _update_uri_for_transformed_data(self, uri: str, source_prefix: str, base_part: str) -> str:
+        replacement_str = os.path.join(source_prefix, f"transformed_{base_part}/")
+        return uri.replace(source_prefix, replacement_str)
+
+    def _read_and_convert_excel_to_csv(
         self, file_name: str, tmp_dirname: str, chunk_size: int = 1000
     ) -> str:
 

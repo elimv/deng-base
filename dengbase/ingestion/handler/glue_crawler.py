@@ -100,8 +100,18 @@ class GlueCrawler:
         self.glue = Glue()
         self.crawler_config = crawler_config
         self.crawler_name = crawler_config["name"]
-        self.table_name = table_name
         self.logger = Util.get_logger("GlueCrawler")
+        self.table_name = self._derive_table_name_from_uri()
+
+    def _derive_table_name_from_uri(self):
+        uri = self.crawler_config["targets"]["S3Targets"][0]["Path"]
+        parts = uri.split("/")
+        table_name = parts[-1] if parts[-1] else parts[-2]
+        self.logger.info(
+            f"Glue crawler derived the table name for the crawler is {table_name} " f"from uri"
+        )
+
+        return table_name
 
     def _create_glue_crawler(self) -> None:
 
