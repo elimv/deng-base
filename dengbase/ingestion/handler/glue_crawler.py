@@ -95,7 +95,7 @@ class GlueCrawler:
     TIME_OUT = 1200
     SLEEP = 30
 
-    def __init__(self, table_name: str, crawler_config: Dict[str, str]):
+    def __init__(self, crawler_config: Dict[str, str]):
 
         self.glue = Glue()
         self.crawler_config = crawler_config

@@ -98,7 +98,7 @@ class CsvHandler(BaseHandler):
 
         crawler_config = self.create_crawler_config(uri)
 
-        glue_crawler = GlueCrawler(self.data_item_name, crawler_config)
+        glue_crawler = GlueCrawler(crawler_config)
         self.logger.info(
             f"Trying to glue crawl with uri = {uri}, glue_schema_table_name = "
             f"{self.data_item_name}, config = {crawler_config}"

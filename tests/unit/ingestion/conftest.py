@@ -446,9 +446,13 @@ def mocked_glue_crawler(monkeypatch, mocker):
                 }
             }
 
-    crawlerconfig = {"name": "mock_crawler", "database": "test_db"}
+    crawlerconfig = {
+        "name": "mock_crawler",
+        "database": "test_db",
+        "targets": {"S3Targets": [{"Path": "s3://sonder-datalake-test/path/to/file/type"}]},
+    }
     mocker.patch("dengbase.ingestion.handler.glue_crawler.Glue", MockedGlue)
-    gluecrawler = GlueCrawler("test_results", crawlerconfig)
+    gluecrawler = GlueCrawler(crawlerconfig)
 
     return gluecrawler
 
