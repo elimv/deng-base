@@ -18,8 +18,12 @@ def test_process_all_excel_files(excel_handler, excel_content_as_dataframe):
         "sonder-datalake-test",
     )
 
-    excel_handler.process_all_excel_files("s3://sonder-datalake-test/test/working/testdata")
-    keys = s3hook.list_keys("sonder-datalake-test", prefix="test/working/testdata")
+    returned_uri = excel_handler._process_all_excel_files(
+        "s3://sonder-datalake-test/test/working/testdata"
+    )
+    keys = s3hook.list_keys(
+        "sonder-datalake-test", prefix="test/working/testdata/transformed_testdata"
+    )
 
     count = 0
     for key in keys:
@@ -31,6 +35,7 @@ def test_process_all_excel_files(excel_handler, excel_content_as_dataframe):
 
     assert count == 1
     assert df.equals(excel_content_as_dataframe)
+    assert returned_uri == "s3://sonder-datalake-test/test/working/testdata/transformed_testdata/"
 
 
 @mock_s3
@@ -39,15 +44,15 @@ def test_read_and_convert_excel(excel_handler, excel_content_as_dataframe):
     file_path = os.path.join(file_abs_dir, "data/test.xlsx")
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        output_file_path = excel_handler.read_and_convert_excel_to_csv(file_path, tmpdir)
+        output_file_path = excel_handler._read_and_convert_excel_to_csv(file_path, tmpdir)
         df = pd.read_csv(output_file_path, header=0, index_col=None)
 
-        output_file_path = excel_handler.read_and_convert_excel_to_csv(
+        output_file_path = excel_handler._read_and_convert_excel_to_csv(
             file_path, tmpdir, chunk_size=3
         )
         df_chunk_size_3 = pd.read_csv(output_file_path, header=0, index_col=None)
 
-        output_file_path = excel_handler.read_and_convert_excel_to_csv(
+        output_file_path = excel_handler._read_and_convert_excel_to_csv(
             file_path, tmpdir, chunk_size=4
         )
 
