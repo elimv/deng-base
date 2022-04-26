@@ -4,20 +4,20 @@ Base libraries for data engineering
 ## Getting Started
 ### Installation
 
-The `pytest-snowflake` package is installed from Sonder's internal Nexus PyPI repository.
+The `pytest-snowflake` package is installed from Sonder's internal Artifactory PyPI repository.
 You will need to set two environment variables for this to work:
 
 POETRY_HTTP_BASIC_SONDER_USERNAME=<username>
 POETRY_HTTP_BASIC_SONDER_PASSWORD=<password>
 
 The values for these variables are stored in LastPass.
-Look for "Nexus PyPI Repository" in the "Data Engineering" folder.
+Look for "Artifactory PyPI Repository" in the "Data Engineering" folder.
 
 You can find instructions to access to LastPass here: https://sonder.help/en/Engineering/DEng/GettingStarted/Accounts
 
 Alternatively the credentials can be found in AWS Secrets Manager.
 * Account: sonder-prod-data (078794231609)
-* Secret name: `Nexus/PyPI/credentials`
+* Secret name: `Artifactory/PyPI/credentials`
 
 If you're not a developer, install dependencies without dev dependencies with:
 ```bash
@@ -48,7 +48,7 @@ git push origin cli-v0.2.0
 
 Pushing the tag to github will initiate a CI build. 
 If successful the CI build will publish the package to our internal PyPI repository:
-https://nexus.infra.sndr.to/#browse/browse:sonder-python:deng-base
+https://sonder.jfrog.io/artifactory/sonder-python/deng-base/
 
 Note: The build will fail to push the package to the internal PyPI repository
 if a package with the same version number already exists.
