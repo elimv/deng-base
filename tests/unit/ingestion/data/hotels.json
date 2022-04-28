@@ -1,0 +1,6927 @@
+[
+    {
+        "id": 3236315,
+        "subscription_id": 145150,
+        "name": "Sonder 17WEST",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 265380,
+                "name": "Courtyard Miami Coral Gables",
+                "stars": 3
+            },
+            {
+                "id": 1742189,
+                "name": "Residence Inn by Marriott Miami Beach South Beach",
+                "stars": 3
+            },
+            {
+                "id": 1493427,
+                "name": "Four Points by Sheraton Coral Gables",
+                "stars": 4
+            },
+            {
+                "id": 2023445,
+                "name": "Kimpton - Hotel Palomar South Beach, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 38499,
+                "name": "Hotel St. Michel",
+                "stars": 3
+            },
+            {
+                "id": 3286972,
+                "name": "Berkeley Park MGallery Hotel Collection",
+                "stars": 4
+            },
+            {
+                "id": 29740,
+                "name": "Hilton Bentley Miami/South Beach",
+                "stars": 4
+            },
+            {
+                "id": 251449,
+                "name": "Hyatt Regency Coral Gables in Miami",
+                "stars": 3
+            },
+            {
+                "id": 182509,
+                "name": "Z Ocean Hotel South Beach",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1742189,
+                    2023445,
+                    3286972,
+                    29740,
+                    182509
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1742189,
+                    2023445,
+                    3286972,
+                    29740,
+                    182509
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    265380,
+                    1493427,
+                    38499,
+                    251449
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2992505,
+        "subscription_id": 145157,
+        "name": "Sonder 907 Main",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 24456,
+                "name": "The Kendall Hotel",
+                "stars": 4
+            },
+            {
+                "id": 57864,
+                "name": "Le Meridien Boston Cambridge",
+                "stars": 4
+            },
+            {
+                "id": 56997,
+                "name": "The Charles Hotel in Harvard Square",
+                "stars": 4
+            },
+            {
+                "id": 263242,
+                "name": "Residence Inn by Marriott Boston Cambridge",
+                "stars": 3
+            },
+            {
+                "id": 264068,
+                "name": "Boston Marriott Cambridge",
+                "stars": 4
+            },
+            {
+                "id": 181343,
+                "name": "Hyatt Regency Boston/Cambridge",
+                "stars": 4
+            },
+            {
+                "id": 266868,
+                "name": "Courtyard by Marriott Boston Cambridge",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    57864,
+                    263242,
+                    264068,
+                    181343,
+                    266868
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    57864,
+                    263242,
+                    264068,
+                    181343,
+                    266868
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    24456,
+                    56997
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3015788,
+        "subscription_id": 145129,
+        "name": "Sonder at Butler Brothers",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 48654,
+                "name": "La Quinta by Wyndham Dallas Downtown",
+                "stars": 3
+            },
+            {
+                "id": 1982024,
+                "name": "TownePlace Suites by Marriott Dallas Downtown",
+                "stars": 3
+            },
+            {
+                "id": 183334,
+                "name": "Hotel Indigo Dallas Downtown, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 1974327,
+                "name": "AC Hotel by Marriott Dallas Downtown",
+                "stars": 3
+            },
+            {
+                "id": 1974695,
+                "name": "Residence Inn by Marriott Dallas Downtown",
+                "stars": 3
+            },
+            {
+                "id": 253117,
+                "name": "Magnolia Hotel Downtown Dallas",
+                "stars": 4
+            },
+            {
+                "id": 1992724,
+                "name": "Renaissance Saint Elm Dallas Downtown Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1507675,
+                "name": "Hilton Garden Inn Downtown Dallas",
+                "stars": 4
+            },
+            {
+                "id": 1982025,
+                "name": "Fairfield Inn & Suites by Marriott Dallas Downtown",
+                "stars": 3
+            },
+            {
+                "id": 1994177,
+                "name": "The Statler Dallas, Curio Collection By Hilton",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    48654,
+                    1982024,
+                    1974695,
+                    253117,
+                    1982025
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    48654,
+                    1982024,
+                    1974695,
+                    253117,
+                    1982025
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1982024,
+                    183334,
+                    1974327,
+                    1992724,
+                    1507675,
+                    1994177
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2857283,
+        "subscription_id": 145124,
+        "name": "Sonder at Central Corridor",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1510193,
+                "name": "Found Re Phoenix",
+                "stars": 4
+            },
+            {
+                "id": 1666161,
+                "name": "AC Hotel by Marriott Phoenix Tempe/Downtown",
+                "stars": 4
+            },
+            {
+                "id": 47281,
+                "name": "Graduate Tempe",
+                "stars": 4
+            },
+            {
+                "id": 2025599,
+                "name": "Cambria Hotel Downtown Phoenix",
+                "stars": 3
+            },
+            {
+                "id": 266009,
+                "name": "Fairfield Inn & Suites Phoenix Midtown",
+                "stars": 3
+            },
+            {
+                "id": 353368,
+                "name": "Sleep Inn & Suites Tempe ASU Campus",
+                "stars": 2
+            },
+            {
+                "id": 305075,
+                "name": "Sheraton Phoenix Downtown",
+                "stars": 4
+            },
+            {
+                "id": 558459,
+                "name": "Residence Inn by Marriott Tempe Downtown/University",
+                "stars": 3
+            },
+            {
+                "id": 75881,
+                "name": "MOXY Phoenix Tempe/ASU Area",
+                "stars": 4
+            },
+            {
+                "id": 1921625,
+                "name": "Courtyard by Marriott Phoenix Downtown",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1510193,
+                    2025599,
+                    266009,
+                    305075,
+                    1921625
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1510193,
+                    2025599,
+                    266009,
+                    305075,
+                    1921625
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1666161,
+                    47281,
+                    353368,
+                    558459,
+                    75881
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2919804,
+        "subscription_id": 145125,
+        "name": "Sonder at East 5th",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1302926,
+                "name": "Kimpton Hotel Van Zandt, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1824764,
+                "name": "Locale - Rainey Street",
+                "stars": 4
+            },
+            {
+                "id": 2022652,
+                "name": "ARRIVE Austin",
+                "stars": 4
+            },
+            {
+                "id": 41951,
+                "name": "Hilton Austin",
+                "stars": 4
+            },
+            {
+                "id": 449367,
+                "name": "Four Seasons Hotel Austin",
+                "stars": 5
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1302926,
+                    1824764,
+                    2022652,
+                    41951,
+                    449367
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1302926,
+                    1824764,
+                    2022652,
+                    41951,
+                    449367
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1302926,
+                    1824764
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2911520,
+        "subscription_id": 145141,
+        "name": "Sonder at Grant Park",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 24730,
+                "name": "The Blackstone, Autograph Collection",
+                "stars": 4
+            },
+            {
+                "id": 1193246,
+                "name": "Le Meridien Essex Chicago",
+                "stars": 4
+            },
+            {
+                "id": 23384,
+                "name": "Hotel Blake, an Ascend Hotel Collection Member",
+                "stars": 4
+            },
+            {
+                "id": 2980266,
+                "name": "Kasa Chicago South Loop",
+                "stars": 3
+            },
+            {
+                "id": 29734,
+                "name": "Hilton Chicago",
+                "stars": 4
+            },
+            {
+                "id": 56238,
+                "name": "Best Western Grant Park Hotel",
+                "stars": 3
+            },
+            {
+                "id": 56244,
+                "name": "Congress Plaza Hotel Chicago",
+                "stars": 3
+            },
+            {
+                "id": 1489444,
+                "name": "Hilton Garden Inn Chicago Downtown Riverwalk",
+                "stars": 3
+            },
+            {
+                "id": 59243,
+                "name": "Travelodge by Wyndham Downtown Chicago",
+                "stars": 2
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    24730,
+                    1193246,
+                    23384,
+                    2980266,
+                    29734
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    24730,
+                    1193246,
+                    23384,
+                    2980266,
+                    29734
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    24730,
+                    1193246,
+                    23384,
+                    2980266,
+                    29734,
+                    56238,
+                    56244,
+                    1489444,
+                    59243
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3192132,
+        "subscription_id": 145153,
+        "name": "Sonder at Icon Condesa",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 312472,
+                "name": "Las Suites Campos Eliseos",
+                "stars": 5
+            },
+            {
+                "id": 734756,
+                "name": "AR 218 Hotel",
+                "stars": 4
+            },
+            {
+                "id": 78214,
+                "name": "Hyatt Regency Mexico City",
+                "stars": 5
+            },
+            {
+                "id": 1368448,
+                "name": "Casa Nuevo Leon",
+                "stars": 4
+            },
+            {
+                "id": 313447,
+                "name": "Dominion Polanco",
+                "stars": 5
+            },
+            {
+                "id": 1837476,
+                "name": "Ibis Styles Mexico Zona Rosa",
+                "stars": 3
+            },
+            {
+                "id": 78309,
+                "name": "Stanza Hotel",
+                "stars": 4
+            },
+            {
+                "id": 185853,
+                "name": "InterContinental Presidente Mexico City, an IHG Hotel",
+                "stars": 5
+            },
+            {
+                "id": 379203,
+                "name": "Hotel Villa Condesa",
+                "stars": 4
+            },
+            {
+                "id": 2027760,
+                "name": "The Wild Oscar",
+                "stars": 5
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    734756,
+                    1368448,
+                    1837476,
+                    78309,
+                    379203
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    734756,
+                    1368448,
+                    1837476,
+                    78309,
+                    379203
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    312472,
+                    78214,
+                    313447,
+                    185853,
+                    2027760
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "hotelsdotcom",
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "hotelsdotcom",
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2030702,
+        "subscription_id": 145122,
+        "name": "Sonder at JBR The Walk",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1014160,
+                "name": "Carlton Downtown Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1864114,
+                "name": "Rixos Premium Dubai JBR",
+                "stars": 5
+            },
+            {
+                "id": 67224,
+                "name": "Dusit Thani Dubai",
+                "stars": 5
+            },
+            {
+                "id": 68450,
+                "name": "JA Oasis Beach Tower Apartments",
+                "stars": 4
+            },
+            {
+                "id": 171657,
+                "name": "Mövenpick Hotel Jumeirah Beach",
+                "stars": 5
+            },
+            {
+                "id": 1792484,
+                "name": "La Ville Hotel & Suites CITY WALK Dubai, Autograph Collection",
+                "stars": 5
+            },
+            {
+                "id": 1098020,
+                "name": "Roda Amwaj Suites Jumeirah Beach Residence",
+                "stars": 5
+            },
+            {
+                "id": 1466588,
+                "name": "Shangri-La Apartments",
+                "stars": 5
+            },
+            {
+                "id": 69369,
+                "name": "Amwaj Rotana, Jumeirah Beach - Dubai",
+                "stars": 5
+            },
+            {
+                "id": 1305134,
+                "name": "Taj Dubai",
+                "stars": 5
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1864114,
+                    68450,
+                    171657,
+                    1098020,
+                    69369
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1864114,
+                    68450,
+                    171657,
+                    1098020,
+                    69369
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1014160,
+                    67224,
+                    1792484,
+                    1466588,
+                    1305134
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "hotelsdotcom",
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "hotelsdotcom",
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3399282,
+        "subscription_id": 145132,
+        "name": "Sonder at Minerva Way",
+        "stars": null,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 103249,
+                "name": "Hilton Garden Inn Glasgow City Centre",
+                "stars": 4
+            },
+            {
+                "id": 231762,
+                "name": "Apex City of Glasgow Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1663248,
+                "name": "Dakota Glasgow",
+                "stars": 4
+            },
+            {
+                "id": 1994910,
+                "name": "Radisson RED Hotel, Glasgow",
+                "stars": 4
+            },
+            {
+                "id": 223552,
+                "name": "Fraser Suites Glasgow",
+                "stars": 4
+            },
+            {
+                "id": 1325728,
+                "name": "Village Hotel Glasgow",
+                "stars": 4
+            },
+            {
+                "id": 2022521,
+                "name": "Native Glasgow",
+                "stars": 4
+            },
+            {
+                "id": 2024648,
+                "name": "PREMIER SUITES PLUS Glasgow Bath Street",
+                "stars": 4
+            },
+            {
+                "id": 1566995,
+                "name": "PREMIER SUITES PLUS Glasgow George Square",
+                "stars": 4
+            },
+            {
+                "id": 220732,
+                "name": "The Spires Glasgow",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    231762,
+                    1663248,
+                    223552,
+                    2022521,
+                    2024648,
+                    1566995,
+                    220732
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    231762,
+                    1663248,
+                    223552,
+                    2022521,
+                    2024648,
+                    1566995,
+                    220732
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    103249,
+                    1994910,
+                    1325728
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2857180,
+        "subscription_id": 145139,
+        "name": "Sonder at Pearl District",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 266157,
+                "name": "Fairfield Inn & Suites by Marriott San Antonio Downtown/Market Square",
+                "stars": 3
+            },
+            {
+                "id": 1127372,
+                "name": "Wyndham Garden River Walk Museum Reach",
+                "stars": 4
+            },
+            {
+                "id": 912990,
+                "name": "Hampton Inn & Suites San Antonio-Downtown/Market Square",
+                "stars": 3
+            },
+            {
+                "id": 1508140,
+                "name": "Hotel Emma at Pearl on the Riverwalk",
+                "stars": 5
+            },
+            {
+                "id": 44120,
+                "name": "Hilton Palacio del Rio",
+                "stars": 4
+            },
+            {
+                "id": 274933,
+                "name": "Hotel Havana",
+                "stars": 4
+            },
+            {
+                "id": 248080,
+                "name": "O'Brien Riverwalk Boutique Hotel",
+                "stars": 3
+            },
+            {
+                "id": 1765164,
+                "name": "Best Western Plus Downtown North",
+                "stars": 3
+            },
+            {
+                "id": 183899,
+                "name": "Hotel Gibbs Downtown Riverwalk",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1127372,
+                    1508140,
+                    274933,
+                    1765164,
+                    183899
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1127372,
+                    1508140,
+                    274933,
+                    1765164,
+                    183899
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    266157,
+                    912990,
+                    44120,
+                    248080
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2741697,
+        "subscription_id": 145121,
+        "name": "Sonder at Penny Lane",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 185500,
+                "name": "InterContinental Montreal, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 44349,
+                "name": "Le Westin Montreal",
+                "stars": 4
+            },
+            {
+                "id": 29893,
+                "name": "Embassy Suites by Hilton - Montreal",
+                "stars": 4
+            },
+            {
+                "id": 76176,
+                "name": "W Montreal",
+                "stars": 4
+            },
+            {
+                "id": 76389,
+                "name": "Delta Hotels by Marriott Montreal",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    185500,
+                    44349,
+                    29893,
+                    76176,
+                    76389
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    185500,
+                    44349,
+                    29893,
+                    76176,
+                    76389
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    185500,
+                    44349
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2023354,
+        "subscription_id": 145120,
+        "name": "Sonder at Pierce Boston",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 535544,
+                "name": "Residence Inn by Marriott Boston Back Bay/Fenway",
+                "stars": 3
+            },
+            {
+                "id": 2004500,
+                "name": "Courtyard Boston Downtown/North Station",
+                "stars": 3
+            },
+            {
+                "id": 55894,
+                "name": "The Boxer",
+                "stars": 4
+            },
+            {
+                "id": 899555,
+                "name": "The Verb Hotel",
+                "stars": 3
+            },
+            {
+                "id": 59554,
+                "name": "Boston Hotel Commonwealth",
+                "stars": 5
+            },
+            {
+                "id": 2024105,
+                "name": "citizenM Boston North Station",
+                "stars": 4
+            },
+            {
+                "id": 56301,
+                "name": "The Bostonian Boston",
+                "stars": 4
+            },
+            {
+                "id": 78769,
+                "name": "Boston Marriott Copley Place",
+                "stars": 4
+            },
+            {
+                "id": 265195,
+                "name": "Courtyard Boston Copley Square",
+                "stars": 3
+            },
+            {
+                "id": 2025247,
+                "name": "Hyatt Centric Faneuil Hall Boston",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    535544,
+                    899555,
+                    59554,
+                    78769,
+                    265195
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    535544,
+                    899555,
+                    59554,
+                    78769,
+                    265195
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    2004500,
+                    55894,
+                    2024105,
+                    56301,
+                    2025247
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3227202,
+        "subscription_id": 145159,
+        "name": "Sonder at Revival",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 185571,
+                "name": "Best Western Plus Sands",
+                "stars": 3
+            },
+            {
+                "id": 76293,
+                "name": "The Westin Bayshore, Vancouver",
+                "stars": 4
+            },
+            {
+                "id": 76260,
+                "name": "The Listel Hotel Vancouver",
+                "stars": 4
+            },
+            {
+                "id": 22376,
+                "name": "Times Square Suites Hotel",
+                "stars": 3
+            },
+            {
+                "id": 75786,
+                "name": "Sunset Inn and Suites",
+                "stars": 3
+            },
+            {
+                "id": 76298,
+                "name": "Coast Plaza Hotel and Suites",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    185571,
+                    76293,
+                    76260,
+                    22376,
+                    75786,
+                    76298
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    185571,
+                    76293,
+                    76260,
+                    22376,
+                    75786,
+                    76298
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3404690,
+        "subscription_id": 147266,
+        "name": "Sonder at Riverwalk",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 265319,
+                "name": "Renaissance Fort Lauderdale Cruise Port Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2025601,
+                "name": "Hyatt Centric Las Olas Fort Lauderdale",
+                "stars": 4
+            },
+            {
+                "id": 2001249,
+                "name": "The Dalmar, Fort Lauderdale, a Tribute Portfolio Hotel",
+                "stars": 4
+            },
+            {
+                "id": 3134652,
+                "name": "Home2 Suites By Hilton Ft. Lauderdale Downtown, Fl",
+                "stars": 3
+            },
+            {
+                "id": 42510,
+                "name": "Hilton Fort Lauderdale Beach Resort",
+                "stars": 4
+            },
+            {
+                "id": 180975,
+                "name": "Courtyard by Marriott Fort Lauderdale Beach",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    2025601,
+                    2001249,
+                    3134652,
+                    42510,
+                    180975
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    2025601,
+                    2001249,
+                    3134652,
+                    42510,
+                    180975
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    265319
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3071479,
+        "subscription_id": 145147,
+        "name": "Sonder at SECOND & SECOND",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 241924,
+                "name": "aloft Minneapolis",
+                "stars": 3
+            },
+            {
+                "id": 1785759,
+                "name": "Hewing Hotel",
+                "stars": 4
+            },
+            {
+                "id": 267788,
+                "name": "Renaissance Minneapolis Hotel, The Depot",
+                "stars": 4
+            },
+            {
+                "id": 1844140,
+                "name": "AC Hotel by Marriott Minneapolis Downtown",
+                "stars": 4
+            },
+            {
+                "id": 58277,
+                "name": "Royal Sonesta Minneapolis Downtown",
+                "stars": 5
+            },
+            {
+                "id": 269574,
+                "name": "TownePlace Suites by Marriott Minneapolis Downtown/North Loop",
+                "stars": 3
+            },
+            {
+                "id": 1765253,
+                "name": "Embassy Suites By Hilton Minneapolis Downtown Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2023103,
+                "name": "Canopy by Hilton Minneapolis Mill District",
+                "stars": 4
+            },
+            {
+                "id": 44371,
+                "name": "The Marquette Hotel, Curio Collection by Hilton",
+                "stars": 4
+            },
+            {
+                "id": 2030175,
+                "name": "Mint House Minneapolis - Downtown West",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1785759,
+                    1844140,
+                    58277,
+                    2023103,
+                    44371
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1785759,
+                    1844140,
+                    58277,
+                    2023103,
+                    44371
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    241924,
+                    267788,
+                    269574,
+                    1765253,
+                    2030175
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2029072,
+        "subscription_id": 145138,
+        "name": "Sonder at Sixteen Hundred",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1968664,
+                "name": "Aloft Philadelphia Downtown",
+                "stars": 3
+            },
+            {
+                "id": 262842,
+                "name": "Residence Inn by Marriott Philadelphia Center City",
+                "stars": 3
+            },
+            {
+                "id": 651309,
+                "name": "Home2 Suites by Hilton Philadelphia Convention Center",
+                "stars": 3
+            },
+            {
+                "id": 58830,
+                "name": "Sheraton Philadelphia Downtown",
+                "stars": 3
+            },
+            {
+                "id": 41658,
+                "name": "Embassy Suites Philadelphia - Center City",
+                "stars": 4
+            },
+            {
+                "id": 236780,
+                "name": "Hilton Philadelphia at Penn's Landing",
+                "stars": 4
+            },
+            {
+                "id": 432178,
+                "name": "Kimpton Hotel Monaco Philadelphia, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2010004,
+                "name": "Lokal Hotel Old City",
+                "stars": 3
+            },
+            {
+                "id": 529437,
+                "name": "Penn's View Hotel Philadelphia",
+                "stars": 3
+            },
+            {
+                "id": 56760,
+                "name": "Renaissance Philadelphia Downtown Hotel",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1968664,
+                    262842,
+                    58830,
+                    41658,
+                    236780,
+                    432178,
+                    2010004,
+                    529437,
+                    56760
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1968664,
+                    262842,
+                    58830,
+                    41658,
+                    236780,
+                    432178,
+                    2010004,
+                    529437,
+                    56760
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1968664,
+                    651309
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3146430,
+        "subscription_id": 145134,
+        "name": "Sonder at Solis",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 310106,
+                "name": "Silver Cloud Hotel - Seattle Broadway",
+                "stars": 4
+            },
+            {
+                "id": 58814,
+                "name": "Hotel Sorrento",
+                "stars": 4
+            },
+            {
+                "id": 236735,
+                "name": "Hyatt at Olive 8",
+                "stars": 4
+            },
+            {
+                "id": 403189,
+                "name": "The Paramount Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2022539,
+                "name": "Hyatt Regency Seattle",
+                "stars": 4
+            },
+            {
+                "id": 181632,
+                "name": "The Inn at Virginia Mason",
+                "stars": 2
+            },
+            {
+                "id": 1489456,
+                "name": "Hilton Garden Inn Seattle Downtown",
+                "stars": 4
+            },
+            {
+                "id": 1279427,
+                "name": "Kimpton Palladian Hotel, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 43742,
+                "name": "Homewood Suites by Hilton-Seattle Convention Center-Pike Street",
+                "stars": 3
+            },
+            {
+                "id": 1994793,
+                "name": "Residence Inn by Marriott Seattle Downtown Convention Center",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    310106,
+                    58814,
+                    236735,
+                    403189,
+                    2022539,
+                    181632,
+                    1489456,
+                    1279427,
+                    43742,
+                    1994793
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    310106,
+                    58814,
+                    236735,
+                    403189,
+                    2022539,
+                    181632,
+                    1489456,
+                    1279427,
+                    43742,
+                    1994793
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    310106,
+                    58814,
+                    236735,
+                    403189,
+                    2022539,
+                    181632,
+                    1489456,
+                    1279427,
+                    43742,
+                    1994793
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3115851,
+        "subscription_id": 139689,
+        "name": "Sonder at The Jung",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 392182,
+                "name": "AC Hotel by Marriott New Orleans French Quarter",
+                "stars": 4
+            },
+            {
+                "id": 2021335,
+                "name": "The Jung Hotel and Residences",
+                "stars": 3
+            },
+            {
+                "id": 1234722,
+                "name": "Aloft New Orleans Downtown",
+                "stars": 3
+            },
+            {
+                "id": 1666203,
+                "name": "Ace Hotel New Orleans",
+                "stars": 4
+            },
+            {
+                "id": 29832,
+                "name": "Hampton Inn Downtown / French Quarter Area",
+                "stars": 3
+            },
+            {
+                "id": 262698,
+                "name": "Renaissance New Orleans Arts Warehouse District Hotel",
+                "stars": 4
+            },
+            {
+                "id": 29743,
+                "name": "Hilton New Orleans / St. Charles Avenue",
+                "stars": 4
+            },
+            {
+                "id": 262807,
+                "name": "New Orleans Marriott",
+                "stars": 4
+            },
+            {
+                "id": 56733,
+                "name": "Le Méridien New Orleans",
+                "stars": 4
+            },
+            {
+                "id": 182682,
+                "name": "Wyndham New Orleans French Quarter",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    2021335,
+                    1234722,
+                    29832,
+                    262807,
+                    182682
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    2021335,
+                    1234722,
+                    29832,
+                    262807,
+                    182682
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    392182,
+                    1666203,
+                    262698,
+                    29743,
+                    56733
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3279438,
+        "subscription_id": 145161,
+        "name": "Sonder at The Point",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 188119,
+                "name": "The Point Hotel & Suites Universal",
+                "stars": 3
+            },
+            {
+                "id": 771649,
+                "name": "Aloft Orlando Downtown",
+                "stars": 3
+            },
+            {
+                "id": 181770,
+                "name": "Crowne Plaza Hotel Orlando-Universal, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 182234,
+                "name": "Crowne Plaza Hotel Orlando Downtown, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 29717,
+                "name": "Embassy Suites Orlando Downtown",
+                "stars": 3
+            },
+            {
+                "id": 29741,
+                "name": "Hilton Garden Inn Orlando International Drive North",
+                "stars": 3
+            },
+            {
+                "id": 29695,
+                "name": "Hampton Inn Orlando Near Universal Blv/International Dr",
+                "stars": 3
+            },
+            {
+                "id": 1352007,
+                "name": "Residence Inn by Marriott Orlando Downtown",
+                "stars": 3
+            },
+            {
+                "id": 56265,
+                "name": "Four Points by Sheraton Orlando International Drive",
+                "stars": 3
+            },
+            {
+                "id": 75743,
+                "name": "Courtyard by Marriott Orlando Downtown",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    188119,
+                    181770,
+                    29741,
+                    29695,
+                    56265
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    188119,
+                    181770,
+                    29741,
+                    29695,
+                    56265
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    771649,
+                    182234,
+                    29717,
+                    1352007,
+                    75743
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3323973,
+        "subscription_id": 145162,
+        "name": "Sonder at The Vitascope",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 182687,
+                "name": "Astor Crowne Plaza New Orleans French Quarter, Corner of Bourbon and Canal",
+                "stars": 4
+            },
+            {
+                "id": 1498003,
+                "name": "Omni Royal Orleans Hotel",
+                "stars": 4
+            },
+            {
+                "id": 245814,
+                "name": "Hyatt Centric French Quarter",
+                "stars": 4
+            },
+            {
+                "id": 182679,
+                "name": "Holiday Inn Hotel French Quarter-Chateau Lemoyne, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 56734,
+                "name": "W New Orleans - French Quarter",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    182687,
+                    1498003,
+                    245814,
+                    182679,
+                    56734
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    182687,
+                    1498003,
+                    245814,
+                    182679,
+                    56734
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 50074,
+        "subscription_id": 145143,
+        "name": "Sonder Atala Champs-Élysées",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 50562,
+                "name": "Hotel Le Friedland",
+                "stars": 4
+            },
+            {
+                "id": 51762,
+                "name": "Hôtel Elysées Régencia",
+                "stars": 4
+            },
+            {
+                "id": 182986,
+                "name": "Hôtel Cristal Champs Elysées",
+                "stars": 4
+            },
+            {
+                "id": 282231,
+                "name": "Hôtel du Rond-Point des Champs-Elysées - Esprit de France",
+                "stars": 4
+            },
+            {
+                "id": 57623,
+                "name": "Hôtel des Champs-Elysées",
+                "stars": 4
+            },
+            {
+                "id": 177320,
+                "name": "Lord Byron",
+                "stars": 4
+            },
+            {
+                "id": 54861,
+                "name": "Hôtel Château Frontenac",
+                "stars": 4
+            },
+            {
+                "id": 78364,
+                "name": "Hôtel California Champs Elysées",
+                "stars": 4
+            },
+            {
+                "id": 50563,
+                "name": "PLEY Hotel",
+                "stars": 4
+            },
+            {
+                "id": 268511,
+                "name": "Hôtel Monna Lisa Champs Elysées",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    50562,
+                    51762,
+                    182986,
+                    282231,
+                    57623,
+                    177320,
+                    54861,
+                    78364,
+                    50563,
+                    268511
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    50562,
+                    51762,
+                    182986,
+                    282231,
+                    57623,
+                    177320,
+                    54861,
+                    78364,
+                    50563,
+                    268511
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2943465,
+        "subscription_id": 145128,
+        "name": "Sonder Baltimore Place",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 23191,
+                "name": "AC Hotel Atlanta Downtown",
+                "stars": 3
+            },
+            {
+                "id": 2020929,
+                "name": "SpringHill Suites by Marriott Atlanta Downtown",
+                "stars": 3
+            },
+            {
+                "id": 1748364,
+                "name": "Staybridge Suites Atlanta - Midtown, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 3370164,
+                "name": "Courtyard by Marriott Atlanta Midtown",
+                "stars": 3
+            },
+            {
+                "id": 296308,
+                "name": "Twelve Downtown, Autograph Collection",
+                "stars": 4
+            },
+            {
+                "id": 1489989,
+                "name": "Hotel Indigo Atlanta Downtown, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2027872,
+                "name": "Hyatt Place Atlanta Centennial Park",
+                "stars": 3
+            },
+            {
+                "id": 265194,
+                "name": "Residence Inn by Marriott Atlanta Midtown/Georgia Tech",
+                "stars": 3
+            },
+            {
+                "id": 3346369,
+                "name": "Wylie Hotel",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    2020929,
+                    1748364,
+                    23191,
+                    2027872,
+                    265194,
+                    3370164
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    2020929,
+                    1748364,
+                    23191,
+                    2027872,
+                    265194,
+                    3370164
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    23191,
+                    3370164,
+                    296308,
+                    1489989,
+                    3346369
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3168133,
+        "subscription_id": 145133,
+        "name": "Sonder Battery Park",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 183566,
+                "name": "World Center Hotel",
+                "stars": 4
+            },
+            {
+                "id": 59038,
+                "name": "Gild Hall - A Thompson Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2021317,
+                "name": "AC Hotel by Marriott New York Downtown",
+                "stars": 4
+            },
+            {
+                "id": 617917,
+                "name": "Aloft Manhattan Downtown - Financial District",
+                "stars": 4
+            },
+            {
+                "id": 270248,
+                "name": "Hyatt Centric Wall Street New York",
+                "stars": 4
+            },
+            {
+                "id": 266822,
+                "name": "DoubleTree by Hilton New York Downtown",
+                "stars": 4
+            },
+            {
+                "id": 26976,
+                "name": "Millennium Downtown New York",
+                "stars": 4
+            },
+            {
+                "id": 2017066,
+                "name": "Moxy NYC Downtown",
+                "stars": 4
+            },
+            {
+                "id": 1507505,
+                "name": "Mint House at 70 Pine",
+                "stars": 4
+            },
+            {
+                "id": 183564,
+                "name": "Club Quarters Hotel World Trade Center, New York",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    183566,
+                    59038,
+                    2021317,
+                    617917,
+                    270248,
+                    266822,
+                    26976,
+                    2017066,
+                    1507505,
+                    183564
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    183566,
+                    59038,
+                    2021317,
+                    617917,
+                    270248,
+                    266822,
+                    26976,
+                    2017066,
+                    1507505,
+                    183564
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 260756,
+        "subscription_id": 145149,
+        "name": "Sonder Beverly Terrace",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 78344,
+                "name": "Petit Ermitage",
+                "stars": 4
+            },
+            {
+                "id": 356610,
+                "name": "Ambrose Hotel",
+                "stars": 4
+            },
+            {
+                "id": 56308,
+                "name": "Elan Hotel",
+                "stars": 3
+            },
+            {
+                "id": 182508,
+                "name": "Holiday Inn Express West Los Angeles, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 24350,
+                "name": "Gateway Hotel Santa Monica",
+                "stars": 3
+            },
+            {
+                "id": 56632,
+                "name": "Montrose at Beverly Hills",
+                "stars": 4
+            },
+            {
+                "id": 56467,
+                "name": "Sonder The Crescent",
+                "stars": 4
+            },
+            {
+                "id": 56474,
+                "name": "Le Parc Suite Hotel",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    78344,
+                    56308,
+                    56632,
+                    56467,
+                    56474
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    78344,
+                    56308,
+                    56632,
+                    56467,
+                    56474
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    356610,
+                    182508,
+                    24350
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2853909,
+        "subscription_id": 145123,
+        "name": "Sonder Callisto",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 181348,
+                "name": "Hampton Inn Alexandria",
+                "stars": 3
+            },
+            {
+                "id": 265415,
+                "name": "Courtyard by Marriott Washington Capitol Hill/Navy Yard",
+                "stars": 3
+            },
+            {
+                "id": 41792,
+                "name": "Hilton Alexandria Old Town",
+                "stars": 4
+            },
+            {
+                "id": 1932723,
+                "name": "Residence Inn Washington Capitol Hill/Navy Yard",
+                "stars": 3
+            },
+            {
+                "id": 432161,
+                "name": "The Alexandrian Old Town Alexandria, Autograph Collection",
+                "stars": 4
+            },
+            {
+                "id": 1765736,
+                "name": "Homewood Suites by Hilton Washington DC Capitol-Navy Yard",
+                "stars": 3
+            },
+            {
+                "id": 291587,
+                "name": "Sheraton Suites Old Town Alexandria",
+                "stars": 3
+            },
+            {
+                "id": 1489396,
+                "name": "Hampton Inn & Suites Washington, D.C. - Navy Yard",
+                "stars": 3
+            },
+            {
+                "id": 2027522,
+                "name": "Thompson Washington D.C.",
+                "stars": 4
+            },
+            {
+                "id": 3050271,
+                "name": "Kasa Alexandria Potomac",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    265415,
+                    1932723,
+                    1765736,
+                    1489396,
+                    2027522
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    265415,
+                    1932723,
+                    1765736,
+                    1489396,
+                    2027522
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    181348,
+                    41792,
+                    432161,
+                    291587,
+                    3050271
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2032504,
+        "subscription_id": 145154,
+        "name": "Sonder Casa Luz",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 90560,
+                "name": "Hotel Jazz",
+                "stars": 3
+            },
+            {
+                "id": 91759,
+                "name": "Hotel Pulitzer Barcelona",
+                "stars": 4
+            },
+            {
+                "id": 90372,
+                "name": "Boutique Hotel H10 Catalunya Plaza",
+                "stars": 3
+            },
+            {
+                "id": 1106549,
+                "name": "H10 Metropolitan 4* Sup",
+                "stars": 4
+            },
+            {
+                "id": 91021,
+                "name": "Hotel Midmost by Majestic Hotel Group",
+                "stars": 4
+            },
+            {
+                "id": 401570,
+                "name": "Room Mate Pau",
+                "stars": 3
+            },
+            {
+                "id": 1466208,
+                "name": "H10 Cubik 4* Sup",
+                "stars": 4
+            },
+            {
+                "id": 1743607,
+                "name": "Room Mate Anna",
+                "stars": 4
+            },
+            {
+                "id": 541614,
+                "name": "H10 Urquinaona Plaza",
+                "stars": 4
+            },
+            {
+                "id": 91587,
+                "name": "Hotel Granvia",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    90560,
+                    90372,
+                    401570,
+                    1743607,
+                    541614,
+                    91759,
+                    1106549,
+                    91021,
+                    91587,
+                    1466208
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    90560,
+                    90372,
+                    401570,
+                    1743607,
+                    541614,
+                    91759,
+                    1106549,
+                    91021,
+                    91587,
+                    1466208
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    91759,
+                    1106549,
+                    91021,
+                    1466208
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 46601,
+        "subscription_id": 147116,
+        "name": "Sonder Chambers",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1764983,
+                "name": "Carnegie Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2029099,
+                "name": "Renaissance New York Chelsea Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1864129,
+                "name": "The James New York - NoMad",
+                "stars": 4
+            },
+            {
+                "id": 2016128,
+                "name": "Concorde Hotel New York",
+                "stars": 4
+            },
+            {
+                "id": 55890,
+                "name": "New York Hilton Midtown",
+                "stars": 4
+            },
+            {
+                "id": 247908,
+                "name": "Royalton Park Avenue",
+                "stars": 4
+            },
+            {
+                "id": 59476,
+                "name": "NH Collection New York Madison Avenue",
+                "stars": 4
+            },
+            {
+                "id": 187807,
+                "name": "Hilton Club West 57th Street New York",
+                "stars": 4
+            },
+            {
+                "id": 55876,
+                "name": "Park South Hotel, part of JdV by Hyatt",
+                "stars": 4
+            },
+            {
+                "id": 57473,
+                "name": "M Social Hotel Times Square New York",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1764983,
+                    2016128,
+                    55890,
+                    187807,
+                    57473
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1764983,
+                    2016128,
+                    55890,
+                    187807,
+                    57473
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    2029099,
+                    1864129,
+                    247908,
+                    59476,
+                    55876
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 30284,
+        "subscription_id": 145119,
+        "name": "Sonder Chelsea Green",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 220554,
+                "name": "Sydney House Chelsea",
+                "stars": 4
+            },
+            {
+                "id": 254905,
+                "name": "The Pilgrm",
+                "stars": 4
+            },
+            {
+                "id": 116953,
+                "name": "The Beaufort",
+                "stars": 4
+            },
+            {
+                "id": 1466251,
+                "name": "Mercure London Hyde Park Hotel",
+                "stars": 4
+            },
+            {
+                "id": 37736,
+                "name": "Strathmore Hotel",
+                "stars": 4
+            },
+            {
+                "id": 200656,
+                "name": "Park Grand Paddington Court",
+                "stars": 4
+            },
+            {
+                "id": 37526,
+                "name": "Cheval Harrington Court at South Kensington",
+                "stars": 4
+            },
+            {
+                "id": 123049,
+                "name": "Sloane Square Hotel",
+                "stars": 4
+            },
+            {
+                "id": 231316,
+                "name": "Doubletree By Hilton London Kensington",
+                "stars": 4
+            },
+            {
+                "id": 116962,
+                "name": "Meliá London Kensington Member of Meliá Collection",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    220554,
+                    116953,
+                    37736,
+                    37526,
+                    123049,
+                    231316,
+                    116962
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    220554,
+                    116953,
+                    37736,
+                    37526,
+                    123049,
+                    231316,
+                    116962
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    254905,
+                    1466251,
+                    200656
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3408048,
+        "subscription_id": 157919,
+        "name": "Sonder Downtown Towers",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1014160,
+                "name": "Carlton Downtown Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1466247,
+                "name": "Pullman Dubai Downtown",
+                "stars": 5
+            },
+            {
+                "id": 240588,
+                "name": "Grand Stay Hotel Dubai",
+                "stars": 4
+            },
+            {
+                "id": 1911288,
+                "name": "DoubleTree by Hilton Dubai - Business Bay",
+                "stars": 4
+            },
+            {
+                "id": 67254,
+                "name": "Staybridge Suites Dubai Financial Centre, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2029550,
+                "name": "ME Dubai by Meliá",
+                "stars": 5
+            },
+            {
+                "id": 67235,
+                "name": "Towers Rotana - Dubai",
+                "stars": 4
+            },
+            {
+                "id": 1911901,
+                "name": "The St Regis Downtown, Dubai",
+                "stars": 5
+            },
+            {
+                "id": 1856432,
+                "name": "Dream Inn Apartments - 29 Boulevard",
+                "stars": 4
+            },
+            {
+                "id": 2022513,
+                "name": "Grand Millennium Business Bay",
+                "stars": 5
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1014160,
+                    240588,
+                    67254,
+                    67235
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1014160,
+                    240588,
+                    67254,
+                    67235
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1466247,
+                    1911288,
+                    2029550,
+                    1911901,
+                    1856432,
+                    2022513
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "hotelsdotcom",
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "hotelsdotcom",
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3136799,
+        "subscription_id": 145130,
+        "name": "Sonder Ellis Square",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 59059,
+                "name": "Hotel Indigo Savannah Historic District, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 44359,
+                "name": "The DeSoto",
+                "stars": 4
+            },
+            {
+                "id": 793397,
+                "name": "The Cotton Sail Hotel Savannah - Tapestry Collection by Hilton",
+                "stars": 4
+            },
+            {
+                "id": 268229,
+                "name": "The Bohemian Hotel Savannah Riverfront, Autograph Collection",
+                "stars": 4
+            },
+            {
+                "id": 522321,
+                "name": "Hyatt Regency Savannah",
+                "stars": 4
+            },
+            {
+                "id": 625946,
+                "name": "Embassy Suites Savannah Historic District",
+                "stars": 4
+            },
+            {
+                "id": 266163,
+                "name": "Courtyard Savannah Downtown/Historic District",
+                "stars": 3
+            },
+            {
+                "id": 49238,
+                "name": "DoubleTree by Hilton Historic Savannah",
+                "stars": 3
+            },
+            {
+                "id": 2022732,
+                "name": "Aloft Savannah Downtown Historic District",
+                "stars": 3
+            },
+            {
+                "id": 266164,
+                "name": "Residence Inn Savannah Downtown Historic District",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    59059,
+                    44359,
+                    793397,
+                    268229,
+                    522321,
+                    625946,
+                    266163,
+                    49238,
+                    2022732,
+                    266164
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    59059,
+                    44359,
+                    793397,
+                    268229,
+                    522321,
+                    625946,
+                    266163,
+                    49238,
+                    2022732,
+                    266164
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    59059,
+                    44359
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3227206,
+        "subscription_id": 145127,
+        "name": "Sonder Gabriel Richard",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 79551,
+                "name": "Rivertown Inn & Suites Downtown Detroit",
+                "stars": 2
+            },
+            {
+                "id": 1667697,
+                "name": "Aloft Detroit at The David Whitney",
+                "stars": 4
+            },
+            {
+                "id": 76883,
+                "name": "Comfort Inn Downtown Detroit",
+                "stars": 2
+            },
+            {
+                "id": 263438,
+                "name": "Courtyard by Marriott Detroit Downtown",
+                "stars": 3
+            },
+            {
+                "id": 263439,
+                "name": "Detroit Marriott at the Renaissance Center",
+                "stars": 3
+            },
+            {
+                "id": 261534,
+                "name": "DoubleTree Suites by Hilton Detroit Downtown - Fort Shelby",
+                "stars": 3
+            },
+            {
+                "id": 2032080,
+                "name": "Element Detroit at the Metropolitan",
+                "stars": 3
+            },
+            {
+                "id": 182810,
+                "name": "Hotel Indigo Detroit Downtown, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 78352,
+                "name": "The Westin Book Cadillac Detroit",
+                "stars": 4
+            },
+            {
+                "id": 2030157,
+                "name": "Mint House Detroit - Times Square",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1667697,
+                    263438,
+                    263439,
+                    261534,
+                    2032080,
+                    182810,
+                    78352,
+                    2030157
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1667697,
+                    263438,
+                    263439,
+                    261534,
+                    2032080,
+                    182810,
+                    78352,
+                    2030157
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    79551,
+                    76883
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2859576,
+        "subscription_id": 145137,
+        "name": "Sonder Hayes Valley",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 23176,
+                "name": "Hotel Carlton, a Joie de Vivre Hotel",
+                "stars": 4
+            },
+            {
+                "id": 181943,
+                "name": "BEI San Francisco, Trademark Collection by Wyndham",
+                "stars": 3
+            },
+            {
+                "id": 56337,
+                "name": "Hotel Fusion, a C-Two Hotel",
+                "stars": 3
+            },
+            {
+                "id": 249390,
+                "name": "Best Western Red Coach Inn",
+                "stars": 3
+            },
+            {
+                "id": 57641,
+                "name": "Cova Hotel",
+                "stars": 3
+            },
+            {
+                "id": 183281,
+                "name": "Phoenix Hotel",
+                "stars": 3
+            },
+            {
+                "id": 55856,
+                "name": "Travelodge by Wyndham San Francisco Central",
+                "stars": 2
+            },
+            {
+                "id": 56959,
+                "name": "Hilton Parc 55 San Francisco Union Square",
+                "stars": 4
+            },
+            {
+                "id": 55953,
+                "name": "Herbert Hotel",
+                "stars": 2
+            },
+            {
+                "id": 56986,
+                "name": "Kimpton Buchanan Hotel, an IHG Hotel",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    181943,
+                    249390,
+                    57641,
+                    55856,
+                    56986
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    181943,
+                    249390,
+                    57641,
+                    55856,
+                    56986
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    23176,
+                    56337,
+                    183281,
+                    56959,
+                    55953
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3293701,
+        "subscription_id": 145155,
+        "name": "Sonder Jewelers Row",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 45479,
+                "name": "Staypineapple, An Iconic Hotel, The Loop",
+                "stars": 4
+            },
+            {
+                "id": 262456,
+                "name": "Chicago Marriott Downtown Magnificent Mile",
+                "stars": 4
+            },
+            {
+                "id": 56368,
+                "name": "Silversmith Hotel Chicago Downtown",
+                "stars": 4
+            },
+            {
+                "id": 265310,
+                "name": "Courtyard Chicago Downtown/Magnificent Mile",
+                "stars": 4
+            },
+            {
+                "id": 29728,
+                "name": "Hilton Chicago Magnificent Mile Suites",
+                "stars": 4
+            },
+            {
+                "id": 1334658,
+                "name": "Chicago Athletic Association, part of Hyatt",
+                "stars": 4
+            },
+            {
+                "id": 28884,
+                "name": "Hampton Inn Majestic Chicago Theatre District",
+                "stars": 3
+            },
+            {
+                "id": 1720074,
+                "name": "Hyatt Place Chicago River North",
+                "stars": 3
+            },
+            {
+                "id": 1250112,
+                "name": "Virgin Hotels Chicago",
+                "stars": 4
+            },
+            {
+                "id": 2023324,
+                "name": "Found Hotel Chicago River North",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    45479,
+                    56368,
+                    1334658,
+                    28884,
+                    1250112
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    45479,
+                    56368,
+                    1334658,
+                    28884,
+                    1250112
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    262456,
+                    265310,
+                    29728,
+                    1720074,
+                    2023324
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2841338,
+        "subscription_id": 145148,
+        "name": "Sonder l The Arts Council",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 112646,
+                "name": "The Piccadilly London West End",
+                "stars": 5
+            },
+            {
+                "id": 307942,
+                "name": "St. Ermin's Hotel, Autograph Collection",
+                "stars": 4
+            },
+            {
+                "id": 124268,
+                "name": "St. James' Court, A Taj Hotel, London",
+                "stars": 4
+            },
+            {
+                "id": 1099763,
+                "name": "The Hoxton, Holborn",
+                "stars": 4
+            },
+            {
+                "id": 117536,
+                "name": "The Rathbone Hotel, Fitzrovia",
+                "stars": 4
+            },
+            {
+                "id": 217898,
+                "name": "The Westminster London, Curio Collection by Hilton",
+                "stars": 4
+            },
+            {
+                "id": 121590,
+                "name": "Radisson Blu Edwardian Mercer Street Hotel, London",
+                "stars": 4
+            },
+            {
+                "id": 217533,
+                "name": "The Sanctuary House Hotel",
+                "stars": 3
+            },
+            {
+                "id": 2026078,
+                "name": "The Guardsman - Preferred Hotels and Resorts",
+                "stars": 5
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    307942,
+                    124268,
+                    217898,
+                    217533,
+                    2026078
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    307942,
+                    124268,
+                    217898,
+                    217533,
+                    2026078
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    112646,
+                    1099763,
+                    117536,
+                    121590
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 342870,
+        "subscription_id": 151053,
+        "name": "Sonder L'Edmond Parc Monceau",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 50602,
+                "name": "Maison Malesherbes",
+                "stars": 4
+            },
+            {
+                "id": 3191140,
+                "name": "Paris j'Adore Hotel & Spa",
+                "stars": 5
+            },
+            {
+                "id": 50495,
+                "name": "B Montmartre",
+                "stars": 4
+            },
+            {
+                "id": 54889,
+                "name": "Hotel du Collectionneur Arc de Triomphe",
+                "stars": 5
+            },
+            {
+                "id": 221064,
+                "name": "Best Western Premier Hotel Littéraire Le Swann",
+                "stars": 4
+            },
+            {
+                "id": 46205,
+                "name": "Ampère",
+                "stars": 4
+            },
+            {
+                "id": 50563,
+                "name": "PLEY Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2787922,
+                "name": "Les cles du 27 Paris",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    50602,
+                    3191140,
+                    50495,
+                    54889,
+                    221064,
+                    46205,
+                    50563,
+                    2787922
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    50602,
+                    3191140,
+                    50495,
+                    54889,
+                    221064,
+                    46205,
+                    50563,
+                    2787922
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3476468,
+        "subscription_id": 151054,
+        "name": "Sonder Lüm",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 171874,
+                "name": "Motel 6-Inglewood, CA",
+                "stars": 2
+            },
+            {
+                "id": 185018,
+                "name": "Holiday Inn Express Newport Beach, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 57794,
+                "name": "Super 8 by Wyndham Inglewood/LAX/LA Airport",
+                "stars": 2
+            },
+            {
+                "id": 1915821,
+                "name": "Newport Channel Inn",
+                "stars": 2
+            },
+            {
+                "id": 55933,
+                "name": "Los Angeles Adventurers All Suite Hotel",
+                "stars": 2
+            },
+            {
+                "id": 319624,
+                "name": "The Waterfront Beach Resort, A Hilton Hotel",
+                "stars": 4
+            },
+            {
+                "id": 173743,
+                "name": "Newport Beach Hotel",
+                "stars": 3
+            },
+            {
+                "id": 362369,
+                "name": "Hollywood Inn Express LAX",
+                "stars": 2
+            },
+            {
+                "id": 58966,
+                "name": "Royal Century Hotel at LAX",
+                "stars": 2
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    171874,
+                    57794,
+                    55933,
+                    362369,
+                    58966
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    171874,
+                    57794,
+                    55933,
+                    362369,
+                    58966
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    185018,
+                    1915821,
+                    319624,
+                    173743
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3260741,
+        "subscription_id": 145144,
+        "name": "Sonder Malasaña",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 280253,
+                "name": "Ibis Madrid Centro",
+                "stars": 2
+            },
+            {
+                "id": 735214,
+                "name": "L&H Gran Vía Selection",
+                "stars": 3
+            },
+            {
+                "id": 2862668,
+                "name": "limehome Madrid Calle de la Madera",
+                "stars": 3
+            },
+            {
+                "id": 38403,
+                "name": "Petit Palace Santa Bárbara",
+                "stars": 4
+            },
+            {
+                "id": 468711,
+                "name": "One Shot Luchana 22",
+                "stars": 4
+            },
+            {
+                "id": 2016257,
+                "name": "One Shot Fortuny 07",
+                "stars": 4
+            },
+            {
+                "id": 3422968,
+                "name": "Bob W Chueca",
+                "stars": 3
+            },
+            {
+                "id": 242484,
+                "name": "Madrid Central Suites",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    280253,
+                    2862668,
+                    38403,
+                    735214,
+                    468711,
+                    2016257,
+                    3422968,
+                    242484
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    280253,
+                    2862668,
+                    38403,
+                    735214,
+                    468711,
+                    2016257,
+                    3422968,
+                    242484
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    280253,
+                    735214
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2932487,
+        "subscription_id": 145126,
+        "name": "Sonder Mountjoy Square",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 40337,
+                "name": "Maldron Hotel Parnell Square",
+                "stars": 4
+            },
+            {
+                "id": 2025664,
+                "name": "Number 31",
+                "stars": 4
+            },
+            {
+                "id": 1913264,
+                "name": "Hotel 7",
+                "stars": 4
+            },
+            {
+                "id": 2018322,
+                "name": "Clayton Hotel Charlemont",
+                "stars": 4
+            },
+            {
+                "id": 41324,
+                "name": "The Davenport",
+                "stars": 4
+            },
+            {
+                "id": 229157,
+                "name": "Jurys Inn Dublin Christchurch",
+                "stars": 4
+            },
+            {
+                "id": 40410,
+                "name": "Staycity Aparthotels, Dublin, Christchurch",
+                "stars": 3
+            },
+            {
+                "id": 40761,
+                "name": "Staycity Aparthotels Saint Augustine Street",
+                "stars": 3
+            },
+            {
+                "id": 2021918,
+                "name": "Staycity Aparthotels Dublin Castle",
+                "stars": 4
+            },
+            {
+                "id": 3124464,
+                "name": "Zanzibar Locke",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    40337,
+                    1913264,
+                    229157,
+                    40410,
+                    40761,
+                    2021918,
+                    3124464
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    40337,
+                    1913264,
+                    229157,
+                    40410,
+                    40761,
+                    2021918,
+                    3124464
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    2025664,
+                    2018322,
+                    41324
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3034976,
+        "subscription_id": 145145,
+        "name": "Sonder Osage",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 2021495,
+                "name": "Hilton Garden Inn Denver Union Station, Co",
+                "stars": 4
+            },
+            {
+                "id": 2025673,
+                "name": "Kasa Denver Union Station",
+                "stars": 4
+            },
+            {
+                "id": 2031067,
+                "name": "Mint House Denver - LoDo",
+                "stars": 4
+            },
+            {
+                "id": 1046169,
+                "name": "The Crawford Hotel at Union Station",
+                "stars": 4
+            },
+            {
+                "id": 1914217,
+                "name": "The Maven at Dairy Block",
+                "stars": 4
+            },
+            {
+                "id": 1816908,
+                "name": "Fairfield by Marriott Denver Downtown",
+                "stars": 3
+            },
+            {
+                "id": 1720078,
+                "name": "Hyatt Place Denver Downtown",
+                "stars": 3
+            },
+            {
+                "id": 3176219,
+                "name": "Ramada by Wyndham Denver Midtown",
+                "stars": null
+            },
+            {
+                "id": 42479,
+                "name": "Hampton Inn & Suites Denver-Speer Boulevard",
+                "stars": 3
+            },
+            {
+                "id": 42650,
+                "name": "Hampton Inn & Suites Denver-Downtown",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    2021495,
+                    2025673,
+                    2031067,
+                    1046169,
+                    1914217,
+                    1816908,
+                    1720078,
+                    3176219
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    2021495,
+                    2025673,
+                    2031067,
+                    1046169,
+                    1914217,
+                    1816908,
+                    1720078,
+                    3176219
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    2021495,
+                    2025673,
+                    2031067,
+                    1046169,
+                    1914217,
+                    1816908,
+                    1720078,
+                    3176219,
+                    42479,
+                    42650
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3339624,
+        "subscription_id": 145156,
+        "name": "Sonder Park House",
+        "stars": null,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 10174,
+                "name": "Catalonia Vondel Amsterdam",
+                "stars": 4
+            },
+            {
+                "id": 591806,
+                "name": "art'otel amsterdam, part of Radisson Hotel Group",
+                "stars": 4
+            },
+            {
+                "id": 10274,
+                "name": "Park Centraal Amsterdam",
+                "stars": 4
+            },
+            {
+                "id": 10282,
+                "name": "De L’Europe Amsterdam – The Leading Hotels of the World",
+                "stars": 5
+            },
+            {
+                "id": 10082,
+                "name": "Jan Luyken Hotel Amsterdam",
+                "stars": 4
+            },
+            {
+                "id": 16356,
+                "name": "Amsterdam Marriott Hotel",
+                "stars": 5
+            },
+            {
+                "id": 2021364,
+                "name": "Hotel van de Vijsel",
+                "stars": 4
+            },
+            {
+                "id": 254187,
+                "name": "Conscious Hotel Vondelpark",
+                "stars": 3
+            },
+            {
+                "id": 11153,
+                "name": "Max Brown Hotel Museum Square",
+                "stars": 3
+            },
+            {
+                "id": 11134,
+                "name": "The College Hotel",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    10174,
+                    10274,
+                    10082,
+                    16356,
+                    2021364,
+                    254187,
+                    11153,
+                    11134
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    10174,
+                    10274,
+                    10082,
+                    16356,
+                    2021364,
+                    254187,
+                    11153,
+                    11134
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    591806,
+                    10282
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2750775,
+        "subscription_id": 145135,
+        "name": "Sonder Piazza San Pietro",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 218180,
+                "name": "Starhotels Michelangelo Rome",
+                "stars": 4
+            },
+            {
+                "id": 1015718,
+                "name": "Fragrance Hotel St. Peter",
+                "stars": 3
+            },
+            {
+                "id": 1805392,
+                "name": "Hotel Paolo II",
+                "stars": 3
+            },
+            {
+                "id": 613026,
+                "name": "Hotel Il Cantico St. Peter",
+                "stars": 3
+            },
+            {
+                "id": 2853417,
+                "name": "Sonder at Castel Sant'angelo",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    218180,
+                    1015718,
+                    1805392,
+                    613026,
+                    2853417
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    218180,
+                    1015718,
+                    1805392,
+                    613026,
+                    2853417
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    218180,
+                    1015718
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3160309,
+        "subscription_id": 145131,
+        "name": "Sonder Royal Garden Apartments",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1016532,
+                "name": "ibis Styles Edinburgh St Andrew Square",
+                "stars": 3
+            },
+            {
+                "id": 1864052,
+                "name": "Eden Locke",
+                "stars": 4
+            },
+            {
+                "id": 218219,
+                "name": "The Scotsman Hotel",
+                "stars": 4
+            },
+            {
+                "id": 543029,
+                "name": "Cheval Old Town Chambers",
+                "stars": 5
+            },
+            {
+                "id": 116047,
+                "name": "The Inn on the Mile",
+                "stars": 4
+            },
+            {
+                "id": 362806,
+                "name": "The Glasshouse, Autograph Collection",
+                "stars": 5
+            },
+            {
+                "id": 2020959,
+                "name": "Cheval The Edinburgh Grand",
+                "stars": 5
+            },
+            {
+                "id": 3466378,
+                "name": "No1 Apartments Edinburgh - New Town",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1016532,
+                    1864052,
+                    218219,
+                    543029,
+                    116047,
+                    362806,
+                    2020959,
+                    3466378
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1016532,
+                    1864052,
+                    218219,
+                    543029,
+                    116047,
+                    362806,
+                    2020959,
+                    3466378
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1016532
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 328427,
+        "subscription_id": 158308,
+        "name": "Sonder Solarena",
+        "stars": 3,
+        "brand_code": "05598",
+        "competitors": [
+            {
+                "id": 185018,
+                "name": "Holiday Inn Express Newport Beach, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 252688,
+                "name": "Little Inn By The Bay Newport Beach Hotel",
+                "stars": 3
+            },
+            {
+                "id": 373526,
+                "name": "Bay Shores Peninsula Hotel",
+                "stars": 3
+            },
+            {
+                "id": 348353,
+                "name": "Balboa Inn, On The Beach At Newport",
+                "stars": 3
+            },
+            {
+                "id": 173743,
+                "name": "Newport Beach Hotel",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    185018,
+                    252688,
+                    373526,
+                    348353,
+                    173743
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    185018,
+                    252688,
+                    373526,
+                    348353,
+                    173743
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    185018,
+                    252688
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 1995638,
+        "subscription_id": 145136,
+        "name": "Sonder The Circ",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 42766,
+                "name": "Embassy Suites by Hilton Fort Lauderdale - 17th Street",
+                "stars": 3
+            },
+            {
+                "id": 247729,
+                "name": "Best Western Plus Hollywood/Aventura",
+                "stars": 3
+            },
+            {
+                "id": 185027,
+                "name": "DoubleTree Resort Hollywood Beach",
+                "stars": 4
+            },
+            {
+                "id": 188419,
+                "name": "Crowne Plaza Hotel & Resorts Fort Lauderdale Airport/ Cruise, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 242429,
+                "name": "Hyatt Place Fort Lauderdale Airport/Cruise Port",
+                "stars": 3
+            },
+            {
+                "id": 265319,
+                "name": "Renaissance Fort Lauderdale Cruise Port Hotel",
+                "stars": 4
+            },
+            {
+                "id": 42510,
+                "name": "Hilton Fort Lauderdale Beach Resort",
+                "stars": 4
+            },
+            {
+                "id": 56602,
+                "name": "Seminole Hard Rock Hotel & Casino Hollywood",
+                "stars": 4
+            },
+            {
+                "id": 76855,
+                "name": "The Diplomat Beach Resort Hollywood, Curio Collection by Hilton",
+                "stars": 5
+            },
+            {
+                "id": 180975,
+                "name": "Courtyard by Marriott Fort Lauderdale Beach",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    247729,
+                    185027,
+                    242429,
+                    56602,
+                    76855
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    247729,
+                    185027,
+                    242429,
+                    56602,
+                    76855
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    42766,
+                    188419,
+                    265319,
+                    42510,
+                    180975
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2863015,
+        "subscription_id": 147238,
+        "name": "Sonder The Essex",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 265859,
+                "name": "Fairfield Inn & Suites Denver Cherry Creek",
+                "stars": 3
+            },
+            {
+                "id": 522759,
+                "name": "Grand Hyatt Denver",
+                "stars": 4
+            },
+            {
+                "id": 190603,
+                "name": "Courtyard by Marriott Denver Cherry Creek",
+                "stars": 3
+            },
+            {
+                "id": 1914396,
+                "name": "Hilton Denver City Center",
+                "stars": 3
+            },
+            {
+                "id": 49134,
+                "name": "Hampton Inn & Suites Denver-Cherry Creek",
+                "stars": 3
+            },
+            {
+                "id": 489297,
+                "name": "Holiday Inn Express Denver Downtown, an IHG Hotel",
+                "stars": 3
+            },
+            {
+                "id": 257180,
+                "name": "Sheraton Denver Downtown Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1265052,
+                "name": "Hyatt Place Denver Cherry Creek",
+                "stars": 3
+            },
+            {
+                "id": 56622,
+                "name": "Warwick Denver",
+                "stars": 4
+            },
+            {
+                "id": 42483,
+                "name": "Hilton Garden Inn Denver Downtown",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    522759,
+                    1914396,
+                    489297,
+                    257180,
+                    56622,
+                    42483
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    522759,
+                    1914396,
+                    489297,
+                    257180,
+                    56622,
+                    42483
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    265859,
+                    190603,
+                    49134,
+                    1265052
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2930090,
+        "subscription_id": 145151,
+        "name": "Sonder The Hogg Palace",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 43704,
+                "name": "C. Baldwin, Curio Collection by Hilton",
+                "stars": 5
+            },
+            {
+                "id": 263455,
+                "name": "Courtyard Houston Downtown Convention Center",
+                "stars": 3
+            },
+            {
+                "id": 263458,
+                "name": "Residence Inn Houston Downtown/Convention Center",
+                "stars": 3
+            },
+            {
+                "id": 1177764,
+                "name": "SpringHill Suites by Marriott Houston Downtown/Convention Center",
+                "stars": 3
+            },
+            {
+                "id": 1667699,
+                "name": "Aloft Houston Downtown",
+                "stars": 4
+            },
+            {
+                "id": 2023998,
+                "name": "Cambria Hotel Houston Downtown Convention Center",
+                "stars": 4
+            },
+            {
+                "id": 56060,
+                "name": "Club Quarters Hotel Downton, Houston",
+                "stars": 4
+            },
+            {
+                "id": 267828,
+                "name": "Embassy Suites Houston - Downtown",
+                "stars": 4
+            },
+            {
+                "id": 1512889,
+                "name": "Homewood Suites by Hilton Houston Downtown",
+                "stars": 3
+            },
+            {
+                "id": 3007017,
+                "name": "Hyatt Place Houston Downtown",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    43704,
+                    263455,
+                    263458,
+                    1177764,
+                    1667699,
+                    2023998,
+                    56060,
+                    267828,
+                    1512889,
+                    3007017
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    43704,
+                    263455,
+                    263458,
+                    1177764,
+                    1667699,
+                    2023998,
+                    56060,
+                    267828,
+                    1512889,
+                    3007017
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3218482,
+        "subscription_id": 145160,
+        "name": "Sonder The Saddlery",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 2003359,
+                "name": "Fairlane Hotel Nashville, An Original By Oliver Hotels",
+                "stars": 4
+            },
+            {
+                "id": 2007164,
+                "name": "Noelle, Nashville, a Tribute Portfolio Hotel",
+                "stars": 4
+            },
+            {
+                "id": 2021031,
+                "name": "Dream Nashville",
+                "stars": 4
+            },
+            {
+                "id": 2028406,
+                "name": "Drury Plaza Hotel Nashville Downtown",
+                "stars": 3
+            },
+            {
+                "id": 1897697,
+                "name": "21c Museum Hotel Nashville",
+                "stars": 4
+            },
+            {
+                "id": 180750,
+                "name": "Comfort Inn Downtown Nashville/Vanderbilt",
+                "stars": 3
+            },
+            {
+                "id": 42254,
+                "name": "DoubleTree by Hilton Hotel Nashville Downtown",
+                "stars": 4
+            },
+            {
+                "id": 42225,
+                "name": "Hampton Inn Nashville / Vanderbilt",
+                "stars": 3
+            },
+            {
+                "id": 259572,
+                "name": "Hilton Garden Inn Nashville Vanderbilt",
+                "stars": 3
+            },
+            {
+                "id": 182454,
+                "name": "Hotel Indigo Nashville, an IHG Hotel",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    2003359,
+                    2007164,
+                    2021031,
+                    2028406,
+                    1897697,
+                    180750,
+                    42254,
+                    42225,
+                    259572,
+                    182454
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    2003359,
+                    2007164,
+                    2021031,
+                    2028406,
+                    1897697,
+                    180750,
+                    42254,
+                    42225,
+                    259572,
+                    182454
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    2003359,
+                    2007164
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2960206,
+        "subscription_id": 145142,
+        "name": "Sonder The Slate",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 185404,
+                "name": "Hilton Garden Inn Toronto Downtown",
+                "stars": 3
+            },
+            {
+                "id": 2002810,
+                "name": "Hotel X Toronto by Library Hotel Collection",
+                "stars": 5
+            },
+            {
+                "id": 177267,
+                "name": "1 Hotel Toronto",
+                "stars": 5
+            },
+            {
+                "id": 185403,
+                "name": "Hyatt Regency Toronto",
+                "stars": 4
+            },
+            {
+                "id": 76449,
+                "name": "The Drake Hotel",
+                "stars": 3
+            },
+            {
+                "id": 76510,
+                "name": "Residence Inn by Marriott Toronto Downtown / Entertainment District",
+                "stars": 4
+            },
+            {
+                "id": 2799660,
+                "name": "The Annex Hotel",
+                "stars": null
+            },
+            {
+                "id": 3373134,
+                "name": "Ode",
+                "stars": null
+            },
+            {
+                "id": 1997099,
+                "name": "The Broadview Hotel",
+                "stars": 4
+            },
+            {
+                "id": 79905,
+                "name": "Courtyard by Marriott Toronto Downtown",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    185404,
+                    185403,
+                    76510,
+                    2799660,
+                    1997099,
+                    79905
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    185404,
+                    185403,
+                    76510,
+                    2799660,
+                    1997099,
+                    79905
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    2002810,
+                    177267,
+                    76449,
+                    3373134
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 2752608,
+        "subscription_id": 145146,
+        "name": "Sonder The State",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1798041,
+                "name": "Sonder The Marin",
+                "stars": 3
+            },
+            {
+                "id": 2024806,
+                "name": "Carte Hotel San Diego Downtown, Curio Collection By Hilton",
+                "stars": 4
+            },
+            {
+                "id": 58432,
+                "name": "Hotel Republic San Diego, Autograph Collection",
+                "stars": 4
+            },
+            {
+                "id": 3134884,
+                "name": "Sonder The Baker",
+                "stars": 3
+            },
+            {
+                "id": 56504,
+                "name": "The Guild Hotel, San Diego, a Tribute Portfolio Hotel",
+                "stars": 4
+            },
+            {
+                "id": 403188,
+                "name": "Horton Grand Hotel",
+                "stars": 4
+            },
+            {
+                "id": 182357,
+                "name": "Hotel Indigo San Diego - Gaslamp Quarter, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 188049,
+                "name": "The Westin San Diego Downtown",
+                "stars": 4
+            },
+            {
+                "id": 22464,
+                "name": "Gaslamp Plaza Suites",
+                "stars": 4
+            },
+            {
+                "id": 59270,
+                "name": "The Sofia Hotel",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    2024806,
+                    58432,
+                    56504,
+                    188049,
+                    59270
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    2024806,
+                    58432,
+                    56504,
+                    188049,
+                    59270
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1798041,
+                    3134884,
+                    403188,
+                    182357,
+                    22464
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3288984,
+        "subscription_id": 145152,
+        "name": "Sonder The Witherspoon",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 1042827,
+                "name": "ROOST Midtown",
+                "stars": 4
+            },
+            {
+                "id": 1110726,
+                "name": "Sleep Inn Center City Philadelphia",
+                "stars": 2
+            },
+            {
+                "id": 56441,
+                "name": "Rodeway Inn Center City Philadelphia",
+                "stars": 2
+            },
+            {
+                "id": 1911423,
+                "name": "Cambria Hotel Philadelphia Downtown Center City",
+                "stars": 4
+            },
+            {
+                "id": 449376,
+                "name": "Loews Philadelphia Hotel",
+                "stars": 4
+            },
+            {
+                "id": 1838412,
+                "name": "City House Hostel Old City Philly",
+                "stars": 2
+            },
+            {
+                "id": 2030700,
+                "name": "Canopy By Hilton Philadelphia Center City",
+                "stars": 4
+            },
+            {
+                "id": 2031803,
+                "name": "Hyatt Centric Center City Philadelphia",
+                "stars": 4
+            },
+            {
+                "id": 176124,
+                "name": "The Bellevue Hotel, in the Unbound Collection by Hyatt",
+                "stars": 4
+            },
+            {
+                "id": 41610,
+                "name": "DoubleTree by Hilton Philadelphia Center City",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    1042827,
+                    1911423,
+                    449376,
+                    2030700,
+                    2031803,
+                    176124,
+                    41610
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    1042827,
+                    1911423,
+                    449376,
+                    2030700,
+                    2031803,
+                    176124,
+                    41610
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    1110726,
+                    56441,
+                    1838412
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3225290,
+        "subscription_id": 145158,
+        "name": "Sonder V Palm Springs",
+        "stars": 3,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 23394,
+                "name": "Margaritaville Resort Palm Springs",
+                "stars": 4
+            },
+            {
+                "id": 77984,
+                "name": "Ace Hotel and Swim Club Palm Springs",
+                "stars": 4
+            },
+            {
+                "id": 59937,
+                "name": "Vagabond Motor Hotel - Palm Springs",
+                "stars": 2
+            },
+            {
+                "id": 185143,
+                "name": "The Saguaro Palm Springs",
+                "stars": 4
+            },
+            {
+                "id": 708591,
+                "name": "Hotel Zoso",
+                "stars": 4
+            },
+            {
+                "id": 2032191,
+                "name": "Sonder The Cole",
+                "stars": 4
+            },
+            {
+                "id": 323962,
+                "name": "Hyatt Palm Springs",
+                "stars": 4
+            },
+            {
+                "id": 56929,
+                "name": "Caliente Tropics",
+                "stars": 3
+            },
+            {
+                "id": 263683,
+                "name": "Courtyard by Marriott Palm Springs",
+                "stars": 3
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    77984,
+                    185143,
+                    708591,
+                    323962,
+                    23394,
+                    56929,
+                    2032191,
+                    263683
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    77984,
+                    185143,
+                    708591,
+                    323962,
+                    23394,
+                    56929,
+                    2032191,
+                    263683
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    23394,
+                    59937,
+                    2032191
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    },
+    {
+        "id": 3354102,
+        "subscription_id": 156674,
+        "name": "YELO Hôtel",
+        "stars": 4,
+        "brand_code": null,
+        "competitors": [
+            {
+                "id": 50388,
+                "name": "Hotel 64 Nice",
+                "stars": 4
+            },
+            {
+                "id": 51220,
+                "name": "Le Riviera Collection, Signature Collection by Best Western",
+                "stars": 4
+            },
+            {
+                "id": 2028381,
+                "name": "Hotel 66 Nice",
+                "stars": 4
+            },
+            {
+                "id": 3300128,
+                "name": "Hotel Nice Cote d'azur",
+                "stars": 4
+            },
+            {
+                "id": 50389,
+                "name": "Best Western Plus Nice Cosy Hotel",
+                "stars": 4
+            },
+            {
+                "id": 183215,
+                "name": "Holiday Inn Nice, an IHG Hotel",
+                "stars": 4
+            },
+            {
+                "id": 228128,
+                "name": "Best Western Alba",
+                "stars": 4
+            },
+            {
+                "id": 54085,
+                "name": "Mercure Nice Centre Notre Dame",
+                "stars": 4
+            }
+        ],
+        "competitor_sets": [
+            {
+                "id": -1,
+                "name": "RMS",
+                "competitor_ids": [
+                    50388,
+                    2028381,
+                    50389,
+                    228128,
+                    54085,
+                    3300128,
+                    183215
+                ]
+            },
+            {
+                "id": 1,
+                "name": "App Primary",
+                "competitor_ids": [
+                    50388,
+                    2028381,
+                    50389,
+                    228128,
+                    54085,
+                    3300128,
+                    183215
+                ]
+            },
+            {
+                "id": 2,
+                "name": "App Secondary",
+                "competitor_ids": [
+                    51220,
+                    3300128,
+                    183215
+                ]
+            }
+        ],
+        "subscribed_features": [
+            {
+                "id": "rates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "roomtyperates",
+                "otas": [
+                    "bookingdotcom",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "ranking",
+                "otas": [
+                    "bookingdotcom"
+                ]
+            },
+            {
+                "id": "rankingsummaries",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "reviews",
+                "otas": [
+                    "bookingdotcom",
+                    "tripadvisor",
+                    "expedia"
+                ]
+            },
+            {
+                "id": "marketinsight",
+                "otas": []
+            }
+        ],
+        "param_page": 1,
+        "param_per_page": 100
+    }
+]
