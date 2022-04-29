@@ -1,0 +1,260 @@
+{
+    "meta": {
+        "total_results": 314,
+        "per_page": 100,
+        "total_pages": 4,
+        "page": 1
+    },
+    "hotels": [
+        {
+            "id": 3236315,
+            "subscription_id": 145150,
+            "name": "Sonder 17WEST",
+            "stars": 4,
+            "brand_code": null,
+            "competitors": [
+                {
+                    "id": 265380,
+                    "name": "Courtyard Miami Coral Gables",
+                    "stars": 3
+                },
+                {
+                    "id": 1742189,
+                    "name": "Residence Inn by Marriott Miami Beach South Beach",
+                    "stars": 3
+                },
+                {
+                    "id": 1493427,
+                    "name": "Four Points by Sheraton Coral Gables",
+                    "stars": 4
+                },
+                {
+                    "id": 2023445,
+                    "name": "Kimpton - Hotel Palomar South Beach, an IHG Hotel",
+                    "stars": 4
+                },
+                {
+                    "id": 38499,
+                    "name": "Hotel St. Michel",
+                    "stars": 3
+                },
+                {
+                    "id": 3286972,
+                    "name": "Berkeley Park MGallery Hotel Collection",
+                    "stars": 4
+                },
+                {
+                    "id": 29740,
+                    "name": "Hilton Bentley Miami/South Beach",
+                    "stars": 4
+                },
+                {
+                    "id": 251449,
+                    "name": "Hyatt Regency Coral Gables in Miami",
+                    "stars": 3
+                },
+                {
+                    "id": 182509,
+                    "name": "Z Ocean Hotel South Beach",
+                    "stars": 4
+                }
+            ],
+            "competitor_sets": [
+                {
+                    "id": -1,
+                    "name": "RMS",
+                    "competitor_ids": [
+                        1742189,
+                        2023445,
+                        3286972,
+                        29740,
+                        182509
+                    ]
+                },
+                {
+                    "id": 1,
+                    "name": "App Primary",
+                    "competitor_ids": [
+                        1742189,
+                        2023445,
+                        3286972,
+                        29740,
+                        182509
+                    ]
+                },
+                {
+                    "id": 2,
+                    "name": "App Secondary",
+                    "competitor_ids": [
+                        265380,
+                        1493427,
+                        38499,
+                        251449
+                    ]
+                }
+            ],
+            "subscribed_features": [
+                {
+                    "id": "rates",
+                    "otas": [
+                        "bookingdotcom",
+                        "expedia"
+                    ]
+                },
+                {
+                    "id": "roomtyperates",
+                    "otas": [
+                        "bookingdotcom",
+                        "expedia"
+                    ]
+                },
+                {
+                    "id": "ranking",
+                    "otas": [
+                        "bookingdotcom"
+                    ]
+                },
+                {
+                    "id": "rankingsummaries",
+                    "otas": [
+                        "bookingdotcom",
+                        "tripadvisor"
+                    ]
+                },
+                {
+                    "id": "reviews",
+                    "otas": [
+                        "bookingdotcom",
+                        "tripadvisor"
+                    ]
+                },
+                {
+                    "id": "marketinsight",
+                    "otas": []
+                }
+            ],
+            "param_page": 1,
+            "param_per_page": 100
+        },
+        {
+            "id": 2992505,
+            "subscription_id": 145157,
+            "name": "Sonder 907 Main",
+            "stars": 3,
+            "brand_code": null,
+            "competitors": [
+                {
+                    "id": 24456,
+                    "name": "The Kendall Hotel",
+                    "stars": 4
+                },
+                {
+                    "id": 57864,
+                    "name": "Le Meridien Boston Cambridge",
+                    "stars": 4
+                },
+                {
+                    "id": 56997,
+                    "name": "The Charles Hotel in Harvard Square",
+                    "stars": 4
+                },
+                {
+                    "id": 263242,
+                    "name": "Residence Inn by Marriott Boston Cambridge",
+                    "stars": 3
+                },
+                {
+                    "id": 264068,
+                    "name": "Boston Marriott Cambridge",
+                    "stars": 4
+                },
+                {
+                    "id": 181343,
+                    "name": "Hyatt Regency Boston/Cambridge",
+                    "stars": 4
+                },
+                {
+                    "id": 266868,
+                    "name": "Courtyard by Marriott Boston Cambridge",
+                    "stars": 3
+                }
+            ],
+            "competitor_sets": [
+                {
+                    "id": -1,
+                    "name": "RMS",
+                    "competitor_ids": [
+                        57864,
+                        263242,
+                        264068,
+                        181343,
+                        266868
+                    ]
+                },
+                {
+                    "id": 1,
+                    "name": "App Primary",
+                    "competitor_ids": [
+                        57864,
+                        263242,
+                        264068,
+                        181343,
+                        266868
+                    ]
+                },
+                {
+                    "id": 2,
+                    "name": "App Secondary",
+                    "competitor_ids": [
+                        24456,
+                        56997
+                    ]
+                }
+            ],
+            "subscribed_features": [
+                {
+                    "id": "rates",
+                    "otas": [
+                        "bookingdotcom",
+                        "expedia"
+                    ]
+                },
+                {
+                    "id": "roomtyperates",
+                    "otas": [
+                        "bookingdotcom",
+                        "expedia"
+                    ]
+                },
+                {
+                    "id": "ranking",
+                    "otas": [
+                        "bookingdotcom"
+                    ]
+                },
+                {
+                    "id": "rankingsummaries",
+                    "otas": [
+                        "bookingdotcom",
+                        "tripadvisor",
+                        "expedia"
+                    ]
+                },
+                {
+                    "id": "reviews",
+                    "otas": [
+                        "bookingdotcom",
+                        "tripadvisor",
+                        "expedia"
+                    ]
+                },
+                {
+                    "id": "marketinsight",
+                    "otas": []
+                }
+            ],
+            "param_page": 1,
+            "param_per_page": 100
+        }
+    ]
+}

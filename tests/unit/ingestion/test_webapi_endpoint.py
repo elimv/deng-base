@@ -1,6 +1,7 @@
 import json
 import os
 import pathlib
+import responses
 import yaml
 from datetime import datetime
 from freezegun import freeze_time
@@ -10,6 +11,47 @@ from dengbase.ingestion.connector.base_connector import extract_data
 from dengbase.ingestion.endpoint import PipelineExecutionAttribute
 from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.ingestion.webapi_endpoint import WebApiEndPoint
+from tests.unit.ingestion.dummy_end_point import DummyTarget
+
+
+@responses.activate
+@mock.patch.dict(os.environ, {"OTAINSIGHT_TOKEN": "mock_token"})
+@freeze_time("2021-03-04")
+def test_build_data_cache(otainsight_hotels_data, otainsight_rates_data):
+
+    path = pathlib.Path(__file__).parent
+
+    with open(os.path.join(path, "config/otainsight_to_s3.yaml"), "r") as f:
+        config = yaml.safe_load(f)
+
+    utcnow = datetime.utcnow()
+    webapi = WebApiEndPoint(config, PipelineExecutionAttribute(utcnow, "", "dev", "uuid"), "source")
+
+    responses.add(
+        responses.GET,
+        "https://api.otainsight.com/v3/hotels",
+        json=otainsight_hotels_data,
+        status=200,
+    )
+
+    responses.add(
+        responses.GET,
+        "https://api.otainsight.com/v3/rates/",
+        json=otainsight_rates_data,
+        status=200,
+    )
+
+    dummy = DummyTarget()
+    webapi.collect_data_and_transfer_to(dummy)
+
+    assert len(webapi.data_cache["rates"][145157]) == 48
+    assert len(webapi.data_cache["rates"][145150]) == 48
+
+    for key in webapi.data_cache["rates"]:
+        [os.remove(path) for path in webapi.data_cache["rates"][key]]
+
+    for key in webapi.data_cache["hotels"]:
+        [os.remove(path) for path in webapi.data_cache["hotels"][key]]
 
 
 class TestProcoreEndpoint(TestCase):

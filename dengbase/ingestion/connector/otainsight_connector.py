@@ -25,7 +25,7 @@ class OtaInsightConnector(BaseConnector):
     def __init__(self):
         self.token = os.environ["OTAINSIGHT_TOKEN"]
         self.temp_dir = tempfile.mkdtemp()
-        self.headers = {}
+        self.headers = {"X-Oi-Authorization": self.token}
 
         super().__init__()
         self.logger = Util.get_logger("OTAInsightConnector")
@@ -71,8 +71,7 @@ class OtaInsightConnector(BaseConnector):
     def get_response_from_remote_server(
         self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
     ) -> Response:
-        params_with_api_token = {"token": self.token, **params}
-        return super().get_response_from_remote_server(remote_uri, params_with_api_token, headers)
+        return super().get_response_from_remote_server(remote_uri, params, headers)
 
     def _resolve_hotels(self, parent_data_files: List[str], field_name: str):
 
