@@ -242,8 +242,21 @@ def raw_stella_survey_data():
 def raw_stella_qa_data():
     with open(os.path.join(file_abs_dir, "data/stella_qa.json"), "r") as f:
         qa_data = json.load(f)
-
     return qa_data
+
+
+@pytest.fixture
+def otainsight_hotels_data():
+    with open(os.path.join(file_abs_dir, "data/hotels.json"), "r") as f:
+        hotels_data = json.load(f)
+    return hotels_data
+
+
+@pytest.fixture
+def otainsight_rates_data():
+    with open(os.path.join(file_abs_dir, "data/rates_subscriptoin_id_145157.json"), "r") as f:
+        rates_data = json.load(f)
+    return rates_data
 
 
 @pytest.fixture
