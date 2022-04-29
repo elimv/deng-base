@@ -53,7 +53,6 @@ class OtaInsightConnector(BaseConnector):
         data_retrieved = response.json()
 
         if data_item_name == "hotels":
-            self.logger.info(f"Data retrieved = {data_retrieved}")
             total_page_num = data_retrieved["meta"]["total_pages"]
             data_retrieved = data_retrieved["hotels"]
 
