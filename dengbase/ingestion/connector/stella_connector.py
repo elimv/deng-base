@@ -110,7 +110,11 @@ class StellaConnector(BaseConnector):
         }
 
     def resolve_dependent_data(
-        self, parent: List[str], parent_data_file: defaultdict, dependency: Dict[str, Any]
+        self,
+        parent: List[str],
+        parent_data_file: defaultdict,
+        dependency: Dict[str, Any],
+        current_node: str,
     ):
         """
         Given a list of parent and parent data file location, the function returns a dataset that's
@@ -125,6 +129,8 @@ class StellaConnector(BaseConnector):
         @param dependency: A dict containing information about the data field to extract from the
         parent data
         @type dependency: Dict[str, Any]
+        @param current_node: Current api that depends on the data from parent
+        @type current_node: str
         @return: None, None
         @rtype:
         """
