@@ -175,7 +175,11 @@ class BaseConnector:
         pass
 
     def resolve_dependent_data(
-        self, parent: List[str], parent_data_file: defaultdict, dependency: Dict[str, Any]
+        self,
+        parent: List[str],
+        parent_data_file: defaultdict,
+        dependency: Dict[str, Any],
+        current_node: str,
     ):
         """
 
@@ -183,6 +187,9 @@ class BaseConnector:
         :param parent_data_file: A list of local file paths for the parent data item
         :param dependency: A dict containing information about the data field to extract from the
                             parent data
+        :param current_node: The current node in the dependency dag. Supplying this information
+                            can be helpful if additional connector specific filtering is required
+                            based on the current api
         :return: a Tuple where the first item is a list of dict containing resolved data, and the
                     second item is a list of resolved keys
         """

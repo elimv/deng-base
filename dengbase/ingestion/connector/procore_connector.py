@@ -191,7 +191,11 @@ class ProcoreConnector(BaseConnector):
         return ret_data, keys
 
     def resolve_dependent_data(
-        self, parent: List[str], parent_data_cache: defaultdict, dependency: Dict[str, Any]
+        self,
+        parent: List[str],
+        parent_data_cache: defaultdict,
+        dependency: Dict[str, Any],
+        current_node: str,
     ):
         """
         Given a list of parent and parent data file location, the function returns a dataset that's
@@ -201,6 +205,7 @@ class ProcoreConnector(BaseConnector):
         :param parent_data_cache: A dict of local file paths for the parent data item
         :param dependency: A dict containing information about the data field to extract from the
                             parent data
+        :param current_node: Current node that depends on the data from the parent
         :return: a Tuple where the first item is a list of dict containing resolved data, and the
                     second item is a list of resolved keys
         """
