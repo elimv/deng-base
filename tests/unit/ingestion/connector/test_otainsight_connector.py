@@ -55,11 +55,18 @@ def test_resolve_dependent_data(otainsight_hotels_data, otainsight_rates_data):
 
     data_cache["hotels"]["root"].append(file_name)
     resolved_data, keys = connector.resolve_dependent_data(
-        ["hotels"], data_cache, {"hotels": "subscription_id"}
+        ["hotels"], data_cache, {"hotels": "subscription_id"}, "rates"
     )
 
     assert resolved_data == [
         {"field": {"hotels_subscription_id": 145150}},
         {"field": {"hotels_subscription_id": 145157}},
     ]
+    assert keys == ["hotels_subscription_id"]
+
+    resolved_data, keys = connector.resolve_dependent_data(
+        ["hotels"], data_cache, {"hotels": "subscription_id"}, "marketinsight"
+    )
+
+    assert resolved_data == [{"field": {"hotels_subscription_id": 145150}}]
     assert keys == ["hotels_subscription_id"]

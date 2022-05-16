@@ -247,10 +247,6 @@
                         "tripadvisor",
                         "expedia"
                     ]
-                },
-                {
-                    "id": "marketinsight",
-                    "otas": []
                 }
             ],
             "param_page": 1,

@@ -73,7 +73,7 @@ class OtaInsightConnector(BaseConnector):
     ) -> Response:
         return super().get_response_from_remote_server(remote_uri, params, headers)
 
-    def _resolve_hotels(self, parent_data_files: List[str], field_name: str):
+    def _resolve_hotels(self, parent_data_files: List[str], field_name: str, current_node: str):
 
         """
         This function reads the "hotels" data file and extract the field name from the data file.
@@ -99,16 +99,25 @@ class OtaInsightConnector(BaseConnector):
 
         key = f"hotels_{field_name}"
 
-        return (
-            [
-                {"field": {key: extract_data(each_project, field_name)}}
-                for each_project in parent_data
-            ],
-            [key],
-        )
+        # Whether the subscription_id field should be included based on the subscribed features
+        resolved_data = []
+        for each_hotel in parent_data:
+            if current_node in extract_data(each_hotel, "subscribed_features[*].id"):
+                resolved_data.append({"field": {key: extract_data(each_hotel, field_name)}})
+            else:
+                self.logger.info(
+                    f"{current_node} is not in the subscribed_features list for "
+                    f"subscription id {extract_data(each_hotel, 'subscription_id')}"
+                )
+
+        return (resolved_data, [key])
 
     def resolve_dependent_data(
-        self, parent: List[str], parent_data_cache: defaultdict, dependency: Dict[str, Any]
+        self,
+        parent: List[str],
+        parent_data_cache: defaultdict,
+        dependency: Dict[str, Any],
+        current_node: str,
     ):
         """
         Given a list of parent and parent data file location, the function returns a dataset that's
@@ -129,10 +138,11 @@ class OtaInsightConnector(BaseConnector):
             raise ValueError(f"Parent combination {parent} not supported")
 
         self.logger.info(f"data cache = {parent_data_cache['hotels']}")
+
         # parent_data_cache is a defaultdict(dict). For "hotels" data
-        # the key of the "dict" is 0 since it's at the root.
+        # the key of the "dict" is "root" since it's at the root.
         resolved_data, keys = self._resolve_hotels(
-            parent_data_cache["hotels"]["root"], dependency["hotels"]
+            parent_data_cache["hotels"]["root"], dependency["hotels"], current_node
         )
 
         self.logger.info(f"{resolved_data}, {keys}")
