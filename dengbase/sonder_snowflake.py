@@ -5,6 +5,7 @@ import snowflake.connector
 import sqlalchemy
 from datetime import datetime
 from jinja2 import Template
+from snowflake.connector.connection import DEFAULT_AUTHENTICATOR
 from snowflake.sqlalchemy import URL
 from textwrap import dedent
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -40,6 +41,7 @@ class SonderSnowflake(BaseHook):
         schema=None,
         password=None,
         context=None,
+        authenticator=DEFAULT_AUTHENTICATOR,
     ):
         super().__init__(context=context)
 
@@ -50,6 +52,7 @@ class SonderSnowflake(BaseHook):
         self.database = database
         self.schema = schema
         self.password = password
+        self.authenticator = authenticator
 
         self._ctx = None
         self._cs = None
@@ -81,6 +84,7 @@ class SonderSnowflake(BaseHook):
             warehouse=self.warehouse,
             database=self.database,
             schema=self.schema,
+            authenticator=self.authenticator,
             autocommit=True,
         )
 
