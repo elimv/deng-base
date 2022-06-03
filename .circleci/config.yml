@@ -82,9 +82,9 @@ workflows:
           tag: latest
           requires:
             - build_and_test
-          filters:
-            branches:
-              only: master
+          #filters:
+          #  branches:
+          #    only: master
       - aws-ecr/build-and-push-image:
           context: dockerization
           account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
@@ -95,9 +95,9 @@ workflows:
           tag: latest
           requires:
             - build_and_test
-          filters:
-            branches:
-              only: master
+          #filters:
+          #  branches:
+          #    only: master
       - publish_package:
           context:
             - dockerization
