@@ -82,9 +82,9 @@ workflows:
           tag: latest
           requires:
             - build_and_test
-          #filters:
-          #  branches:
-          #    only: master
+          filters:
+            branches:
+              only: master
       - aws-ecr/build-and-push-image:
           context: dockerization
           registry-id: AWS_ECR_REGISTRY_ID
@@ -95,9 +95,9 @@ workflows:
           tag: latest
           requires:
             - build_and_test
-          #filters:
-          #  branches:
-          #    only: master
+          filters:
+            branches:
+              only: master
       - publish_package:
           context:
             - dockerization
