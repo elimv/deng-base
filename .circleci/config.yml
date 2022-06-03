@@ -1,6 +1,6 @@
 version: 2.1
 orbs:
-  aws-ecr: circleci/aws-ecr@6.15.3
+  aws-ecr: circleci/aws-ecr@8.1.2
 jobs:
   build_and_test:
     docker:
@@ -73,10 +73,10 @@ workflows:
               only: /^[0-9]+\.[0-9]+\.[0-9]+(-beta(\.[0-9]+)?)?$/
       - aws-ecr/build-and-push-image:
           context: dockerization
-          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
+          registry-id: AWS_ECR_REGISTRY_ID
           dockerfile: Dockerfile
           path: .
-          region: AWS_REGION_ENV_VAR_NAME
+          region: $AWS_REGION_ENV_VAR_NAME
           repo: deng-base
           extra-build-args: --target=base
           tag: latest
@@ -87,10 +87,10 @@ workflows:
               only: master
       - aws-ecr/build-and-push-image:
           context: dockerization
-          account-url: AWS_ECR_ACCOUNT_URL_ENV_VAR_NAME
+          registry-id: AWS_ECR_REGISTRY_ID
           dockerfile: Dockerfile_conda
           path: .
-          region: AWS_REGION_ENV_VAR_NAME
+          region: $AWS_REGION_ENV_VAR_NAME
           repo: conda-deng
           tag: latest
           requires:
