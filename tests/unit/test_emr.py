@@ -1,0 +1,400 @@
+import pathlib
+import pytest
+from pathlib import Path
+from unittest import TestCase, mock
+from unittest.mock import patch
+
+from dengbase.aws.emr import (
+    ClusterConfig,
+    Emr,
+    InstanceGroupConfig,
+    PySparkJobSpec,
+    PySparkStepArguments,
+)
+
+abs_file_path = pathlib.Path(__file__).parent.absolute()
+
+
+@pytest.fixture
+def instance_group_config():
+    return InstanceGroupConfig(
+        config_file=str(
+            abs_file_path / Path("resources/emr_config_data/instance_group_config.json")
+        )
+    )
+
+
+@pytest.fixture
+def cluster_config():
+    return ClusterConfig(
+        config_file=str(abs_file_path / Path("resources/emr_config_data/cluster_config.json"))
+    )
+
+
+@pytest.fixture
+def pyspark_job_arguments_config_no_args():
+    return PySparkStepArguments(
+        config_file=str(
+            abs_file_path
+            / Path("resources/emr_config_data/pyspark_job_arguments_no_script_path.json")
+        )
+    )
+
+
+@pytest.fixture
+def pyspark_job_arguments_config():
+    return PySparkStepArguments(
+        config_file=str(
+            abs_file_path / Path("resources/emr_config_data/pyspark_job_arguments.json")
+        )
+    )
+
+
+class TestInstanceGroupConfig:
+    def test_instance_group_config_creation_default(self):
+        igc = InstanceGroupConfig()
+        assert igc.to_aws()["Market"] == "SPOT"
+
+    def test_instance_group_config_creation_from_config_file(self):
+
+        igc = InstanceGroupConfig(
+            config_file=str(
+                abs_file_path / Path("resources/emr_config_data/instance_group_config.json")
+            )
+        )
+        assert igc.to_aws()["Market"] == "SPOT"
+        assert igc.to_aws()["InstanceType"] == "r5.4xlarge"
+
+    def test_instance_creation_from_existing_config(self, instance_group_config):
+        clone = InstanceGroupConfig(instance_group_config)
+        assert clone.to_aws()["Market"] == "SPOT"
+        assert clone.to_aws()["InstanceType"] == "r5.4xlarge"
+
+        instance_group_config.set_instance_type("r5.2xlarge")
+        assert clone.to_aws()["InstanceType"] == "r5.4xlarge"
+
+    def test_set_instance_count(self, instance_group_config):
+        instance_group_config.set_instance_count(3)
+        assert instance_group_config.to_aws()["InstanceCount"] == 3
+        assert instance_group_config.to_aws()["Name"] == "TASK__3__r5.4xlarge"
+
+    def test_set_invalid_instance_count(self, instance_group_config):
+        with pytest.raises(ValueError) as exception_info:
+            instance_group_config.set_instance_count(51)
+
+        assert "Instance count should be between 1 and 50, inclusive" == str(exception_info.value)
+
+    def test_set_instance_type(self, instance_group_config):
+        instance_group_config.set_instance_type("r5.2xlarge")
+        assert instance_group_config.to_aws()["Name"] == "TASK__1__r5.2xlarge"
+
+    def test_set_instance_role(self, instance_group_config):
+        instance_group_config.set_instance_role("core")
+        assert instance_group_config.to_aws()["InstanceRole"] == "CORE"
+        assert instance_group_config.to_aws()["Name"] == "CORE__1__r5.4xlarge"
+
+    def test_set_invalid_instance_role(self, instance_group_config):
+        with pytest.raises(ValueError) as exception_info:
+            instance_group_config.set_instance_role("runner")
+
+        assert "EMR instance role has to be one of MASTER, CORE, or TASK" == str(
+            exception_info.value
+        )
+
+    def test_set_availability_type(self, instance_group_config):
+        instance_group_config.set_instance_availability_type("on_demand")
+        assert instance_group_config.to_aws()["Market"] == "ON_DEMAND"
+
+    def test_set_invalid_availability_type(self, instance_group_config):
+        with pytest.raises(ValueError) as exception_info:
+            instance_group_config.set_instance_availability_type("cow_bell")
+
+        assert "EMR instance availability has to be either SPOT or ON_DEMAND" == str(
+            exception_info.value
+        )
+
+
+class TestClusterConfig:
+    def test_cluster_config_creation_default(self):
+        cluster_config = ClusterConfig()
+        assert cluster_config.to_aws()["InstanceGroups"][0]["Name"] == "MASTER__1__m5.xlarge"
+
+    def test_cluster_config_creation_from_file(self):
+
+        cluster_config = ClusterConfig(
+            config_file=str(abs_file_path / Path("resources/emr_config_data/cluster_config.json"))
+        )
+
+        assert cluster_config.to_aws()["KeepJobFlowAliveWhenNoSteps"]
+
+    def test_set_conf(self):
+
+        igc = InstanceGroupConfig()
+        cluster_config = ClusterConfig()
+        # shortcut for testing only
+        igc._conf["InstanceRole"] = "invalid"
+        with pytest.raises(ValueError) as exception:
+            cluster_config.set_instance_group_conf(igc)
+
+        assert "Must use master, core or task as name for the instance role" == str(exception.value)
+
+        igc.set_instance_role("task")
+        cluster_config.set_instance_group_conf(igc)
+
+
+class TestSparkJobArguments:
+    def test_default_spark_job_arguments_creation(self):
+        job_args = PySparkStepArguments()
+        job_args.set_pyspark_script("s3://path/to/script")
+        assert job_args.to_aws()[0] == "spark-submit"
+        assert job_args.to_aws()[1] == "--deploy-mode"
+        assert job_args.to_aws()[2] == "cluster"
+        assert job_args.to_aws()[3] == "--master"
+        assert job_args.to_aws()[4] == "yarn"
+        assert job_args.to_aws()[5] == "--conf"
+        assert job_args.to_aws()[6] == "spark.driver.core=4"
+
+    def test_spark_job_arguments_creation_from_file_no_args(self):
+
+        with pytest.raises(ValueError) as exception:
+            PySparkStepArguments(
+                config_file=str(
+                    abs_file_path
+                    / Path("resources/emr_config_data/pyspark_job_arguments_no_script_path.json")
+                )
+            )
+
+        assert "Missing field pyspark_path in the config file" == str(exception.value)
+
+    def test_spark_job_arguments_creation_from_file(self):
+        job_args = PySparkStepArguments(
+            config_file=str(
+                abs_file_path / Path("resources/emr_config_data/pyspark_job_arguments.json")
+            )
+        )
+
+        assert job_args.to_aws()[0] == "spark-submit"
+        assert job_args.to_aws()[6] == "s3://price-modeling/venv/demand_ml.tar.gz#environment"
+        assert job_args.to_aws()[-1] == "s3://path/to/script"
+
+    def test_set_deploy_mode(self):
+        jobs_args = PySparkStepArguments()
+        with pytest.raises(ValueError) as exception:
+            jobs_args.set_deploy_mode("invalid")
+
+        assert "Deploy mode must be either cluster or client" == str(exception.value)
+
+        jobs_args.set_deploy_mode("client").set_pyspark_script("s3://path/to/script")
+        assert jobs_args.to_aws()[2] == "client"
+
+    def test_set_spark_conf(self):
+        jobs_args = PySparkStepArguments()
+
+        jobs_args.set_spark_conf("spark.executor.core", 4).set_pyspark_script("s3://path/to/script")
+        assert jobs_args.to_aws()[10] == "spark.executor.core=4"
+
+    def test_set_driver_executor_core_mem(self):
+        jobs_args = (
+            PySparkStepArguments()
+            .set_driver_memory("20g")
+            .set_driver_core(5)
+            .set_executor_cores(5)
+            .set_executor_memory("20g")
+            .set_pyspark_script("s3://path/to/script")
+        )
+
+        assert jobs_args._conf["conf"]["spark.driver.core"] == 5
+        assert jobs_args._conf["conf"]["spark.executor.core"] == 5
+        assert jobs_args._conf["conf"]["spark.driver.memory"] == "20g"
+        assert jobs_args._conf["conf"]["spark.executor.memory"] == "20g"
+
+    def test_set_spark_arguments(self):
+        args = ["arg1", "arg2", "arg3"]
+        jobs_args = (
+            PySparkStepArguments().set_pyspark_script("S3://path/to/script").set_spark_args(args)
+        )
+        args[0] = ["arg10"]
+
+        assert jobs_args.to_aws()[-1] == "arg3"
+        assert jobs_args.to_aws()[-2] == "arg2"
+        assert jobs_args.to_aws()[-3] == "arg1"
+
+    def test_set_pyspark_script(self):
+        args = ["arg1", "arg2", "arg3"]
+        jobs_args = (
+            PySparkStepArguments().set_spark_args(args).set_pyspark_script("S3://path/to/script")
+        )
+        args[0] = ["arg10"]
+
+        assert jobs_args.to_aws()[-1] == "arg3"
+        assert jobs_args.to_aws()[-2] == "arg2"
+        assert jobs_args.to_aws()[-3] == "arg1"
+
+    def test_set_step_arguments(self):
+        jobs_args = PySparkStepArguments()
+        args = {
+            "command": "spark-submit",
+            "deploy-mode": "cluster",
+            "master": "yarn",
+            "conf": {
+                "spark.driver.core": 4,
+                "spark.driver.memory": "25g",
+                "spark.executor.core": 4,
+                "spark.executor.memory": "25g",
+                "spark.executor.memoryOverhead": "2g",
+            },
+            "archives": "s3://price-modeling/venv/demand_ml.tar.gz#environment",
+            "pyspark_path": "s3://path/to/script",
+        }
+        jobs_args.set_step_arguments(args)
+        args["deploy-mode"] = "client"
+
+        assert jobs_args.to_aws()[2] == "cluster"
+        assert jobs_args.to_aws()[-1] == "s3://path/to/script"
+
+
+class TestPySparkJobSpec:
+    def test_pysparkjob_spec_creation_default(self):
+        job_spec = PySparkJobSpec("Path/to/pyspark")
+
+        assert job_spec.to_aws()["Name"] == "Spark Application"
+        assert job_spec.to_aws()["ActionOnFailure"] == "TERMINATE_CLUSTER"
+
+    def test_pysparkjob_spec_creation_default_no_script(self):
+
+        with pytest.raises(ValueError) as exception:
+            PySparkJobSpec()
+
+        assert (
+            "Must specify valid path to pyspark script when constructing PySparkJobSpec "
+            "using default values" == str(exception.value)
+        )
+
+    def test_pysparkjob_spec_creation_from_file(self):
+        job_spec = PySparkJobSpec(
+            config_file=str(abs_file_path / Path("resources/emr_config_data/pyspark_job_spec.json"))
+        )
+
+        assert job_spec.to_aws()["HadoopJarStep"]["Args"][0] == "spark-submit"
+        assert (
+            job_spec.to_aws()["HadoopJarStep"]["Args"][-1]
+            == "demand_forecast/training/hyper_param_tuning/newyorkcity/716/2"
+        )
+
+    def test_set_spark_conf_and_script_and_args_and_archives(self):
+        job_spec = PySparkJobSpec("path/to/spark")
+
+        job_spec.set_spark_conf("spark.conf.dummy", 10)
+        job_spec.set_spark_args(["args1", "args2", "args3"])
+        job_spec.set_pyspark_script("new_path_to_script")
+        job_spec.set_spark_archives("path/to/archives")
+
+        assert job_spec.to_aws()["HadoopJarStep"]["Args"][-1] == "args3"
+        assert job_spec.to_aws()["HadoopJarStep"]["Args"][-2] == "args2"
+        assert job_spec.to_aws()["HadoopJarStep"]["Args"][-3] == "args1"
+        assert job_spec.to_aws()["HadoopJarStep"]["Args"][-4] == "new_path_to_script"
+        assert job_spec.to_aws()["HadoopJarStep"]["Args"][-5] == "spark.conf.dummy=10"
+        assert job_spec.to_aws()["HadoopJarStep"]["Args"][6] == "path/to/archives"
+
+
+class TestEmr(TestCase):
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_start_cluster_with_no_steps(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        emr = Emr()
+        args = {
+            "Name": "sample",
+            "LogUri": "log_uri",
+            "Instances": ClusterConfig().to_aws(),
+            "Applications": emr.applications,
+            "ServiceRole": emr.service_role,
+            "JobFlowRole": emr.job_flow_role,
+            "ReleaseLabel": emr.release_label,
+            "Configurations": emr.configurations,
+        }
+        _, _ = emr.start_cluster("sample", "log_uri", ClusterConfig())
+        mock_emr.run_job_flow.assert_called_once_with(**args)
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_start_cluster_with_steps(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        steps = [PySparkJobSpec("path/to/pyspark_script")]
+        steps_config = [step.to_aws() for step in steps]
+        emr = Emr()
+
+        args = {
+            "Name": "sample",
+            "LogUri": "log_uri",
+            "Instances": ClusterConfig().to_aws(),
+            "Applications": emr.applications,
+            "ServiceRole": emr.service_role,
+            "JobFlowRole": emr.job_flow_role,
+            "ReleaseLabel": emr.release_label,
+            "Configurations": emr.configurations,
+            "Steps": steps_config,
+        }
+
+        _, _ = emr.start_cluster("sample", "log_uri", ClusterConfig(), steps)
+
+        mock_emr.run_job_flow.assert_called_once_with(**args)
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_submit_spark_job_to_cluster(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        Emr().submit_spark_job_to_cluster("j-12345", [PySparkJobSpec("path/to/pyspark_script")])
+        mock_emr.add_job_flow_steps.assert_called_once()
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_describe_cluster(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        Emr().describe_cluster("j-12345")
+        mock_emr.describe_cluster.assert_called_once()
+
+        with pytest.raises(ValueError) as exception:
+            Emr().describe_cluster("")
+
+        assert "Parameter cluster_id cannot be an empty string" == str(exception.value)
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_is_cluster_running(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        mock_emr.describe_cluster.return_value = {"Cluster": {"Status": {"State": "RUNNING"}}}
+        ret = Emr().is_cluster_running("j-12345")
+        assert ret
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_is_cluster_waiting(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        mock_emr.describe_cluster.return_value = {"Cluster": {"Status": {"State": "WAITING"}}}
+        ret = Emr().is_cluster_waiting("j-12345")
+        assert ret
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_is_cluster_terminated(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        mock_emr.describe_cluster.return_value = {"Cluster": {"Status": {"State": "TERMINATED"}}}
+        ret = Emr().is_cluster_terminated("j-12345")
+        assert ret
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_wait(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_waiter = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        mock_emr.get_waiter.return_value = mock_waiter
+        Emr().wait_for_job_to_finish("j-12345", "s-12345")
+        mock_waiter.wait.assert_called_once()
+
+    @patch("dengbase.aws.emr.Emr.get_client_type")
+    def test_stop_cluster(self, mock_client_type):
+        mock_emr = mock.MagicMock()
+        mock_client_type.return_value = mock_emr
+        Emr().stop_cluster(["sample"])
+        mock_emr.terminate_job_flows.assert_called_once()

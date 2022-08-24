@@ -1,0 +1,31 @@
+{
+   "Name": "Spark Application",
+   "ActionOnFailure": "CONTINUE",
+   "HadoopJarStep": {
+      "Jar": "command-runner.jar",
+      "Args": {
+         "command": "spark-submit",
+         "deploy-mode": "cluster",
+         "master": "yarn",
+         "conf": {
+            "spark.driver.core": 4,
+            "spark.driver.memory": "25g",
+            "spark.executor.core": 4,
+            "spark.executor.memory": "25g",
+            "spark.executor.memoryOverhead": "2g",
+            "spark.memory.offHeap.enabled": "true",
+            "spark.memory.offHeap.size": 76969672704,
+            "spark.memory.storageFraction": 0.3,
+            "spark.executor.instances": 45
+         },
+         "args": [
+            "price-modeling-dev",
+            "demand_forecast/training/2022-07-16/newyorkcity/716/2",
+            "demand_forecast/training/2022-07-16/newyorkcity/716/2/train_data.csv",
+            "demand_forecast/training/hyper_param_tuning/newyorkcity/716/2"
+         ],
+         "pyspark_path": "s3://price-modeling/scripts/hyper_param_tuning.py",
+         "archives": "s3://price-modeling/venv/demand_ml.tar.gz#environment"
+      }
+   }
+}

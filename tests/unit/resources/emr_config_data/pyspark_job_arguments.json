@@ -1,0 +1,14 @@
+{
+    "command": "spark-submit",
+    "deploy-mode": "cluster",
+    "master": "yarn",
+    "conf": {
+        "spark.driver.core": 4,
+        "spark.driver.memory": "25g",
+        "spark.executor.core": 4,
+        "spark.executor.memory": "25g",
+        "spark.executor.memoryOverhead": "2g"
+    },
+    "archives": "s3://price-modeling/venv/demand_ml.tar.gz#environment",
+    "pyspark_path": "s3://path/to/script"
+}
