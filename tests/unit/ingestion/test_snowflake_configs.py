@@ -1,3 +1,4 @@
+import csv
 import pytest
 
 from dengbase.ingestion.snowflake_endpoint import SnowflakeConfig
@@ -9,7 +10,7 @@ def sql_query():
 
 
 @pytest.fixture
-def snowflake_source_config_with_raw_sql(sql_query):
+def snowflake_config_with_raw_sql(sql_query):
     return {
         "source": {"query": sql_query, "delimiter": "|"},
         "target": [
@@ -29,7 +30,39 @@ def snowflake_source_config_with_sql_file(tmp_path, sql_query):
     query_path = tmp_path / "sql_query.sql"
     query_path.write_text(sql_query)
 
-    return {"source": {"query": query_path.as_posix(), "delimiter": "|"}}
+    return {
+        "source": {"query": query_path.as_posix(), "delimiter": "|", "quoting_option": "minimal"}
+    }
+
+
+@pytest.fixture
+def snowflake_source_config_with_sql_file_and_invalid_quoting(tmp_path, sql_query):
+
+    query_path = tmp_path / "sql_query.sql"
+    query_path.write_text(sql_query)
+
+    return {
+        "source": {"query": query_path.as_posix(), "delimiter": "|", "quoting_option": "bad_name"}
+    }
+
+
+@pytest.fixture
+def snowflake_source_config_with_sql_file_and_invalid_format(tmp_path, sql_query):
+
+    query_path = tmp_path / "sql_query.sql"
+    query_path.write_text(sql_query)
+
+    return {
+        "target": [
+            {
+                "schema": "schema",
+                "table_name": "table_name",
+                "format": "format",
+                "format_options": "format_options",
+                "schema_file": "schema_file",
+            }
+        ]
+    }
 
 
 @pytest.fixture
@@ -39,7 +72,7 @@ def snowflake_target_config():
             {
                 "schema": "schema",
                 "table_name": "table_name",
-                "format": "format",
+                "format": "csv",
                 "format_options": "format_options",
                 "schema_file": "schema_file",
             }
@@ -55,9 +88,9 @@ def test_snowflake_config_read_sql_file(snowflake_source_config_with_sql_file, s
     assert snowflake_config_with_sql_file.query == sql_query
 
 
-def test_snowflake_source(snowflake_source_config_with_raw_sql, sql_query):
+def test_snowflake_source(snowflake_config_with_raw_sql, sql_query):
     snowflake_config = SnowflakeConfig(
-        name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="source"
+        name="name", config=snowflake_config_with_raw_sql, endpoint_type="source"
     )
 
     assert snowflake_config.name == "name"
@@ -76,7 +109,7 @@ def test_snowflake_target(snowflake_target_config):
     assert snowflake_config._type == "target"
 
     assert snowflake_config.get_targets()[0]["schema"] == "schema"
-    assert snowflake_config.get_targets()[0]["format"] == "format"
+    assert snowflake_config.get_targets()[0]["format"] == "csv"
     assert snowflake_config.get_targets()[0]["format_options"] == "format_options"
     assert snowflake_config.get_targets()[0]["table_name"] == "table_name"
 
@@ -86,17 +119,44 @@ def test_snowflake_target(snowflake_target_config):
         snowflake_config.query
 
 
-def test_snowflake_config_invalid_type_raises_error(snowflake_source_config_with_raw_sql):
+def test_snowflake_config_invalid_type_raises_error(snowflake_config_with_raw_sql):
     with pytest.raises(ValueError, match=r"Got endpoint_type .*"):
         SnowflakeConfig(
             name="name",
-            config=snowflake_source_config_with_raw_sql,
+            config=snowflake_config_with_raw_sql,
             endpoint_type="neither-source-nor-target",
         )
 
 
-def test_snowflake_target_missing_config_parameters(snowflake_source_config_with_raw_sql):
+def test_snowflake_target_missing_config_parameters(snowflake_config_with_raw_sql):
     with pytest.raises(ValueError, match="not in all configuration for target*"):
+        SnowflakeConfig(name="name", config=snowflake_config_with_raw_sql, endpoint_type="target")
+
+
+def test_snowflake_source_invalid_quoting_option(
+    snowflake_source_config_with_sql_file_and_invalid_quoting,
+):
+    with pytest.raises(ValueError, match="must be a value of"):
         SnowflakeConfig(
-            name="name", config=snowflake_source_config_with_raw_sql, endpoint_type="target"
+            name="name",
+            config=snowflake_source_config_with_sql_file_and_invalid_quoting,
+            endpoint_type="source",
+        )
+
+
+def test_snowflake_quoting_option(snowflake_source_config_with_sql_file):
+    config = SnowflakeConfig(
+        name="test", config=snowflake_source_config_with_sql_file, endpoint_type="source"
+    )
+    assert config.quoting_option == csv.QUOTE_MINIMAL
+
+
+def test_snowflake_source_invalid_file_format_for_target(
+    snowflake_source_config_with_sql_file_and_invalid_format,
+):
+    with pytest.raises(ValueError, match="must be a value of"):
+        SnowflakeConfig(
+            name="name",
+            config=snowflake_source_config_with_sql_file_and_invalid_format,
+            endpoint_type="target",
         )
