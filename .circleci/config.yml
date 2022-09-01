@@ -71,33 +71,6 @@ workflows:
           filters: &publish-package-tag-filters
             tags:
               only: /^[0-9]+\.[0-9]+\.[0-9]+(-beta(\.[0-9]+)?)?$/
-      - aws-ecr/build-and-push-image:
-          context: dockerization
-          registry-id: AWS_ECR_REGISTRY_ID
-          dockerfile: Dockerfile
-          path: .
-          region: $AWS_REGION_ENV_VAR_NAME
-          repo: deng-base
-          extra-build-args: --target=base
-          tag: latest
-          requires:
-            - build_and_test
-          filters:
-            branches:
-              only: master
-      - aws-ecr/build-and-push-image:
-          context: dockerization
-          registry-id: AWS_ECR_REGISTRY_ID
-          dockerfile: Dockerfile_conda
-          path: .
-          region: $AWS_REGION_ENV_VAR_NAME
-          repo: conda-deng
-          tag: latest
-          requires:
-            - build_and_test
-          filters:
-            branches:
-              only: master
       - publish_package:
           context:
             - dockerization
