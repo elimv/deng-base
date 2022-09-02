@@ -166,7 +166,7 @@ class SnowflakeEndPoint(EndPoint):
             df = self.snowflake.query_to_df(config.query, column_name_tolower=True)
 
             with self._get_temp_storage_file(suffix=".csv", prefix=item) as file_to_write:
-                df.to_csv(file_to_write, sep=config.delimiter)
+                df.to_csv(file_to_write, quoting=config.quoting_option, sep=config.delimiter)
 
             target.dump_data(item, file_to_write.name)
 
