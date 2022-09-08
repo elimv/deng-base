@@ -55,6 +55,7 @@ freezegun = "^1.1.0"
 sqlparse = "^0.3.0"
 pytest-snowflake = "^0.2.2"
 moto = "^3.0.2"
+bubble-wrap = "^1.0.1"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
