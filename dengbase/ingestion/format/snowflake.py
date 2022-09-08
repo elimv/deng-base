@@ -8,17 +8,12 @@ from typing import Any, Dict, List, Set, Union
 
 
 def _validate(property_name: str, property_val: Union[str, int, float], endpoint_type: str):
-
     """
     Validate the property value against allowed property value
-    @param property_name:  Name of the property
-    @type property_name:  str
-    @param property_val: Value of the property as specified in the config file
-    @type property_val:  Union[str, int, float]
-    @param endpoint_type: Name of the endpoint type, either "source" or "target"
-    @type endpoint_type: str
-    @return: None
-    @rtype: None
+    :param property_name: Name of the property
+    :param property_val: Value of the property as specified in the config file
+    :param endpoint_type:  Name of the endpoint type, either "source" or "target"
+    :return: None
     """
     if property_name in SnowflakeConfig.valid_option and (
         property_val not in SnowflakeConfig.valid_option[property_name]
@@ -43,11 +38,11 @@ class SnowflakeConfig:
             source:
                 query: select col1 from sample_table
                 delimiter: "\t"
-                quoting_option: non_numerical
+                quoting_option: nonnumeric
 
 
     where delimiter and query fields are required, but quoting_option is optional. When
-    quoting_optional is specified, it should be either "minimal", "non_numerical", "none" or "all".
+    quoting_optional is specified, it should be either "minimal", "nonnumeric", "none" or "all".
     These options corresponds to the quoting options available to the to_csv function of the pandas
     dataframe. When quoting_optional is not specified, the quoting of columns defaults to "minimal"
 
@@ -83,16 +78,22 @@ class SnowflakeConfig:
 
     quoting_option_map = {
         "minimal": csv.QUOTE_MINIMAL,
-        "non_numerical": csv.QUOTE_NONNUMERIC,
+        "nonnumeric": csv.QUOTE_NONNUMERIC,
         "none": csv.QUOTE_NONE,
         "all": csv.QUOTE_ALL,
     }
     valid_option = {
-        "quoting_option": ["minimal", "non_numerical", "none", "all"],
+        "quoting_option": list(quoting_option_map.keys()),
         "format": ["csv", "json", "excel"],
     }
 
     def __init__(self, name: str, config: Dict[str, Any], endpoint_type: str):
+        """
+        Initialize the internals of the classes
+        :param name: name of the config
+        :param config: configuration as defined in the config file
+        :param endpoint_type: type of endpoint, either source or target
+        """
 
         self._name = name
         self._type = endpoint_type
@@ -136,8 +137,8 @@ class SnowflakeConfig:
                     self._properties[property_name] = config[endpoint_type][property_name]
             except KeyError as k:
                 errmsg = (
-                    f"{str(k)} must exist in the configuration for Snowflake used as"
-                    f" {endpoint_type}"
+                    f"{str(k)} must exist in the configuration for Snowflake used as "
+                    f"{endpoint_type}"
                 )
                 raise ValueError(errmsg)
 
@@ -149,11 +150,14 @@ class SnowflakeConfig:
 
     @property
     def name(self) -> str:
-        """ Returns the name property """
+        """Returns the name property"""
         return self._name
 
     def get_targets(self) -> List[Dict[str, Any]]:
-        """Returns target config as list."""
+        """
+        Returns target config as list
+        :return: a list of target config
+        """
         if self._type == "source":
             raise ValueError(
                 "Invalid call to get_targets when Snowflake endpoint is used as a source"
@@ -163,8 +167,11 @@ class SnowflakeConfig:
 
     @property
     def query(self) -> str:
-        """Returns query specified in the config, or the query string contained in
-        the specified file"""
+        """
+        Returns query specified in the config, or the query string contained in
+        the specified file
+        :return: query string
+        """
         try:
             query = self._properties["query"]
         except KeyError:
@@ -176,10 +183,16 @@ class SnowflakeConfig:
 
     @property
     def delimiter(self) -> str:
-        """Returns the delimiter string"""
+        """
+        Returns the delimiter string
+        :return: delimiter string
+        """
         return self._properties.get("delimiter", ",")
 
     @property
     def quoting_option(self) -> int:
-        """Returns quoting_option to be used by the snowflake endpoint"""
+        """
+        Returns quoting_option to be used by the snowflake endpoint
+        :return: quoting_option
+        """
         return SnowflakeConfig.quoting_option_map[self._properties.get("quoting_option", "minimal")]
