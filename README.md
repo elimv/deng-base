@@ -38,17 +38,21 @@ as well as set up `git` pre-commit hooks using `pre-commit` (https://pre-commit.
 
 
 ## Publishing the Package
-Create a tag locally and push the tag to github. The tag's pattern should be `cli-v<major>.<minor>.<patch>` where "<major>.<minor>.<patch>"
-follow semantic versioning (see https://semver.org/). 
+We use bubble-wrap (https://github.com/Flatbook/bubble-wrap) to publish the official and beta 
+version of this repo. To publish beta version, create a tag locally and push the tag to the 
+github. The tag should have the pattern `<major>.<minor>.<patch>b<number>`. For example,  
+do the following to tag and publish the current commit as version `0.5.1b0`:
 
 ```bash
-git tag cli-v0.2.0
-git push origin cli-v0.2.0
+git tag 0.5.1b0
+git push origin 0.5.1b0
 ```
 
-Pushing the tag to github will initiate a CI build. 
+To publish the official package, update the "version" in the pyproject.toml file for this repo. 
+Make sure the version number doesn't already exist in the private package repo. If deng-base package
+with the same version number already exists, it won't re-publish this version again. Note 
+also bubble-wrap does not permit skipping a version (e.g. 0.5.0 -> 2.0.0, or 0.5.0 -> 0.7.0). 
+Details of bubble-wrap can be found here: https://sonder.help/en/Engineering/Data/HowToGuides/PublishingPythonPackagesWithCircleCI
+
 If successful the CI build will publish the package to our internal PyPI repository:
 https://sonder.jfrog.io/artifactory/sonder-python/deng-base/
-
-Note: The build will fail to push the package to the internal PyPI repository
-if a package with the same version number already exists.
