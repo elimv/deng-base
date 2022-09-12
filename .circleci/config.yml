@@ -23,8 +23,8 @@ jobs:
           docker_layer_caching: true
       - restore_cache:
           keys:
-            - deng-base-<< pipeline.parameters.image-tag >>-v1-{{ checksum "poetry.lock" }}
-            - deng-base-<< pipeline.parameters.image-tag >>-v1
+            - python-<< pipeline.parameters.image-tag >>-deng-base-v1-{{ checksum "poetry.lock" }}
+            - python-<< pipeline.parameters.image-tag >>-deng-base-v1
       - run:
           name: Install dependencies (without having poetry use a virtualenv)
           command: |
@@ -38,7 +38,7 @@ jobs:
             poetry config virtualenvs.in-project true
             poetry install --remove-untracked
       - save_cache:
-          key: deng-base-<< pipeline.parameters.image-tag >>-v1-{{ checksum "poetry.lock" }}
+          key: python-<< pipeline.parameters.image-tag >>-deng-base-v1-{{ checksum "poetry.lock" }}
           paths:
             - /home/circleci/project/deng-base/.venv
       - run:
