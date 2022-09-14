@@ -254,21 +254,13 @@ class TestSparkJobArguments:
 
 
 class TestPySparkJobSpec:
-    def test_pysparkjob_spec_creation_default(self):
-        job_spec = PySparkJobSpec("Path/to/pyspark")
+    def test_pysparkjob_spec_creation_from_job_step(self):
+        job_step = PySparkStepArguments().set_pyspark_script("path/to/script")
+
+        job_spec = PySparkJobSpec(job_step)
 
         assert job_spec.to_aws()["Name"] == "Spark Application"
-        assert job_spec.to_aws()["ActionOnFailure"] == "TERMINATE_CLUSTER"
-
-    def test_pysparkjob_spec_creation_default_no_script(self):
-
-        with pytest.raises(ValueError) as exception:
-            PySparkJobSpec()
-
-        assert (
-            "Must specify valid path to pyspark script when constructing PySparkJobSpec "
-            "using default values" == str(exception.value)
-        )
+        assert job_spec.to_aws()["ActionOnFailure"] == "CONTINUE"
 
     def test_pysparkjob_spec_creation_from_file(self):
         job_spec = PySparkJobSpec(
@@ -282,7 +274,8 @@ class TestPySparkJobSpec:
         )
 
     def test_set_spark_conf_and_script_and_args_and_archives(self):
-        job_spec = PySparkJobSpec("path/to/spark")
+        job_step = PySparkStepArguments().set_pyspark_script("path/to/script")
+        job_spec = PySparkJobSpec(job_step)
 
         job_spec.set_spark_conf("spark.conf.dummy", 10)
         job_spec.set_spark_args(["args1", "args2", "args3"])
@@ -320,7 +313,7 @@ class TestEmr(TestCase):
     def test_start_cluster_with_steps(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
-        steps = [PySparkJobSpec("path/to/pyspark_script")]
+        steps = [PySparkJobSpec(PySparkStepArguments().set_pyspark_script("path/to/script"))]
         steps_config = [step.to_aws() for step in steps]
         emr = Emr()
 
@@ -344,7 +337,9 @@ class TestEmr(TestCase):
     def test_submit_spark_job_to_cluster(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
-        Emr().submit_spark_job_to_cluster("j-12345", [PySparkJobSpec("path/to/pyspark_script")])
+        Emr().submit_spark_job_to_cluster(
+            "j-12345", [PySparkJobSpec(PySparkStepArguments().set_pyspark_script("path/to/script"))]
+        )
         mock_emr.add_job_flow_steps.assert_called_once()
 
     @patch("dengbase.aws.emr.Emr.get_client_type")
