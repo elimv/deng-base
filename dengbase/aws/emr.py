@@ -146,6 +146,10 @@ class InstanceGroupConfig(Config):
         self._conf = self._raw_conf
 
     @property
+    def conf(self) -> Dict[str, Any]:
+        return self._conf
+
+    @property
     def instance_role(self) -> str:
         """
         Returns the instance role
@@ -340,7 +344,13 @@ class ClusterConfig(Config):
         :return:  string representation of the configuration
         :rtype:  str
         """
-        return json.dumps(self.to_aws())
+        instance_conf = {
+            val.instance_role.lower(): val.conf for val in self._conf["InstanceGroups"].values()
+        }
+
+        conf = dict(filter(lambda an_item: an_item[0] != "InstanceGroups", self._conf.items()))
+
+        return json.dumps({**conf, **instance_conf})
 
 
 class PySparkStepArguments(Config):
@@ -562,36 +572,24 @@ class PySparkJobSpec(Config):
 
     def __init__(
         self,
-        path_to_pyspark_script_path: str = None,
-        arguments_to_pyspark_scripts: List[str] = None,
+        step_args: Optional[PySparkStepArguments] = None,
         config: Optional[PySparkJobSpec] = None,
         config_file: Optional[str] = None,
     ):
         """
-        Constructor. If both parameters are None, a skeleton config is created that will only be
-        successful if more arguments are added.
+        Constructor. It tries to initialize from a source object or config file first. If both are
+        None, then it will initialize this object from step_args. If all 3 params are none an
+        exception is thrown.
         :param config: A source configuration object
         :param config_file: path to configuration file relative to the caller
         """
         super().__init__(config, config_file)
 
         if not self._conf:
-
-            if not path_to_pyspark_script_path:
-                raise ValueError(
-                    "Must specify valid path to pyspark script when constructing "
-                    "PySparkJobSpec using default values"
-                )
-
             self._conf = {
                 "Name": "Spark Application",
-                "ActionOnFailure": "TERMINATE_CLUSTER",
-                "HadoopJarStep": {
-                    "Jar": "command-runner.jar",
-                    "Args": PySparkStepArguments()
-                    .set_pyspark_script(path_to_pyspark_script_path)
-                    .set_spark_args(arguments_to_pyspark_scripts),
-                },
+                "ActionOnFailure": "CONTINUE",
+                "HadoopJarStep": {"Jar": "command-runner.jar", "Args": step_args},
             }
             self.logger.info(f"Created a default PySparkJob: {self}")
 
