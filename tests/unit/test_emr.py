@@ -4,37 +4,32 @@ from pathlib import Path
 from unittest import TestCase, mock
 from unittest.mock import patch
 
-from dengbase.aws.emr import (
-    ClusterConfig,
-    Emr,
-    InstanceGroupConfig,
-    PySparkJobSpec,
-    PySparkStepArguments,
-)
+from dengbase.aws.cluster_config import ClusterConfig, InstanceGroupConfig
+from dengbase.aws.emr import Emr
+from dengbase.aws.pyspark_jobspec_config import PySparkJobSpec
+from dengbase.aws.pyspark_step_config import PySparkStepArguments
 
 abs_file_path = pathlib.Path(__file__).parent.absolute()
 
 
 @pytest.fixture
 def instance_group_config():
-    return InstanceGroupConfig(
-        config_file=str(
-            abs_file_path / Path("resources/emr_config_data/instance_group_config.json")
-        )
+    return InstanceGroupConfig.instance_from_config_file(
+        str(abs_file_path / Path("resources/emr_config_data/instance_group_config.json"))
     )
 
 
 @pytest.fixture
 def cluster_config():
-    return ClusterConfig(
-        config_file=str(abs_file_path / Path("resources/emr_config_data/cluster_config.json"))
+    return ClusterConfig.instance_from_config_file(
+        str(abs_file_path / Path("resources/emr_config_data/cluster_config.json"))
     )
 
 
 @pytest.fixture
 def pyspark_job_arguments_config_no_args():
-    return PySparkStepArguments(
-        config_file=str(
+    return PySparkStepArguments.instance_from_config_file(
+        str(
             abs_file_path
             / Path("resources/emr_config_data/pyspark_job_arguments_no_script_path.json")
         )
@@ -43,10 +38,15 @@ def pyspark_job_arguments_config_no_args():
 
 @pytest.fixture
 def pyspark_job_arguments_config():
-    return PySparkStepArguments(
-        config_file=str(
-            abs_file_path / Path("resources/emr_config_data/pyspark_job_arguments.json")
-        )
+    return PySparkStepArguments.instance_from_config_file(
+        str(abs_file_path / Path("resources/emr_config_data/pyspark_job_arguments.json"))
+    )
+
+
+@pytest.fixture
+def pyspark_job_spec():
+    return PySparkJobSpec.instance_from_config_file(
+        str(abs_file_path / Path("resources/emr_config_data/pyspark_job_spec.json"))
     )
 
 
@@ -55,20 +55,15 @@ class TestInstanceGroupConfig:
         igc = InstanceGroupConfig()
         assert igc.to_aws()["Market"] == "SPOT"
 
-    def test_instance_group_config_creation_from_config_file(self):
-
-        igc = InstanceGroupConfig(
-            config_file=str(
-                abs_file_path / Path("resources/emr_config_data/instance_group_config.json")
-            )
-        )
-        assert igc.to_aws()["Market"] == "SPOT"
-        assert igc.to_aws()["InstanceType"] == "r5.4xlarge"
+    def test_instance_group_config_creation_from_config_file(self, instance_group_config):
+        assert instance_group_config.to_aws()["Market"] == "SPOT"
+        assert instance_group_config.to_aws()["InstanceType"] == "r5.4xlarge"
 
     def test_instance_creation_from_existing_config(self, instance_group_config):
-        clone = InstanceGroupConfig(instance_group_config)
+        clone = InstanceGroupConfig.instance_from_another(instance_group_config)
         assert clone.to_aws()["Market"] == "SPOT"
         assert clone.to_aws()["InstanceType"] == "r5.4xlarge"
+        assert hex(id(instance_group_config._conf)) != hex(id(clone._conf))
 
         instance_group_config.set_instance_type("r5.2xlarge")
         assert clone.to_aws()["InstanceType"] == "r5.4xlarge"
@@ -119,13 +114,13 @@ class TestClusterConfig:
         cluster_config = ClusterConfig()
         assert cluster_config.to_aws()["InstanceGroups"][0]["Name"] == "MASTER__1__m5.xlarge"
 
-    def test_cluster_config_creation_from_file(self):
-
-        cluster_config = ClusterConfig(
-            config_file=str(abs_file_path / Path("resources/emr_config_data/cluster_config.json"))
-        )
-
+    def test_cluster_config_creation_from_file(self, cluster_config):
         assert cluster_config.to_aws()["KeepJobFlowAliveWhenNoSteps"]
+
+    def test_cluster_config_copy_creation(self, cluster_config):
+        clone_cluster_config = ClusterConfig.instance_from_another(cluster_config)
+
+        assert hex(id(cluster_config._conf)) != hex(id(clone_cluster_config._conf))
 
     def test_set_conf(self):
 
@@ -154,28 +149,30 @@ class TestSparkJobArguments:
         assert job_args.to_aws()[5] == "--conf"
         assert job_args.to_aws()[6] == "spark.driver.core=4"
 
-    def test_spark_job_arguments_creation_from_file_no_args(self):
+    def test_spark_job_arguments_creation_from_file_no_args(
+        self, pyspark_job_arguments_config_no_args
+    ):
 
         with pytest.raises(ValueError) as exception:
-            PySparkStepArguments(
-                config_file=str(
-                    abs_file_path
-                    / Path("resources/emr_config_data/pyspark_job_arguments_no_script_path.json")
-                )
-            )
+            pyspark_job_arguments_config_no_args.to_aws()
 
-        assert "Missing field pyspark_path in the config file" == str(exception.value)
-
-    def test_spark_job_arguments_creation_from_file(self):
-        job_args = PySparkStepArguments(
-            config_file=str(
-                abs_file_path / Path("resources/emr_config_data/pyspark_job_arguments.json")
-            )
+        assert "PySparkStepArguments must contain path to the pyspark script" == str(
+            exception.value
         )
 
-        assert job_args.to_aws()[0] == "spark-submit"
-        assert job_args.to_aws()[6] == "s3://price-modeling/venv/demand_ml.tar.gz#environment"
-        assert job_args.to_aws()[-1] == "s3://path/to/script"
+    def test_spark_job_arguments_creation_from_file(self, pyspark_job_arguments_config):
+
+        assert pyspark_job_arguments_config.to_aws()[0] == "spark-submit"
+        assert (
+            pyspark_job_arguments_config.to_aws()[6]
+            == "s3://price-modeling/venv/demand_ml.tar.gz#environment"
+        )
+        assert pyspark_job_arguments_config.to_aws()[-1] == "s3://path/to/script"
+
+    def test_spark_job_arguments_copy_creation(self, pyspark_job_arguments_config):
+
+        clone_config = PySparkStepArguments.instance_from_another(pyspark_job_arguments_config)
+        assert hex(id(clone_config._conf)) != hex(id(pyspark_job_arguments_config._conf))
 
     def test_set_deploy_mode(self):
         jobs_args = PySparkStepArguments()
@@ -254,28 +251,32 @@ class TestSparkJobArguments:
 
 
 class TestPySparkJobSpec:
-    def test_pysparkjob_spec_creation_from_job_step(self):
-        job_step = PySparkStepArguments().set_pyspark_script("path/to/script")
+    def test_pysparkjob_spec_copy_creatipon(self, pyspark_job_spec):
 
-        job_spec = PySparkJobSpec(job_step)
+        clone_config = PySparkJobSpec.instance_from_another(pyspark_job_spec)
+        assert hex(id(clone_config._conf)) != hex(id(pyspark_job_spec._conf))
 
-        assert job_spec.to_aws()["Name"] == "Spark Application"
-        assert job_spec.to_aws()["ActionOnFailure"] == "CONTINUE"
-
-    def test_pysparkjob_spec_creation_from_file(self):
-        job_spec = PySparkJobSpec(
-            config_file=str(abs_file_path / Path("resources/emr_config_data/pyspark_job_spec.json"))
+    def test_pysparkjob_spec_creation_from_file(self, pyspark_job_spec):
+        assert pyspark_job_spec.to_aws()["HadoopJarStep"]["Args"][0] == "spark-submit"
+        assert (
+            pyspark_job_spec.to_aws()["HadoopJarStep"]["Args"][-1]
+            == "demand_forecast/training/hyper_param_tuning/newyorkcity/716/2"
         )
 
-        assert job_spec.to_aws()["HadoopJarStep"]["Args"][0] == "spark-submit"
-        assert (
-            job_spec.to_aws()["HadoopJarStep"]["Args"][-1]
-            == "demand_forecast/training/hyper_param_tuning/newyorkcity/716/2"
+    def test_spark_job_arguments_creation_no_args(self):
+
+        config = PySparkJobSpec()
+
+        with pytest.raises(ValueError) as exception:
+            config.to_aws()
+
+        assert "PySparkStepArguments must contain path to the pyspark script" == str(
+            exception.value
         )
 
     def test_set_spark_conf_and_script_and_args_and_archives(self):
         job_step = PySparkStepArguments().set_pyspark_script("path/to/script")
-        job_spec = PySparkJobSpec(job_step)
+        job_spec = PySparkJobSpec().set_pyspark_job_step(job_step)
 
         job_spec.set_spark_conf("spark.conf.dummy", 10)
         job_spec.set_spark_args(["args1", "args2", "args3"])
@@ -313,7 +314,10 @@ class TestEmr(TestCase):
     def test_start_cluster_with_steps(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
-        steps = [PySparkJobSpec(PySparkStepArguments().set_pyspark_script("path/to/script"))]
+        job_step = PySparkStepArguments().set_pyspark_script("path/to/script")
+        job_spec = PySparkJobSpec().set_pyspark_job_step(job_step)
+
+        steps = [job_spec]
         steps_config = [step.to_aws() for step in steps]
         emr = Emr()
 
@@ -337,9 +341,11 @@ class TestEmr(TestCase):
     def test_submit_spark_job_to_cluster(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
-        Emr().submit_spark_job_to_cluster(
-            "j-12345", [PySparkJobSpec(PySparkStepArguments().set_pyspark_script("path/to/script"))]
-        )
+
+        job_step = PySparkStepArguments().set_pyspark_script("path/to/script")
+        job_spec = PySparkJobSpec().set_pyspark_job_step(job_step)
+
+        Emr().submit_spark_job_to_cluster("j-12345", [job_spec])
         mock_emr.add_job_flow_steps.assert_called_once()
 
     @patch("dengbase.aws.emr.Emr.get_client_type")
