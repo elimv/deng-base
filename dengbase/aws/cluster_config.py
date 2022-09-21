@@ -4,7 +4,7 @@ import json
 from copy import deepcopy
 from typing import Any, Dict, Optional
 
-from dengbase.aws.emr import Config, read_env_file
+from dengbase.aws.emr_config_base import Config, read_env_file
 
 
 class InstanceGroupConfig(Config):

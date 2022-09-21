@@ -5,7 +5,7 @@ from copy import deepcopy
 from functools import reduce
 from typing import Any, Dict, List, Optional, Union
 
-from dengbase.aws.emr import Config, read_env_file
+from dengbase.aws.emr_config_base import Config, read_env_file
 
 
 class PySparkStepArguments(Config):
