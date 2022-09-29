@@ -1,0 +1,18 @@
+{
+    "Name": "TASK__1__r5.4xlarge",
+    "Market": "SPOT",
+    "InstanceRole": "TASK",
+    "InstanceCount": 1,
+    "InstanceType": "r5.4xlarge",
+    "EbsConfiguration": {
+        "EbsBlockDeviceConfigs": [
+            {
+                "VolumeSpecification": {
+                    "SizeInGB": 64,
+                    "VolumeType": "gp2"
+                },
+                "VolumesPerInstance": 4
+            }
+        ]
+    }
+}
