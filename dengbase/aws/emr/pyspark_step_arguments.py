@@ -2,10 +2,9 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
-from functools import reduce
 from typing import Any, Dict, List, Optional, Union
 
-from dengbase.aws.emr_config_base import Config, read_env_file
+from dengbase.aws.emr.emr_config_base import Config, read_env_file
 
 
 class PySparkStepArguments(Config):
@@ -32,6 +31,7 @@ class PySparkStepArguments(Config):
 
         if config:
             self._conf = config
+            self._conf.setdefault("conf", {})
         else:
             self._conf = {
                 "command": "spark-submit",
@@ -54,8 +54,6 @@ class PySparkStepArguments(Config):
         :param number_of_vcores: number of vCores
         :return: this object
         """
-        if "conf" not in self._conf:
-            self._conf["conf"] = {}
         return self.set_spark_conf("spark.driver.core", number_of_vcores)
 
     def set_driver_memory(self, memory: str) -> PySparkStepArguments:
@@ -64,8 +62,6 @@ class PySparkStepArguments(Config):
         :param memory: memory with unit(g, m, k). If no unit is specified, it's assumed to by bytes
         :return: this object
         """
-        if "conf" not in self._conf:
-            self._conf["conf"] = {}
         return self.set_spark_conf("spark.driver.memory", memory)
 
     def set_executor_cores(self, number_of_cores: int) -> PySparkStepArguments:
@@ -75,8 +71,6 @@ class PySparkStepArguments(Config):
         :param number_of_vcores: number of vCores
         :return: this object
         """
-        if "conf" not in self._conf:
-            self._conf["conf"] = {}
         return self.set_spark_conf("spark.executor.core", number_of_cores)
 
     def set_executor_memory(self, memory: str) -> PySparkStepArguments:
@@ -85,8 +79,6 @@ class PySparkStepArguments(Config):
         :param memory: memory with unit(g, m, k). If no unit is specified, it's assumed to by bytes
         :return: this object
         """
-        if "conf" not in self._conf:
-            self._conf["conf"] = {}
         return self.set_spark_conf("spark.executor.memory", memory)
 
     def set_executor_instance(self, num_executors: int) -> PySparkStepArguments:
@@ -95,8 +87,6 @@ class PySparkStepArguments(Config):
         :param num_executors: number of executor instances
         :return:  this object
         """
-        if "conf" not in self._conf:
-            self._conf["conf"] = {}
         return self.set_spark_conf("spark.executor.instances", num_executors)
 
     def set_step_arguments(self, spark_step_config: Dict[str, Any]) -> PySparkStepArguments:
@@ -177,8 +167,11 @@ class PySparkStepArguments(Config):
         :return: a list of arguments
         :rtype: List[str]
         """
-        conf_list = [f"{k}={v}" for k, v in self._conf["conf"].items()]
-        conf: List[str] = reduce(lambda a_list, item: a_list + ["--conf", item], conf_list, [])
+
+        conf = []
+        for key, value in self._conf["conf"].items():
+            conf.extend(["--conf", f"{key}={value}"])
+
         return_list = [
             self._conf["command"],
             "--deploy-mode",

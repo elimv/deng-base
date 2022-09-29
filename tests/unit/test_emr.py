@@ -4,10 +4,10 @@ from pathlib import Path
 from unittest import TestCase, mock
 from unittest.mock import patch
 
-from dengbase.aws.cluster_config import ClusterConfig, InstanceGroupConfig
-from dengbase.aws.emr import Emr
-from dengbase.aws.pyspark_jobspec_config import PySparkJobSpec
-from dengbase.aws.pyspark_step_config import PySparkStepArguments
+from dengbase.aws.emr.cluster_config import ClusterConfig, InstanceGroupConfig
+from dengbase.aws.emr.emr import Emr
+from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
+from dengbase.aws.emr.pyspark_step_arguments import PySparkStepArguments
 
 abs_file_path = pathlib.Path(__file__).parent.absolute()
 
@@ -292,7 +292,7 @@ class TestPySparkJobSpec:
 
 
 class TestEmr(TestCase):
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_start_cluster_with_no_steps(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -310,7 +310,7 @@ class TestEmr(TestCase):
         _, _ = emr.start_cluster("sample", "log_uri", ClusterConfig())
         mock_emr.run_job_flow.assert_called_once_with(**args)
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_start_cluster_with_steps(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -337,7 +337,7 @@ class TestEmr(TestCase):
 
         mock_emr.run_job_flow.assert_called_once_with(**args)
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_submit_spark_job_to_cluster(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -348,7 +348,7 @@ class TestEmr(TestCase):
         Emr().submit_spark_job_to_cluster("j-12345", [job_spec])
         mock_emr.add_job_flow_steps.assert_called_once()
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_describe_cluster(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -360,7 +360,7 @@ class TestEmr(TestCase):
 
         assert "Parameter cluster_id cannot be an empty string" == str(exception.value)
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_is_cluster_running(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -368,7 +368,7 @@ class TestEmr(TestCase):
         ret = Emr().is_cluster_running("j-12345")
         assert ret
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_is_cluster_waiting(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -376,7 +376,7 @@ class TestEmr(TestCase):
         ret = Emr().is_cluster_waiting("j-12345")
         assert ret
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_is_cluster_terminated(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -384,7 +384,7 @@ class TestEmr(TestCase):
         ret = Emr().is_cluster_terminated("j-12345")
         assert ret
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_wait(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_waiter = mock.MagicMock()
@@ -393,7 +393,7 @@ class TestEmr(TestCase):
         Emr().wait_for_job_to_finish("j-12345", "s-12345")
         mock_waiter.wait.assert_called_once()
 
-    @patch("dengbase.aws.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
     def test_stop_cluster(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_client_type.return_value = mock_emr

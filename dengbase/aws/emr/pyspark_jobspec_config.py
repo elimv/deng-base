@@ -4,8 +4,8 @@ import json
 from copy import deepcopy
 from typing import Any, Dict, List, Optional, Union
 
-from dengbase.aws.emr_config_base import Config, read_env_file
-from dengbase.aws.pyspark_step_config import PySparkStepArguments
+from dengbase.aws.emr.emr_config_base import Config, read_env_file
+from dengbase.aws.emr.pyspark_step_arguments import PySparkStepArguments
 
 
 class PySparkJobSpec(Config):
@@ -19,7 +19,7 @@ class PySparkJobSpec(Config):
 
     @classmethod
     def instance_from_another(cls, source: PySparkJobSpec) -> PySparkJobSpec:
-        return cls(deepcopy(source._conf))
+        return cls(deepcopy(json.loads(str(source))))
 
     def __init__(self, configuration: Optional[Dict[str, Any]] = None):
         """
@@ -115,11 +115,7 @@ class PySparkJobSpec(Config):
         """
 
         action_upper = action.upper()
-        if (
-            action_upper != "TERMINATE_CLUSTER"
-            and action_upper != "CANCEL_AND_WAIT"
-            and action_upper != "CONTINUE"
-        ):
+        if action_upper not in ["TERMINATE_CLUSTER", "CANCEL_AND_WAIT", "CONTINUE"]:
             raise ValueError(
                 "Action on failure must be one of TERMINATE_CLUSTER, CANCEL_AND_WAIT " "or CONTINUE"
             )
@@ -149,14 +145,14 @@ class PySparkJobSpec(Config):
 
         conf = dict(filter(lambda an_item: an_item[0] != "HadoopJarStep", self._conf.items()))
 
-        hadoopJar = {
+        hadoop_jar = {
             "HadoopJarStep": {
                 "Jar": self._conf["HadoopJarStep"]["Jar"],
-                "Args": self._conf["HadoopJarStep"]["Args"]._conf,
+                "Args": json.loads(str(self._conf["HadoopJarStep"]["Args"])),
             }
         }
 
-        return json.dumps({**conf, **hadoopJar})
+        return json.dumps({**conf, **hadoop_jar})
 
     def to_aws(self) -> Dict[str, Any]:
         """

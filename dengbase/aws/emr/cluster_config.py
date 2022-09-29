@@ -4,7 +4,7 @@ import json
 from copy import deepcopy
 from typing import Any, Dict, Optional
 
-from dengbase.aws.emr_config_base import Config, read_env_file
+from dengbase.aws.emr.emr_config_base import Config, read_env_file
 
 
 class InstanceGroupConfig(Config):
@@ -51,7 +51,7 @@ class InstanceGroupConfig(Config):
 
     @property
     def conf(self) -> Dict[str, Any]:
-        return self._conf
+        return deepcopy(self._conf)
 
     @property
     def instance_role(self) -> str:
@@ -111,11 +111,7 @@ class InstanceGroupConfig(Config):
         """
 
         instance_role_in_upper = instance_role.upper()
-        if (
-            instance_role_in_upper != "MASTER"
-            and instance_role_in_upper != "CORE"
-            and instance_role_in_upper != "TASK"
-        ):
+        if instance_role_in_upper not in ("MASTER", "CORE", "TASK"):
             raise ValueError("EMR instance role has to be one of MASTER, CORE, or TASK")
 
         self._conf["InstanceRole"] = instance_role_in_upper
@@ -133,7 +129,7 @@ class InstanceGroupConfig(Config):
         :return: this object
         """
         availability_upper = availability_type.upper()
-        if availability_upper != "SPOT" and availability_upper != "ON_DEMAND":
+        if availability_upper not in ("SPOT", "ON_DEMAND"):
             raise ValueError("EMR instance availability has to be either SPOT or ON_DEMAND")
 
         self._conf["Market"] = availability_upper
@@ -144,7 +140,7 @@ class InstanceGroupConfig(Config):
         Returns a dict accepted by AWS emr api.
         :return: a dict accepted by AWS emr api
         """
-        return self._conf
+        return deepcopy(self._conf)
 
     def __str__(self):
         return json.dumps(self._conf)
@@ -257,6 +253,6 @@ class ClusterConfig(Config):
             }
         }
 
-        conf = dict(filter(lambda an_item: an_item[0] != "InstanceGroups", self._conf.items()))
+        conf = {key: value for (key, value) in self._conf.items() if key != "InstanceGroups"}
 
         return json.dumps({**conf, **instance_conf})

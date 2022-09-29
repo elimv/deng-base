@@ -42,8 +42,8 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Tuple
 
 from dengbase.aws.aws_hook import AwsHook
-from dengbase.aws.cluster_config import ClusterConfig
-from dengbase.aws.pyspark_jobspec_config import PySparkJobSpec
+from dengbase.aws.emr.cluster_config import ClusterConfig
+from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
 
 
 class Emr(AwsHook):
