@@ -233,6 +233,7 @@ class TestSparkJobArguments:
             "command": "spark-submit",
             "deploy-mode": "cluster",
             "master": "yarn",
+            "packages": "package_1",
             "conf": {
                 "spark.driver.core": 4,
                 "spark.driver.memory": "25g",
@@ -240,13 +241,20 @@ class TestSparkJobArguments:
                 "spark.executor.memory": "25g",
                 "spark.executor.memoryOverhead": "2g",
             },
-            "archives": "s3://price-modeling/venv/demand_ml.tar.gz#environment",
+            "archives": "s3://path/to/archive",
             "pyspark_path": "s3://path/to/script",
         }
         jobs_args.set_step_arguments(args)
         args["deploy-mode"] = "client"
 
+        assert jobs_args.to_aws()[1] == "--deploy-mode"
         assert jobs_args.to_aws()[2] == "cluster"
+        assert jobs_args.to_aws()[3] == "--master"
+        assert jobs_args.to_aws()[4] == "yarn"
+        assert jobs_args.to_aws()[5] == "--archives"
+        assert jobs_args.to_aws()[6] == "s3://path/to/archive"
+        assert jobs_args.to_aws()[7] == "--packages"
+        assert jobs_args.to_aws()[8] == "package_1"
         assert jobs_args.to_aws()[-1] == "s3://path/to/script"
 
 
