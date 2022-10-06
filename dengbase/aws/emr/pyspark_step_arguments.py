@@ -161,6 +161,24 @@ class PySparkStepArguments(Config):
         self._conf["archives"] = archive
         return self
 
+    def set_packages(self, package_name: str) -> PySparkStepArguments:
+        """
+        Set additional packages to be downloaded for the spark job
+        :param package_name: comma separated list of Maven ordinates
+        :return: this object
+        """
+        self._conf["packages"] = package_name
+        return self
+
+    def _convert_args_to_list(self, arg_names: List[str]) -> List[str]:
+
+        list_to_return = []
+        for arg in arg_names:
+            if arg in self._conf:
+                list_to_return.extend([f"--{arg}", self._conf[arg]])
+
+        return list_to_return
+
     def to_aws(self) -> List[str]:
         """
         Returns a list of arguments to be used by the PySparkJobSpec
@@ -172,16 +190,11 @@ class PySparkStepArguments(Config):
         for key, value in self._conf["conf"].items():
             conf.extend(["--conf", f"{key}={value}"])
 
-        return_list = [
-            self._conf["command"],
-            "--deploy-mode",
-            self._conf["deploy-mode"],
-            "--master",
-            self._conf["master"],
-        ]
+        return_list = [self._conf["command"]]
 
-        if "archives" in self._conf:
-            return_list.extend(["--archives", self._conf["archives"]])
+        return_list.extend(
+            self._convert_args_to_list(["deploy-mode", "master", "archives", "packages"])
+        )
 
         if conf:
             return_list.extend(conf)
