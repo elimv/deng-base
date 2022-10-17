@@ -39,11 +39,24 @@ e.stop_cluster(cluster_id)
 """
 from __future__ import annotations
 
+import logging
+from botocore.waiter import WaiterError
+from tenacity import (
+    after_log,
+    before_log,
+    before_sleep_log,
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_random_exponential,
+)
 from typing import Any, Dict, List, Optional, Tuple
 
 from dengbase.aws.aws_hook import AwsHook
 from dengbase.aws.emr.cluster_config import ClusterConfig
 from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
+
+retry_logger = logging.getLogger("emr.log")
 
 
 class Emr(AwsHook):
@@ -146,6 +159,14 @@ class Emr(AwsHook):
         steps = self.client.add_job_flow_steps(JobFlowId=cluster_id, Steps=step_config_list)
         return steps["StepIds"]
 
+    @retry(
+        wait=wait_random_exponential(multiplier=1, max=60),
+        retry=retry_if_exception_type(WaiterError),
+        stop=stop_after_attempt(10),
+        before=before_log(retry_logger, logging.INFO),
+        after=after_log(retry_logger, logging.INFO),
+        before_sleep=before_sleep_log(retry_logger, logging.INFO),
+    )
     def stop_cluster(self, cluster_ids: List[str]) -> None:
         """
         Stop the cluster
@@ -231,6 +252,14 @@ class Emr(AwsHook):
         """
         self._wait_on_waiter("cluster_running", cluster_id, poll_interval, max_wait_time)
 
+    @retry(
+        wait=wait_random_exponential(multiplier=1, max=60),
+        retry=retry_if_exception_type(WaiterError),
+        stop=stop_after_attempt(10),
+        before=before_log(retry_logger, logging.INFO),
+        after=after_log(retry_logger, logging.INFO),
+        before_sleep=before_sleep_log(retry_logger, logging.INFO),
+    )
     def _wait_on_waiter(
         self,
         waiter_name: str,
@@ -249,4 +278,5 @@ class Emr(AwsHook):
             kwargs["StepId"] = job_id
 
         waiter = self.client.get_waiter(waiter_name)
+        self.logger.info(f"Got waiter {waiter.name}")
         waiter.wait(**kwargs)
