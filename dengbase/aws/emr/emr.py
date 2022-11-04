@@ -40,7 +40,7 @@ e.stop_cluster(cluster_id)
 from __future__ import annotations
 
 import logging
-from botocore.waiter import WaiterError
+from botocore.waiter import ClientError, WaiterError
 from tenacity import (
     after_log,
     before_log,
@@ -109,6 +109,14 @@ class Emr(AwsHook):
         self.job_flow_role = "EMR_EC2_DefaultRole" if job_flow_role is None else job_flow_role
         self.release_label = "emr-6.6.0" if release_label is None else release_label
 
+    @retry(
+        wait=wait_random_exponential(multiplier=10, max=60),
+        retry=retry_if_exception_type(ClientError),
+        stop=stop_after_attempt(10),
+        before=before_log(retry_logger, logging.INFO),
+        after=after_log(retry_logger, logging.INFO),
+        before_sleep=before_sleep_log(retry_logger, logging.INFO),
+    )
     def start_cluster(
         self,
         name: str,
@@ -146,6 +154,14 @@ class Emr(AwsHook):
         cluster_arn = result["ClusterArn"]
         return job_flow_id, cluster_arn
 
+    @retry(
+        wait=wait_random_exponential(multiplier=10, max=60),
+        retry=retry_if_exception_type(ClientError),
+        stop=stop_after_attempt(10),
+        before=before_log(retry_logger, logging.INFO),
+        after=after_log(retry_logger, logging.INFO),
+        before_sleep=before_sleep_log(retry_logger, logging.INFO),
+    )
     def submit_spark_job_to_cluster(
         self, cluster_id: str, step_config: List[PySparkJobSpec]
     ) -> List[str]:
@@ -160,7 +176,7 @@ class Emr(AwsHook):
         return steps["StepIds"]
 
     @retry(
-        wait=wait_random_exponential(multiplier=1, max=60),
+        wait=wait_random_exponential(multiplier=10, max=60),
         retry=retry_if_exception_type(WaiterError),
         stop=stop_after_attempt(10),
         before=before_log(retry_logger, logging.INFO),
@@ -253,7 +269,7 @@ class Emr(AwsHook):
         self._wait_on_waiter("cluster_running", cluster_id, poll_interval, max_wait_time)
 
     @retry(
-        wait=wait_random_exponential(multiplier=1, max=60),
+        wait=wait_random_exponential(multiplier=10, max=60),
         retry=retry_if_exception_type(WaiterError),
         stop=stop_after_attempt(10),
         before=before_log(retry_logger, logging.INFO),
