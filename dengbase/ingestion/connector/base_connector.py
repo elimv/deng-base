@@ -8,6 +8,7 @@ from itertools import chain
 from requests import Response
 from typing import IO, Any, Dict, List, Union
 
+from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.util import Util
 
 
@@ -180,6 +181,7 @@ class BaseConnector:
         parent_data_file: defaultdict,
         dependency: Dict[str, Any],
         current_node: str,
+        node_config: WebApiConfig,
     ):
         """
 

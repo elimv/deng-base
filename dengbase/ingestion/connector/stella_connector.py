@@ -7,6 +7,7 @@ from snowflake.connector.errors import ProgrammingError
 from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector
+from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.sonder_snowflake import SonderSnowflake
 from dengbase.util import Util
 
@@ -115,6 +116,7 @@ class StellaConnector(BaseConnector):
         parent_data_file: defaultdict,
         dependency: Dict[str, Any],
         current_node: str,
+        node_config: WebApiConfig,
     ):
         """
         Given a list of parent and parent data file location, the function returns a dataset that's

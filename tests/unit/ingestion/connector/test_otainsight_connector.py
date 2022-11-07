@@ -6,6 +6,7 @@ from functools import partial
 from unittest import mock
 
 from dengbase.ingestion.connector.otainsight_connector import OtaInsightConnector
+from dengbase.ingestion.format.web import WebApiConfig
 
 
 @responses.activate
@@ -38,6 +39,12 @@ def test_retrieve_data(otainsight_hotels_data):
 def test_resolve_dependent_data(otainsight_hotels_data, otainsight_rates_data):
 
     connector = OtaInsightConnector()
+    rates_webconfig = WebApiConfig(
+        "otairates", {"source": {"url": "https://api.otainsight.com/v3/rates"}}, "source"
+    )
+    market_insight_webconfig = WebApiConfig(
+        "otairates", {"source": {"url": "https://api.otainsight.com/v3/marketinsight"}}, "source"
+    )
 
     defaultlist = partial(defaultdict, list)
     data_cache: defaultdict = defaultdict(defaultlist)
@@ -55,7 +62,7 @@ def test_resolve_dependent_data(otainsight_hotels_data, otainsight_rates_data):
 
     data_cache["hotels"]["root"].append(file_name)
     resolved_data, keys = connector.resolve_dependent_data(
-        ["hotels"], data_cache, {"hotels": "subscription_id"}, "rates"
+        ["hotels"], data_cache, {"hotels": "subscription_id"}, "rates", rates_webconfig
     )
 
     assert resolved_data == [
@@ -65,7 +72,11 @@ def test_resolve_dependent_data(otainsight_hotels_data, otainsight_rates_data):
     assert keys == ["hotels_subscription_id"]
 
     resolved_data, keys = connector.resolve_dependent_data(
-        ["hotels"], data_cache, {"hotels": "subscription_id"}, "marketinsight"
+        ["hotels"],
+        data_cache,
+        {"hotels": "subscription_id"},
+        "marketinsight",
+        market_insight_webconfig,
     )
 
     assert resolved_data == [{"field": {"hotels_subscription_id": 145150}}]
