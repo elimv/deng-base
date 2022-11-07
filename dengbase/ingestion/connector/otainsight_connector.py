@@ -9,6 +9,7 @@ from requests import Response
 from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
+from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.util import Util
 
 
@@ -73,7 +74,13 @@ class OtaInsightConnector(BaseConnector):
     ) -> Response:
         return super().get_response_from_remote_server(remote_uri, params, headers)
 
-    def _resolve_hotels(self, parent_data_files: List[str], field_name: str, current_node: str):
+    def _resolve_hotels(
+        self,
+        parent_data_files: List[str],
+        field_name: str,
+        current_node: str,
+        node_config: WebApiConfig,
+    ):
 
         """
         This function reads the "hotels" data file and extract the field name from the data file.
@@ -102,11 +109,12 @@ class OtaInsightConnector(BaseConnector):
         # Whether the subscription_id field should be included based on the subscribed features
         resolved_data = []
         for each_hotel in parent_data:
-            if current_node in extract_data(each_hotel, "subscribed_features[*].id"):
+            feature = node_config.url.rsplit("/")[-1]
+            if feature in extract_data(each_hotel, "subscribed_features[*].id"):
                 resolved_data.append({"field": {key: extract_data(each_hotel, field_name)}})
             else:
                 self.logger.info(
-                    f"{current_node} is not in the subscribed_features list for "
+                    f"For {current_node}, {feature} is not in the subscribed_features list for "
                     f"subscription id {extract_data(each_hotel, 'subscription_id')}"
                 )
 
@@ -118,6 +126,7 @@ class OtaInsightConnector(BaseConnector):
         parent_data_cache: defaultdict,
         dependency: Dict[str, Any],
         current_node: str,
+        node_config: WebApiConfig,
     ):
         """
         Given a list of parent and parent data file location, the function returns a dataset that's
@@ -142,7 +151,7 @@ class OtaInsightConnector(BaseConnector):
         # parent_data_cache is a defaultdict(dict). For "hotels" data
         # the key of the "dict" is "root" since it's at the root.
         resolved_data, keys = self._resolve_hotels(
-            parent_data_cache["hotels"]["root"], dependency["hotels"], current_node
+            parent_data_cache["hotels"]["root"], dependency["hotels"], current_node, node_config
         )
 
         self.logger.info(f"{resolved_data}, {keys}")

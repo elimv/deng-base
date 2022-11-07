@@ -12,6 +12,7 @@ from requests import codes
 from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
+from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.util import Util
 
 
@@ -196,6 +197,7 @@ class ProcoreConnector(BaseConnector):
         parent_data_cache: defaultdict,
         dependency: Dict[str, Any],
         current_node: str,
+        node_config: WebApiConfig,
     ):
         """
         Given a list of parent and parent data file location, the function returns a dataset that's

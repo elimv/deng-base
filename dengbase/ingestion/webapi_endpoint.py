@@ -181,7 +181,11 @@ class WebApiEndPoint(EndPoint):
                 )
 
                 parent_data, parent_data_key = self.connector.resolve_dependent_data(
-                    parent_list, self.data_cache, self.config[node].dependency, node
+                    parent_list,
+                    self.data_cache,
+                    self.config[node].dependency,
+                    node,
+                    self.config[node],
                 )
 
                 self.logger.info(f"{parent_data}, {parent_data_key}")
