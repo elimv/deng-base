@@ -36,7 +36,7 @@ def test_build_data_cache(otainsight_hotels_data, otainsight_rates_data):
 
     responses.add(
         responses.GET,
-        "https://api.otainsight.com/v3/rates/",
+        "https://api.otainsight.com/v3/rates",
         json=otainsight_rates_data,
         status=200,
     )
