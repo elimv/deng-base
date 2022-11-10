@@ -134,7 +134,7 @@ class SnowflakeEndPoint(EndPoint):
             handler.create_table(table_schema, self.snowflake)
             handler.rename_columns(table_schema, self.snowflake)
             handler.match_table_schema_with_data(table_schema, self.snowflake)
-            # If the is_truncate_required flag is set to true then truncate the data in the table 
+            # If the is_truncate_required flag is set to true then truncate the data in the table
             # before loading/copying data from the csv file
             if target_config.get("is_truncate_required"):
                 handler.truncate_table(table_schema, self.snowflake)
