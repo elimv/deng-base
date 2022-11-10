@@ -64,6 +64,11 @@ class CsvHandler(BaseHandler):
 
         return table_cols, select_cols
 
+    def truncate_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:
+
+        self.logger.info(f"Truncating table from schema: {table_schema}")
+        snowflake.truncate_table(table_schema)
+
     def copy_data(
         self,
         stage_name: str,

@@ -103,7 +103,7 @@ class SnowflakeConfig:
             self._optional: Set[str] = {"quoting_option"}
         elif endpoint_type == "target":
             self._required = {"schema", "table_name", "format", "format_options"}
-            self._optional = {"schema_file", "db_clean_up_query"}
+            self._optional = {"schema_file", "db_clean_up_query", "is_truncate_required"}
         else:
             raise ValueError(
                 f"Got endpoint_type {endpoint_type}. endpoint_type must be either source or target."
