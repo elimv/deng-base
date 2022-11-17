@@ -202,3 +202,8 @@ class BaseHandler(ABC):
         crawler_config["tableprefix"] = "dif_"
 
         return crawler_config
+
+    def truncate_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:
+
+        self.logger.info(f"Truncating table from schema: {table_schema}")
+        snowflake.truncate_table(table_schema)
