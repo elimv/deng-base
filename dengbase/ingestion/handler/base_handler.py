@@ -204,6 +204,13 @@ class BaseHandler(ABC):
         return crawler_config
 
     def truncate_table(self, table_schema: Dict[str, Any], snowflake: SonderSnowflake) -> None:
-
+        backup_table_name = table_schema["tablename"] + "_bkp"
+        clone_table_sql = f"""
+            CREATE OR REPLACE TABLE
+            {table_schema['database']}.{table_schema['schema']}.{backup_table_name}
+            CLONE {table_schema['database']}.{table_schema['schema']}.{table_schema['tablename']}
+            """
+        self.logger.info(f"Creating a backup table: {clone_table_sql} ")
+        snowflake.execute(clone_table_sql)
         self.logger.info(f"Truncating table from schema: {table_schema}")
         snowflake.truncate_table(table_schema)

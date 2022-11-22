@@ -36,7 +36,7 @@ class SnowflakeEndPoint(EndPoint):
         self.logger = Util.get_logger("SnowflakeEndPoint")
         self.user_name = os.environ["SNOWFLAKE_USER"]
         self.password = os.environ["SNOWFLAKE_PASSWORD"]
-        self.role = "DATA"
+        self.role = os.environ["ROLE_NAME"] or "DATA"
         self.warehouse = "DATA"
 
         self.config = {}
@@ -134,9 +134,14 @@ class SnowflakeEndPoint(EndPoint):
             handler.create_table(table_schema, self.snowflake)
             handler.rename_columns(table_schema, self.snowflake)
             handler.match_table_schema_with_data(table_schema, self.snowflake)
-            # If the is_truncate_required flag is set to true then truncate the data in the table
+
+            (source_bucket_name, source_prefix) = self.s3hook.parse_s3_url(data_location_uri)
+            keys = self.s3hook.list_keys(bucket_name=source_bucket_name, prefix=source_prefix)
+
+            # If the is_truncate_required flag is set to true and the key is present
+            # in the specific prefix then truncate the data in the table
             # before loading/copying data from the csv file
-            if target_config.get("is_truncate_required"):
+            if (keys) and (target_config.get("is_truncate_required")):
                 handler.truncate_table(table_schema, self.snowflake)
             handler.copy_data(
                 stage_name, self.snowflake, format_options, f"{db_name}.{schema_name}"
