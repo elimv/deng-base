@@ -36,7 +36,7 @@ class SnowflakeEndPoint(EndPoint):
         self.logger = Util.get_logger("SnowflakeEndPoint")
         self.user_name = os.environ["SNOWFLAKE_USER"]
         self.password = os.environ["SNOWFLAKE_PASSWORD"]
-        self.role = os.environ["ROLE_NAME"] or "DATA"
+        self.role = os.environ.get("SNOWFLAKE_ROLE", "DATA")
         self.warehouse = "DATA"
 
         self.config = {}
