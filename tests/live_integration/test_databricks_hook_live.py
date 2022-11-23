@@ -1,4 +1,6 @@
-import json
+# This test is disabled as we are no longer using databricks
+
+""" import json
 import os
 import pytest
 from botocore.exceptions import ClientError
@@ -63,3 +65,4 @@ def test_import_notebook(databricks):
 
     assert remote_location == "/citest/notebook"
     assert downloaded_nb_json["cells"][0]["source"] == local_nb_json["cells"][0]["source"]
+"""
