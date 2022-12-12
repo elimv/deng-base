@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import uuid
 from datetime import datetime
 from functools import lru_cache
@@ -134,6 +135,7 @@ class S3EndPoint(EndPoint):
 
         data_item_config = self.config[data_item_name]
         data_bucket_name = data_item_config.bucket
+        dest_prefix = data_item_config.prefix
 
         backup_key, latest_key = self._create_key_names(data_item_name)
 
@@ -154,6 +156,11 @@ class S3EndPoint(EndPoint):
         source_bucket = parsed_uri.netloc
 
         if parsed_uri.scheme == "s3":
+            failed_keys = self.s3hook.list_keys(bucket_name=data_bucket_name, prefix=dest_prefix)
+            # Check if theere are any keys already present in the prefix
+            if failed_keys:
+                self._clean_up_failed_files(failed_keys, data_bucket_name)
+
             # Only copy if the file exists in S3.
             if self.s3hook.check_for_key(source_key, source_bucket):
                 self.s3hook.copy(source_key, backup_key, source_bucket, data_bucket_name)
@@ -221,3 +228,19 @@ class S3EndPoint(EndPoint):
                 source_bucket_key=key,
                 dest_bucket_key=destination_key,
             )
+
+    def _clean_up_failed_files(self, keys: List, data_bucket_name: str) -> None:
+        """
+        Clean up data that was left in the datalake working prefix due to previous failed run.
+        asana task:https://app.asana.com/0/inbox/1192059890948040/1203429266179803/1203482540444851
+        :param keys: List of failed keys
+        :param data_bucket_name: the name of the data bucket
+        :return:
+        """
+        # The date and the timestamp will be the same
+        # This will help us identify when was the failed file created in the original prefix
+        for key in keys:
+            failed_key = re.sub(r"working", r"failed", key)
+            self.logger.info(f"Cleaning up failed key {key}")
+            self.s3hook.copy(key, failed_key, data_bucket_name, data_bucket_name)
+            self.s3hook.delete_objects(data_bucket_name, key)
