@@ -157,7 +157,7 @@ class S3EndPoint(EndPoint):
 
         if parsed_uri.scheme == "s3":
             failed_keys = self.s3hook.list_keys(bucket_name=data_bucket_name, prefix=dest_prefix)
-            # Check if theere are any keys already present in the prefix
+            # Check if there are any keys already present in the prefix
             if failed_keys:
                 self._clean_up_failed_files(failed_keys, data_bucket_name)
 

@@ -137,11 +137,15 @@ class SnowflakeEndPoint(EndPoint):
 
             (source_bucket_name, source_prefix) = self.s3hook.parse_s3_url(data_location_uri)
             keys = self.s3hook.list_keys(bucket_name=source_bucket_name, prefix=source_prefix)
+            are_keys_valid = True if keys else False
+            for key in keys:
+                are_keys_valid = False if len(keys) == 1 and key == (source_prefix + "/") else True
 
-            # If the is_truncate_required flag is set to true and the key is present
+            # If the is_truncate_required flag is set to true and if a valid the key is present
+            # i.e the keys returned are not as same as the source_prefix
             # in the specific prefix then truncate the data in the table
             # before loading/copying data from the csv file
-            if (keys) and (target_config.get("is_truncate_required")):
+            if (are_keys_valid) and (target_config.get("is_truncate_required")):
                 handler.truncate_table(table_schema, self.snowflake)
             handler.copy_data(
                 stage_name, self.snowflake, format_options, f"{db_name}.{schema_name}"
