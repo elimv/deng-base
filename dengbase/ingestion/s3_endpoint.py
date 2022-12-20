@@ -1,6 +1,5 @@
 import logging
 import os
-import re
 import uuid
 from datetime import datetime
 from functools import lru_cache
@@ -155,11 +154,12 @@ class S3EndPoint(EndPoint):
 
         source_bucket = parsed_uri.netloc
 
+        failed_keys = self.s3hook.list_keys(bucket_name=data_bucket_name, prefix=dest_prefix)
+        # Check if there are any keys already present in the destination prefix
+        if failed_keys:
+            self._clean_up_failed_files(failed_keys, data_bucket_name, dest_prefix)
+
         if parsed_uri.scheme == "s3":
-            failed_keys = self.s3hook.list_keys(bucket_name=data_bucket_name, prefix=dest_prefix)
-            # Check if there are any keys already present in the prefix
-            if failed_keys:
-                self._clean_up_failed_files(failed_keys, data_bucket_name)
 
             # Only copy if the file exists in S3.
             if self.s3hook.check_for_key(source_key, source_bucket):
@@ -229,7 +229,7 @@ class S3EndPoint(EndPoint):
                 dest_bucket_key=destination_key,
             )
 
-    def _clean_up_failed_files(self, keys: List, data_bucket_name: str) -> None:
+    def _clean_up_failed_files(self, keys: List, data_bucket_name: str, prefix: str) -> None:
         """
         Clean up data that was left in the datalake working prefix due to previous failed run.
         asana task:https://app.asana.com/0/inbox/1192059890948040/1203429266179803/1203482540444851
@@ -240,7 +240,8 @@ class S3EndPoint(EndPoint):
         # The date and the timestamp will be the same
         # This will help us identify when was the failed file created in the original prefix
         for key in keys:
-            failed_key = re.sub(r"working", r"failed", key)
-            self.logger.info(f"Cleaning up failed key {key}")
+            failed_prefix = prefix.replace("/working", "/failed", 1)
+            failed_key = key.replace(f"{prefix}", f"{failed_prefix}", 1)
+            self.logger.info(f"move {key} from the previous failed job to {failed_key}")
             self.s3hook.copy(key, failed_key, data_bucket_name, data_bucket_name)
             self.s3hook.delete_objects(data_bucket_name, key)
