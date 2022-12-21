@@ -268,14 +268,6 @@ class Emr(AwsHook):
         """
         self._wait_on_waiter("cluster_running", cluster_id, poll_interval, max_wait_time)
 
-    @retry(
-        wait=wait_random_exponential(multiplier=10, max=60),
-        retry=retry_if_exception_type(WaiterError),
-        stop=stop_after_attempt(10),
-        before=before_log(retry_logger, logging.INFO),
-        after=after_log(retry_logger, logging.INFO),
-        before_sleep=before_sleep_log(retry_logger, logging.INFO),
-    )
     def _wait_on_waiter(
         self,
         waiter_name: str,
@@ -283,6 +275,26 @@ class Emr(AwsHook):
         poll_interval: int,
         max_wait_time: int,
         job_id: str = None,
+    ):
+
+        waiter = self.client.get_waiter(waiter_name)
+        self.logger.info(f"Got waiter {waiter.name} for cluster {cluster_id}")
+        self._wait(waiter, cluster_id, poll_interval, max_wait_time, job_id)
+
+    @retry(
+        wait=wait_random_exponential(multiplier=100, max=600),
+        retry=retry_if_exception_type(WaiterError),
+        before=before_log(retry_logger, logging.INFO),
+        after=after_log(retry_logger, logging.INFO),
+        before_sleep=before_sleep_log(retry_logger, logging.INFO),
+    )
+    def _wait(
+        self,
+        waiter: Any,
+        cluster_id: str,
+        poll_interval: int,
+        max_wait_time: int,
+        job_id: Optional[str],
     ):
 
         kwargs = {
@@ -293,6 +305,5 @@ class Emr(AwsHook):
         if job_id is not None:
             kwargs["StepId"] = job_id
 
-        waiter = self.client.get_waiter(waiter_name)
-        self.logger.info(f"Got waiter {waiter.name}")
         waiter.wait(**kwargs)
+        self.logger.info(f"Waiter for {cluster_id} has finished waiting.")
