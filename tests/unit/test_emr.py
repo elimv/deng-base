@@ -1,11 +1,12 @@
 import pathlib
 import pytest
+from botocore.waiter import WaiterError
 from pathlib import Path
 from unittest import TestCase, mock
 from unittest.mock import patch
 
 from dengbase.aws.emr.cluster_config import ClusterConfig, InstanceGroupConfig
-from dengbase.aws.emr.emr import Emr
+from dengbase.aws.emr.emr import Emr, EmrClusterFailureError
 from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
 from dengbase.aws.emr.pyspark_step_arguments import PySparkStepArguments
 
@@ -393,7 +394,7 @@ class TestEmr(TestCase):
         assert ret
 
     @patch("dengbase.aws.emr.emr.Emr.get_client_type")
-    def test_wait(self, mock_client_type):
+    def test_wait_for_job_to_finish(self, mock_client_type):
         mock_emr = mock.MagicMock()
         mock_waiter = mock.MagicMock()
         mock_client_type.return_value = mock_emr
@@ -407,3 +408,61 @@ class TestEmr(TestCase):
         mock_client_type.return_value = mock_emr
         Emr().stop_cluster(["sample"])
         mock_emr.terminate_job_flows.assert_called_once()
+
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Waiter.wait")
+    def test_wait_for_cluster_to_terminate_in_case_of_throttling_exception(
+        self, wait_func, mock_client_type
+    ):
+        mock_emr_client = mock.MagicMock()
+        mock_waiter = mock.MagicMock()
+        mock_client_type.return_value = mock_emr_client
+        mock_emr_client.get_waiter.return_value = mock_waiter
+        mock_waiter.wait = wait_func
+        wait_func.side_effect = [
+            WaiterError(
+                name="test waiter",
+                reason="Rate exceeded",
+                last_response={
+                    "Error": {"Message": "Rate exceeded", "Code": "ThrottlingException"},
+                    "ResponseMetadata": {},
+                },
+            ),
+            0,
+        ]
+        Emr().wait_for_cluster_to_terminate("j-12345", multiplier=1, max_wait_time_between_retry=6)
+        assert wait_func.call_count == 2
+
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Waiter.wait")
+    def test_wait_for_cluster_to_terminate_in_case_of_non_throttling_exception(
+        self, wait_func, mock_client_type
+    ):
+        mock_emr_client = mock.MagicMock()
+        mock_waiter = mock.MagicMock()
+        mock_client_type.return_value = mock_emr_client
+        mock_emr_client.get_waiter.return_value = mock_waiter
+        mock_waiter.wait = wait_func
+        wait_func.side_effect = [
+            WaiterError(
+                name="test waiter",
+                reason="Waiter encountered a terminal failure state",
+                last_response={
+                    "Error": {"Message": "Some error occurred", "Code": "SomeException"},
+                    "ResponseMetadata": {},
+                },
+            ),
+            0,
+        ]
+
+        with pytest.raises(EmrClusterFailureError) as err_info:
+            Emr().wait_for_cluster_to_terminate(
+                "j-12345", multiplier=1, max_wait_time_between_retry=6
+            )
+
+        assert (
+            str(err_info.value) == "An error occurred while waiting on EMR cluster [j-12345]: "
+            "{'Message': 'Some error occurred', 'Code': 'SomeException'}"
+        )
+
+        wait_func.assert_called_once()
