@@ -6,11 +6,12 @@ from unittest import TestCase, mock
 from unittest.mock import patch
 
 from dengbase.aws.emr.cluster_config import ClusterConfig, InstanceGroupConfig
-from dengbase.aws.emr.emr import Emr, EmrClusterFailureError
+from dengbase.aws.emr.emr import Emr, EmrClusterFailureError, RetryParameters
 from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
 from dengbase.aws.emr.pyspark_step_arguments import PySparkStepArguments
 
 abs_file_path = pathlib.Path(__file__).parent.absolute()
+retry_param = RetryParameters(10, 60, 1, 2)
 
 
 @pytest.fixture
@@ -430,7 +431,8 @@ class TestEmr(TestCase):
             ),
             0,
         ]
-        Emr().wait_for_cluster_to_terminate("j-12345", multiplier=1, max_wait_time_between_retry=6)
+
+        Emr().wait_for_cluster_to_terminate("j-12345", retry_param)
         assert wait_func.call_count == 2
 
     @patch("dengbase.aws.emr.emr.Emr.get_client_type")
@@ -456,13 +458,44 @@ class TestEmr(TestCase):
         ]
 
         with pytest.raises(EmrClusterFailureError) as err_info:
-            Emr().wait_for_cluster_to_terminate(
-                "j-12345", multiplier=1, max_wait_time_between_retry=6
-            )
+            Emr().wait_for_cluster_to_terminate("j-12345", retry_param)
 
         assert (
             str(err_info.value) == "An error occurred while waiting on EMR cluster [j-12345]: "
             "{'Message': 'Some error occurred', 'Code': 'SomeException'}"
+        )
+
+        wait_func.assert_called_once()
+
+    @patch("dengbase.aws.emr.emr.Emr.get_client_type")
+    @patch("dengbase.aws.emr.emr.Waiter.wait")
+    def test_wait_for_cluster_to_terminate_in_case_of_invalid_exception(
+        self, wait_func, mock_client_type
+    ):
+        mock_emr_client = mock.MagicMock()
+        mock_waiter = mock.MagicMock()
+        mock_client_type.return_value = mock_emr_client
+        mock_emr_client.get_waiter.return_value = mock_waiter
+        mock_waiter.wait = wait_func
+        wait_func.side_effect = [
+            WaiterError(
+                name="test waiter",
+                reason="Waiter encountered a terminal failure state",
+                last_response={
+                    "Invalid": "Unexpected response key",
+                    "ResponseMetadata": {},
+                },
+            ),
+            0,
+        ]
+
+        with pytest.raises(EmrClusterFailureError) as err_info:
+            Emr().wait_for_cluster_to_terminate("j-12345", retry_param)
+
+        assert (
+            str(err_info.value) == "An error occurred while waiting on EMR cluster [j-12345]: "
+            "{'Invalid': 'Unexpected response key', "
+            "'ResponseMetadata': {}}"
         )
 
         wait_func.assert_called_once()

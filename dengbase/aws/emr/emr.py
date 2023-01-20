@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import logging
 from botocore.waiter import ClientError, Waiter, WaiterError
+from collections import namedtuple
 from tenacity import (
     Retrying,
     after_log,
@@ -58,6 +59,13 @@ from dengbase.aws.emr.cluster_config import ClusterConfig
 from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
 
 retry_logger = logging.getLogger("emr.log")
+
+
+RetryParameters = namedtuple(
+    "RetryParameters",
+    "poll_interval, max_wait_time, multiplier, max_wait_time_between_retry",
+    defaults=[60, 36000, 100, 600],
+)
 
 
 class EmrClusterFailureError(Exception):
@@ -243,39 +251,24 @@ class Emr(AwsHook):
         return desc["Cluster"]["Status"]["State"] == "TERMINATED"
 
     def wait_for_job_to_finish(
-        self,
-        cluster_id: str,
-        job_id: str,
-        poll_interval: int = 60,
-        max_wait_time: int = 36000,
-        multiplier: int = 100,
-        max_wait_time_between_retry=600,
+        self, cluster_id: str, job_id: str, retry_param: RetryParameters = RetryParameters()
     ) -> None:
         """
         Wait for the job to finish
         :param cluster_id: cluster id
         :param job_id: job id
-        :param poll_interval: how often to poll, in seconds
-        :param max_wait_time: maximum time to wait
+        :param retry_param: parameters to supply to the retry function
         :return: None
         """
         self._wait_on_waiter(
             "step_complete",
             cluster_id,
-            poll_interval,
-            max_wait_time,
-            multiplier,
-            max_wait_time_between_retry,
+            retry_param,
             job_id=job_id,
         )
 
     def wait_for_cluster_to_terminate(
-        self,
-        cluster_id: str,
-        poll_interval: int = 60,
-        max_wait_time: int = 36000,
-        multiplier: int = 100,
-        max_wait_time_between_retry=600,
+        self, cluster_id: str, retry_params: RetryParameters = RetryParameters()
     ) -> None:
         """
         Wait for the cluster to terminate
@@ -284,22 +277,10 @@ class Emr(AwsHook):
         :param max_wait_time: maximum time to wait, in seconds
         :return: None
         """
-        self._wait_on_waiter(
-            "cluster_terminated",
-            cluster_id,
-            poll_interval,
-            max_wait_time,
-            multiplier,
-            max_wait_time_between_retry,
-        )
+        self._wait_on_waiter("cluster_terminated", cluster_id, retry_params)
 
     def wait_for_cluster_to_run(
-        self,
-        cluster_id: str,
-        poll_interval: int = 60,
-        max_wait_time: int = 36000,
-        multiplier: int = 100,
-        max_wait_time_between_retry=600,
+        self, cluster_id: str, retry_params: RetryParameters = RetryParameters()
     ) -> None:
         """
         Wait for the cluster to be in running state
@@ -308,36 +289,35 @@ class Emr(AwsHook):
         :param max_wait_time: maximum time to wait, in seconds
         :return: None
         """
-        self._wait_on_waiter(
-            "cluster_running",
-            cluster_id,
-            poll_interval,
-            max_wait_time,
-            multiplier,
-            max_wait_time_between_retry,
-        )
+        self._wait_on_waiter("cluster_running", cluster_id, retry_params)
 
     def _wait_on_waiter(
         self,
         waiter_name: str,
         cluster_id: str,
-        poll_interval: int,
-        max_wait_time: int,
-        multiplier: int,
-        max_wait_time_between_retry: int,
+        retry_params: RetryParameters = RetryParameters(),
         job_id: str = None,
     ):
 
         waiter = self.client.get_waiter(waiter_name)
         self.logger.info(f"Got waiter {waiter.name} for cluster {cluster_id}")
         retry_function = Retrying(
-            wait=wait_random_exponential(multiplier=multiplier, max=max_wait_time_between_retry),
+            wait=wait_random_exponential(
+                multiplier=retry_params.multiplier, max=retry_params.max_wait_time_between_retry
+            ),
             retry=retry_if_exception_type(WaiterError),
             before=before_log(retry_logger, logging.INFO),
             after=after_log(retry_logger, logging.INFO),
             before_sleep=before_sleep_log(retry_logger, logging.INFO),
         )
-        retry_function(self._wait, waiter, cluster_id, poll_interval, max_wait_time, job_id)
+        retry_function(
+            self._wait,
+            waiter,
+            cluster_id,
+            retry_params.poll_interval,
+            retry_params.max_wait_time,
+            job_id,
+        )
 
     def _wait(
         self,
