@@ -40,8 +40,10 @@ e.stop_cluster(cluster_id)
 from __future__ import annotations
 
 import logging
-from botocore.waiter import ClientError, WaiterError
+from botocore.waiter import ClientError, Waiter, WaiterError
+from collections import namedtuple
 from tenacity import (
+    Retrying,
     after_log,
     before_log,
     before_sleep_log,
@@ -57,6 +59,25 @@ from dengbase.aws.emr.cluster_config import ClusterConfig
 from dengbase.aws.emr.pyspark_jobspec_config import PySparkJobSpec
 
 retry_logger = logging.getLogger("emr.log")
+
+
+RetryParameters = namedtuple(
+    "RetryParameters",
+    "poll_interval, max_wait_time, multiplier, max_wait_time_between_retry",
+    defaults=[60, 36000, 100, 600],
+)
+
+
+class EmrClusterFailureError(Exception):
+
+    error_str = "An error occurred while waiting on EMR cluster"
+
+    def __init__(self, cluster_id: str, errors: Dict[str, Any]):
+        self.cluster_id = cluster_id
+        self.errors = errors
+
+    def __str__(self):
+        return f"{self.error_str} [{self.cluster_id}]: {self.errors}"
 
 
 class Emr(AwsHook):
@@ -177,7 +198,7 @@ class Emr(AwsHook):
 
     @retry(
         wait=wait_random_exponential(multiplier=10, max=60),
-        retry=retry_if_exception_type(WaiterError),
+        retry=retry_if_exception_type(ClientError),
         stop=stop_after_attempt(10),
         before=before_log(retry_logger, logging.INFO),
         after=after_log(retry_logger, logging.INFO),
@@ -230,22 +251,24 @@ class Emr(AwsHook):
         return desc["Cluster"]["Status"]["State"] == "TERMINATED"
 
     def wait_for_job_to_finish(
-        self, cluster_id: str, job_id: str, poll_interval: int = 60, max_wait_time: int = 36000
+        self, cluster_id: str, job_id: str, retry_param: RetryParameters = RetryParameters()
     ) -> None:
         """
         Wait for the job to finish
         :param cluster_id: cluster id
         :param job_id: job id
-        :param poll_interval: how often to poll, in seconds
-        :param max_wait_time: maximum time to wait
+        :param retry_param: parameters to supply to the retry function
         :return: None
         """
         self._wait_on_waiter(
-            "step_complete", cluster_id, poll_interval, max_wait_time, job_id=job_id
+            "step_complete",
+            cluster_id,
+            retry_param,
+            job_id=job_id,
         )
 
     def wait_for_cluster_to_terminate(
-        self, cluster_id: str, poll_interval: int = 60, max_wait_time: int = 36000
+        self, cluster_id: str, retry_params: RetryParameters = RetryParameters()
     ) -> None:
         """
         Wait for the cluster to terminate
@@ -254,10 +277,10 @@ class Emr(AwsHook):
         :param max_wait_time: maximum time to wait, in seconds
         :return: None
         """
-        self._wait_on_waiter("cluster_terminated", cluster_id, poll_interval, max_wait_time)
+        self._wait_on_waiter("cluster_terminated", cluster_id, retry_params)
 
     def wait_for_cluster_to_run(
-        self, cluster_id: str, poll_interval: int = 60, max_wait_time: int = 36000
+        self, cluster_id: str, retry_params: RetryParameters = RetryParameters()
     ) -> None:
         """
         Wait for the cluster to be in running state
@@ -266,31 +289,39 @@ class Emr(AwsHook):
         :param max_wait_time: maximum time to wait, in seconds
         :return: None
         """
-        self._wait_on_waiter("cluster_running", cluster_id, poll_interval, max_wait_time)
+        self._wait_on_waiter("cluster_running", cluster_id, retry_params)
 
     def _wait_on_waiter(
         self,
         waiter_name: str,
         cluster_id: str,
-        poll_interval: int,
-        max_wait_time: int,
+        retry_params: RetryParameters = RetryParameters(),
         job_id: str = None,
     ):
 
         waiter = self.client.get_waiter(waiter_name)
         self.logger.info(f"Got waiter {waiter.name} for cluster {cluster_id}")
-        self._wait(waiter, cluster_id, poll_interval, max_wait_time, job_id)
+        retry_function = Retrying(
+            wait=wait_random_exponential(
+                multiplier=retry_params.multiplier, max=retry_params.max_wait_time_between_retry
+            ),
+            retry=retry_if_exception_type(WaiterError),
+            before=before_log(retry_logger, logging.INFO),
+            after=after_log(retry_logger, logging.INFO),
+            before_sleep=before_sleep_log(retry_logger, logging.INFO),
+        )
+        retry_function(
+            self._wait,
+            waiter,
+            cluster_id,
+            retry_params.poll_interval,
+            retry_params.max_wait_time,
+            job_id,
+        )
 
-    @retry(
-        wait=wait_random_exponential(multiplier=100, max=600),
-        retry=retry_if_exception_type(WaiterError),
-        before=before_log(retry_logger, logging.INFO),
-        after=after_log(retry_logger, logging.INFO),
-        before_sleep=before_sleep_log(retry_logger, logging.INFO),
-    )
     def _wait(
         self,
-        waiter: Any,
+        waiter: Waiter,
         cluster_id: str,
         poll_interval: int,
         max_wait_time: int,
@@ -305,5 +336,19 @@ class Emr(AwsHook):
         if job_id is not None:
             kwargs["StepId"] = job_id
 
-        waiter.wait(**kwargs)
+        try:
+            waiter.wait(**kwargs)
+        except WaiterError as ex:
+            response = ex.last_response
+            self.logger.info(f"Last response in WaiterError = {response}")
+            # If the error raised by AWS has a code of "ThrottlingException" then we re-raise it
+            # for retry. Otherwise we stop retrying.
+            if "Error" in response and "Code" in response["Error"]:
+                error_code = response["Error"]["Code"]
+                if error_code == "ThrottlingException":
+                    raise ex
+                else:
+                    raise EmrClusterFailureError(cluster_id, response["Error"])
+            raise EmrClusterFailureError(cluster_id, response)
+
         self.logger.info(f"Waiter for {cluster_id} has finished waiting.")
