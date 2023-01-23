@@ -157,7 +157,7 @@ class TestS3EndPoint(TestCase):
         latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
         backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
         self.assertTrue(len(latest_keys) == 1)
-        self.assertTrue(len(backup_keys) == 2)
+        self.assertTrue(len(backup_keys) == 1)
 
     @mock_s3
     def test_collect_data_move_files_between_s3_buckets(self):
