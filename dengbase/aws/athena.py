@@ -4,7 +4,7 @@ from dengbase.aws.aws import Aws
 
 
 class Athena(Aws):
-    """ Wrapper for commonly used Athena tasks"""
+    """Wrapper for commonly used Athena tasks"""
 
     DEFAULT_QUERY_MAX_RESULTS = 1000
     FAST_QUERY_LIMIT_SECONDS = 3600
@@ -41,7 +41,7 @@ class Athena(Aws):
         return response["QueryExecutionId"]
 
     def ret_query_execution(self, query_execution_id):
-        """ return query execution status and metadata"""
+        """return query execution status and metadata"""
         response = self.client.get_query_execution(QueryExecutionId=query_execution_id)
         return response
 

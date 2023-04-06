@@ -58,7 +58,7 @@ class Util:
         )
 
     def ret_rows_html(self, cols, rows, display="horizontal"):
-        """ return rows as html formatted """
+        """return rows as html formatted"""
         html = "<html><head></head><body>"
         if display == "horizontal":
             html += (
@@ -98,7 +98,7 @@ class Util:
         return html
 
     def save_to_file(self, contents, filename=None):
-        """ save contents to file and return filename """
+        """save contents to file and return filename"""
         if filename is None:  # generate filename
             filename = (
                 self.tmp_dir
@@ -125,7 +125,7 @@ class Util:
 
     @staticmethod
     def ret_hours_mins_rounded(duration, duration_unit="minute"):
-        """ return string in x hours y mins format rounded up"""
+        """return string in x hours y mins format rounded up"""
         if duration_unit == "second":
             minutes = int(duration) / 60
         elif duration_unit == "hour":
@@ -155,7 +155,7 @@ class Util:
 
     @staticmethod
     def ret_hours_mins(duration, duration_unit="minute"):
-        """ return string in x hours y mins format """
+        """return string in x hours y mins format"""
         if duration_unit == "second":
             minutes = int(duration) / 60
         elif duration_unit == "hour":
@@ -183,7 +183,7 @@ class Util:
 
     @staticmethod
     def chk_execute_now(cron_sched, currtime=None):
-        """ check if cron schedule means it is to be executed or not """
+        """check if cron schedule means it is to be executed or not"""
         print(cron_sched)
         if currtime is None:
             currtime = datetime.now()
@@ -220,7 +220,7 @@ class Util:
         return final_email_str[1:]
 
     def ret_stroflist(self, lst):
-        """ recursive function to stringify list """
+        """recursive function to stringify list"""
         if len(lst) == 0:
             return ""
         else:
@@ -232,9 +232,9 @@ class Util:
         if input:
             # unicode invalid characters
             RE_XML_ILLEGAL = (
-                u"([\u0000-\u0008\u000b-\u000c\u000e-\u001f\ufffe-\uffff])"
-                + u"|"
-                + u"([%s-%s][^%s-%s])|([^%s-%s][%s-%s])|([%s-%s]$)|(^[%s-%s])"
+                "([\u0000-\u0008\u000b-\u000c\u000e-\u001f\ufffe-\uffff])"
+                + "|"
+                + "([%s-%s][^%s-%s])|([^%s-%s][%s-%s])|([%s-%s]$)|(^[%s-%s])"
                 % (
                     chr(0xD800),
                     chr(0xDBFF),
@@ -257,7 +257,7 @@ class Util:
 
     @staticmethod
     def random_list(a):
-        """ randomize list"""
+        """randomize list"""
         b = []
         for i in range(len(a)):
             element = random.choice(a)
@@ -268,7 +268,7 @@ class Util:
 
     @staticmethod
     def ret_list_of_files(directory):
-        """ return list of files in directory """
+        """return list of files in directory"""
         files = [os.path.join(directory, fn) for fn in next(os.walk(directory))[2]]
         return files
 
@@ -289,7 +289,7 @@ class Util:
 
     @staticmethod
     def safe_str(obj):
-        """ return the byte string representation of obj """
+        """return the byte string representation of obj"""
         try:
             return str(obj)
         except UnicodeEncodeError:

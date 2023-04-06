@@ -7,7 +7,7 @@ from dengbase.logger import logger
 
 
 class S3(Aws):
-    """ Wrapper for commonly used s3 tasks"""
+    """Wrapper for commonly used s3 tasks"""
 
     SERVICE_NAME = "s3"
 
@@ -54,11 +54,11 @@ class S3(Aws):
             self.client.download_fileobj(bucket_name, key, f)
 
     def put_object(self, data, bucket_name, object_name):
-        """ put data into bucket and object"""
+        """put data into bucket and object"""
         self.client.put_object(Body=data, Bucket=bucket_name, Key=object_name)
 
     def delete_object(self, bucket_name, object_name):
-        """ put data into bucket and object"""
+        """put data into bucket and object"""
         self.client.delete_object(Bucket=bucket_name, Key=object_name)
 
     def upload_file(self, bucket_name, object_name, upload_file):
@@ -73,7 +73,7 @@ class S3(Aws):
 
     @staticmethod
     def ret_s3_bucket_and_folder(s3_path):
-        """ break s3 path into bucket, folder and the last folder or filename"""
+        """break s3 path into bucket, folder and the last folder or filename"""
         if S3.is_valid_s3_path(s3_path):
             m = re.match(r"^s3://([^/]+)/?(.*?([^/]+)/?)?$", s3_path)
             bucket = m.group(1)

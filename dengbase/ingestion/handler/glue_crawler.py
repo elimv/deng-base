@@ -89,7 +89,7 @@ def smart_parse_type(
 
 
 class GlueCrawler:
-    """Wrapper class that contains Glue crawling operations """
+    """Wrapper class that contains Glue crawling operations"""
 
     # in seconds
     TIME_OUT = 1200
@@ -150,7 +150,7 @@ class GlueCrawler:
             )
 
     def _glue_crawl(self) -> None:
-        """ glue crawl s3 """
+        """glue crawl s3"""
         # ensure crawler is ready
         self.wait_for_crawler_ready_state(self.crawler_name, self.TIME_OUT)
 
@@ -161,7 +161,7 @@ class GlueCrawler:
         self.wait_for_crawler_ready_state(self.crawler_name, self.TIME_OUT)
 
     def start_crawl(self) -> None:
-        """ main entry point for glue crawl operations """
+        """main entry point for glue crawl operations"""
 
         self._create_glue_crawler()
 
