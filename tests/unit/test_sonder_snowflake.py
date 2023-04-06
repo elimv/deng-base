@@ -35,6 +35,18 @@ def snowfake_prepared_for_insert_from_df(snowfake):
         path=str(RESOURCES_DIRECTORY / "sonder_snowflake" / "table_description.csv"),
         cursor_description=cursor_description,
     )
+    dataframe = pd.DataFrame(
+        columns=["current_database", "current_schema"], data=[["test_db", "test_schema"]]
+    )
+    snowfake.register_query_from_dataframe(
+        "select current_database(), current_schema();",
+        dataframe=dataframe,
+        cursor_description=[
+            ("CURRENT_DATABASE()", 2, None, 16777216, None, None, True),
+            ("CURRENT_SCHEMA()", 2, None, 16777216, None, None, True),
+        ],
+    )
+
     return snowfake
 
 
