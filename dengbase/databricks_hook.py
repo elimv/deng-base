@@ -447,7 +447,7 @@ class DatabricksHook(BaseHook):
         return self._submit_run(json_data, asynchronous)
 
     def upload_file(
-        self, file_name: str, remote_path: Union[str, None] = None, overwrite: bool = False
+        self, file_name: str, remote_path: Optional[str], overwrite: bool = False
     ) -> str:
         """
         Upload a local file on Databricks dbfs to the location specified by remote_path.  More
