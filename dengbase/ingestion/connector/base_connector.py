@@ -165,7 +165,7 @@ class BaseConnector:
         remote_uri: str,
         params: Dict[str, str],
         path_params: Dict[str, Any],
-    ) -> str:
+    ):
         """
 
         :param data_item_name: data item name

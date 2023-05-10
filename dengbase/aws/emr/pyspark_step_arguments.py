@@ -134,7 +134,7 @@ class PySparkStepArguments(Config):
         self._conf["pyspark_path"] = path_to_script
         return self
 
-    def set_spark_args(self, args: List[str] = None) -> PySparkStepArguments:
+    def set_spark_args(self, args: Optional[List[str]] = None) -> PySparkStepArguments:
         """
         Sets the list of arguments to the pyspark script. It should NOT include the location of the
         pyspark script. The list can be mutated  outside of this function without impact behavior

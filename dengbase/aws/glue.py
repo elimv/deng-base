@@ -5,7 +5,7 @@ from dengbase.logger import logger
 
 
 class Glue(AwsHook):
-    """ Wrapper for commonly used Glue tasks"""
+    """Wrapper for commonly used Glue tasks"""
 
     SERVICE_NAME = "glue"
 

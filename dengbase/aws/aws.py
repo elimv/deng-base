@@ -4,7 +4,7 @@ from dengbase.base import BaseHook
 
 
 class Aws(BaseHook):
-    """Wrapper for providing credentials for AWS """
+    """Wrapper for providing credentials for AWS"""
 
     SERVICE_NAME = "aws"
 

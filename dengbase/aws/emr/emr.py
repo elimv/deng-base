@@ -296,7 +296,7 @@ class Emr(AwsHook):
         waiter_name: str,
         cluster_id: str,
         retry_params: RetryParameters = RetryParameters(),
-        job_id: str = None,
+        job_id: Optional[str] = None,
     ):
 
         waiter = self.client.get_waiter(waiter_name)

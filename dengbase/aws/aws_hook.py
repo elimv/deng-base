@@ -65,7 +65,7 @@ class AwsHook(BaseHook):
         return self.get_client_type("sts").get_caller_identity()
 
     def get_resource_type(self, resource_type, region_name=None, config=None):
-        """ Get the underlying boto3 resource using boto3 session"""
+        """Get the underlying boto3 resource using boto3 session"""
         region_name = self.region_name if region_name is None else region_name
         return boto3.resource(
             resource_type, region_name=region_name, config=config, verify=self.verify

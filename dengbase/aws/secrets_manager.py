@@ -5,12 +5,12 @@ from dengbase.aws.aws import Aws
 
 
 class SecretsManager(Aws):
-    """ Wrapper for commonly used Secrets Manager tasks"""
+    """Wrapper for commonly used Secrets Manager tasks"""
 
     SERVICE_NAME = "secretsmanager"
 
     def get_secret(self, secret_name):
-        """ call AWS SM and return secret"""
+        """call AWS SM and return secret"""
         try:
             get_secret_value_response = self.client.get_secret_value(SecretId=secret_name)
         except ClientError as e:

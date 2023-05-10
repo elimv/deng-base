@@ -2,7 +2,7 @@ from dengbase.aws.aws import Aws
 
 
 class Dms(Aws):
-    """ Wrapper for commonly used Dms tasks"""
+    """Wrapper for commonly used Dms tasks"""
 
     CLIENT_NAME = "dms"
 

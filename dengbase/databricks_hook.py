@@ -6,7 +6,7 @@ import requests
 from requests import exceptions as requests_exceptions
 from requests.auth import AuthBase
 from time import sleep
-from typing import Any, Callable, Dict, List, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 from urllib.parse import urlparse
 
 from dengbase.base import BaseHook
@@ -388,8 +388,8 @@ class DatabricksHook(BaseHook):
         cluster_name: str,
         init_script: str,
         existing_cluster: bool = True,
-        parameters: List[str] = None,
-        libs: List[str] = None,
+        parameters: Optional[List[str]] = None,
+        libs: Optional[List[str]] = None,
         asynchronous: bool = False,
     ) -> int:
         """
@@ -446,7 +446,9 @@ class DatabricksHook(BaseHook):
 
         return self._submit_run(json_data, asynchronous)
 
-    def upload_file(self, file_name: str, remote_path: str = None, overwrite: bool = False) -> str:
+    def upload_file(
+        self, file_name: str, remote_path: Optional[str], overwrite: bool = False
+    ) -> str:
         """
         Upload a local file on Databricks dbfs to the location specified by remote_path.  More
         about the Databricks dbfs util can be found  `here`_. This
