@@ -17,8 +17,8 @@ class S3Config:
                                'archive': 'prefix/archive/data_item',
                                'suffix': 'csv'},
             'target': {'bucket': 'sonder-datalake-prod',
-                               'prefix': 'prefix/working/data_item',
-                               'suffix': 'csv'}
+                       'prefix': 'prefix/working/data_item',
+                       'suffix': 'csv'}
            }
         """
 
@@ -32,7 +32,7 @@ class S3Config:
             self._required = {"bucket", "prefix", "suffix", "archive"}
         elif endpoint_type == "target":
             self._required = {"bucket", "prefix", "suffix"}
-            self._optional = {"latest_file_prefix"}
+            self._optional = {"latest_file_prefix", "move_existing_working_file"}
         else:
             raise ValueError(
                 f"Got endpoint_type {endpoint_type}. endpoint_type must be either source or target."
@@ -102,3 +102,14 @@ class S3Config:
         if not isinstance(value, str):
             raise ValueError("The 'latest_file_prefix' must be a path")
         self._properties["latest_file_prefix"] = value
+
+    @property
+    def move_existing_working_file(self) -> Optional[bool]:
+        return self._properties.get("move_existing_working_file", True)
+
+    @move_existing_working_file.setter
+    def move_existing_working_file(self, value: bool) -> None:
+        if not isinstance(value, bool):
+            raise ValueError("The 'move_existing_working_file' must be a boolean")
+
+        self._properties["move_existing_working_file"] = value

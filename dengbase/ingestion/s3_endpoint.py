@@ -154,10 +154,13 @@ class S3EndPoint(EndPoint):
 
         source_bucket = parsed_uri.netloc
 
-        failed_keys = self.s3hook.list_keys(bucket_name=data_bucket_name, prefix=dest_prefix)
-        # Check if there are any keys already present in the destination prefix
-        if failed_keys:
-            self._clean_up_failed_files(failed_keys, data_bucket_name, dest_prefix)
+        # Check if there are any keys already present in the destination prefix, only
+        # move if keys exist and configured to do so
+        existing_keys_in_dest_prefix = self.s3hook.list_keys(
+            bucket_name=data_bucket_name, prefix=dest_prefix
+        )
+        if existing_keys_in_dest_prefix and data_item_config.move_existing_working_file:
+            self._clean_up_failed_files(existing_keys_in_dest_prefix, data_bucket_name, dest_prefix)
 
         if parsed_uri.scheme == "s3":
 
@@ -240,8 +243,11 @@ class S3EndPoint(EndPoint):
         # The date and the timestamp will be the same
         # This will help us identify when was the failed file created in the original prefix
         for key in keys:
-            failed_prefix = prefix.replace("/working", "/failed", 1)
-            failed_key = key.replace(f"{prefix}", f"{failed_prefix}", 1)
-            self.logger.info(f"move {key} from the previous failed job to {failed_key}")
-            self.s3hook.copy(key, failed_key, data_bucket_name, data_bucket_name)
-            self.s3hook.delete_objects(data_bucket_name, key)
+            if "/working/" in prefix:
+                failed_prefix = prefix.replace("/working", "/failed", 1)
+                failed_key = key.replace(f"{prefix}", f"{failed_prefix}", 1)
+                self.logger.info(f"move {key} from the previous failed job to {failed_key}")
+                self.s3hook.copy(key, failed_key, data_bucket_name, data_bucket_name)
+                self.s3hook.delete_objects(data_bucket_name, key)
+            else:
+                self.logger.info(f"Prefix {prefix} doesn't contain the word 'working'")
