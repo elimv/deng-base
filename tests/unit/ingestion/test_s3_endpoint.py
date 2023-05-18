@@ -88,6 +88,117 @@ class TestS3EndPoint(TestCase):
         )
 
     @mock_s3
+    def test_dump_data(self):
+        @mock_s3
+        def test_dump_data_with_moving_existing_files_in_working(data_item: str):
+            path = pathlib.Path(__file__).parent.absolute()
+
+            hook = S3Hook(
+                aws_access_key_id="access-key",
+                aws_secret_access_key="secretkey",
+                aws_session_token="token",
+                region_name="us-sfo1-1",
+            )
+
+            timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+            prefix = self.s3ep_target.config[data_item].prefix
+
+            hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
+
+            local_file_path = os.path.join(path, "data/local_test_file")
+            hook.load_file(
+                local_file_path,
+                f"{prefix}/{self.utcdate}/{timestamp}/{data_item}_{timestamp}",
+                bucket_name="sonder-datalake-prod",
+            )
+
+            self.s3ep_target.dump_data(data_item, local_file_path)
+
+            keys = hook.list_keys(
+                bucket_name="sonder-datalake-prod",
+                prefix=f"{prefix}/{self.utcdate}/{timestamp}",
+            )
+
+            failed_keys = hook.list_keys(
+                bucket_name="sonder-datalake-prod",
+                prefix=f"{prefix.replace('/working', '/failed')}/{self.utcdate}/{timestamp}",
+            )
+
+            total_bucket_keys = hook.list_keys(
+                bucket_name="sonder-datalake-prod",
+                prefix="",
+            )
+
+            self.assertTrue(len(keys) == 1, "Data not saved to S3")
+            self.assertTrue(len(total_bucket_keys) == 2, "Duplicate files created")
+
+            self.assertTrue(
+                str(keys[0]).startswith(
+                    f"{prefix}/{self.utcdate}/{timestamp}/{data_item}_{timestamp}"
+                ),
+                "File name is incorrect",
+            )
+
+            self.assertTrue(
+                str(failed_keys[0]).startswith(
+                    f"{prefix.replace('/working', '/failed')}/{self.utcdate}/{timestamp}"
+                    f"/{data_item}_{timestamp}"
+                ),
+                "File name is incorrect",
+            )
+
+        @mock_s3
+        def test_dump_data_without_moving_existing_files_in_working(data_item: str):
+            path = pathlib.Path(__file__).parent.absolute()
+
+            hook = S3Hook(
+                aws_access_key_id="access-key",
+                aws_secret_access_key="secretkey",
+                aws_session_token="token",
+                region_name="us-sfo1-1",
+            )
+
+            timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+            prefix = self.s3ep_target.config[data_item].prefix
+
+            hook.create_bucket("sonder-datalake-prod", "us-sfo1-1")
+
+            local_file_path = os.path.join(path, "data/local_test_file")
+            hook.load_file(
+                local_file_path,
+                f"{prefix}/{self.utcdate}/{timestamp}/{data_item}",
+                bucket_name="sonder-datalake-prod",
+            )
+
+            self.s3ep_target.dump_data(data_item, local_file_path)
+
+            keys = hook.list_keys(
+                bucket_name="sonder-datalake-prod",
+                prefix=f"{prefix}/{self.utcdate}/{timestamp}",
+            )
+
+            total_bucket_keys = hook.list_keys(
+                bucket_name="sonder-datalake-prod",
+                prefix="",
+            )
+
+            self.assertTrue(len(keys) == 2, "Data not saved to S3")
+            self.assertTrue(len(total_bucket_keys) == 2, "Duplicate files created")
+
+            self.assertTrue(
+                str(keys[0]).startswith(
+                    f"{prefix}/{self.utcdate}/{timestamp}/{data_item}_{timestamp}"
+                )
+                or str(keys[1]).startswith(
+                    f"{prefix}/{self.utcdate}/{timestamp}/{data_item}_{timestamp}"
+                ),
+                "File name is incorrect",
+            )
+
+        test_dump_data_with_moving_existing_files_in_working("project_list")
+        test_dump_data_without_moving_existing_files_in_working("dummy_data_item")
+
+    @mock_s3
     def test_dump_data_with_latest_prefix(self):
         path = pathlib.Path(__file__).parent.absolute()
 
