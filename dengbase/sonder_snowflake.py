@@ -42,6 +42,7 @@ class SonderSnowflake(BaseHook):
         password=None,
         context=None,
         authenticator=DEFAULT_AUTHENTICATOR,
+        query_tag=None,
     ):
         super().__init__(context=context)
 
@@ -53,6 +54,10 @@ class SonderSnowflake(BaseHook):
         self.schema = schema
         self.password = password
         self.authenticator = authenticator
+        if query_tag is not None:
+            self.query_tag = query_tag
+        else:
+            self.query_tag = os.environ.get("DENGBASE__SNOWFLAKE_QUERY_TAG", None)
 
         self._ctx = None
         self._cs = None
@@ -76,6 +81,11 @@ class SonderSnowflake(BaseHook):
         return cs
 
     def _get_new_connection(self):
+        additional_kwargs = {}
+
+        if self.query_tag is not None:
+            additional_kwargs["session_parameters"] = {"QUERY_TAG": self.query_tag}
+
         return snowflake.connector.connect(
             user=self.user,
             password=self.password,
@@ -86,6 +96,7 @@ class SonderSnowflake(BaseHook):
             schema=self.schema,
             authenticator=self.authenticator,
             autocommit=True,
+            **additional_kwargs,
         )
 
     @property

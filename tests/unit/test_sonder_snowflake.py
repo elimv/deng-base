@@ -198,3 +198,91 @@ def test_insert_from_df_engine_is_disposed_even_if_query_fails(snowfake, table_d
         )
 
     mocked_dispose.assert_called_once()
+
+
+def test_snowflake_connection_has_query_tag(mocker):
+    mocked_connect = mocker.patch("snowflake.connector.connect")
+
+    query_tag = "test_query_tag"
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+        query_tag=query_tag,
+    )
+
+    # Access the `ctx` property to trigger the connection being made
+    _ = sonder_snowflake.ctx
+
+    (args, kwargs) = mocked_connect.call_args
+    assert kwargs["session_parameters"]["QUERY_TAG"] == query_tag
+
+
+def test_snowflake_query_tag_can_be_set_with_environment_variable(mocker, monkeypatch):
+    query_tag = "test_query_tag_from_envvar"
+    monkeypatch.setenv("DENGBASE__SNOWFLAKE_QUERY_TAG", query_tag)
+    mocked_connect = mocker.patch("snowflake.connector.connect")
+
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    # Access the `ctx` property to trigger the connection being made
+    _ = sonder_snowflake.ctx
+
+    (args, kwargs) = mocked_connect.call_args
+    assert kwargs["session_parameters"]["QUERY_TAG"] == query_tag
+
+
+def test_snowflake_query_tag_provided_as_arg_will_override_environment_variable(
+    mocker, monkeypatch
+):
+    envvar_query_tag = "test_query_tag_from_envvar"
+    monkeypatch.setenv("DENGBASE__SNOWFLAKE_QUERY_TAG", envvar_query_tag)
+    mocked_connect = mocker.patch("snowflake.connector.connect")
+
+    query_tag = "test_query_tag_from_arg"
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+        query_tag=query_tag,
+    )
+
+    # Access the `ctx` property to trigger the connection being made
+    _ = sonder_snowflake.ctx
+
+    (args, kwargs) = mocked_connect.call_args
+    assert kwargs["session_parameters"]["QUERY_TAG"] == query_tag
+
+
+def test_snowflake_connection_defaults_to_no_query_tag(mocker, monkeypatch):
+    monkeypatch.delenv("DENGBASE__SNOWFLAKE_QUERY_TAG", raising=False)
+
+    mocked_connect = mocker.patch("snowflake.connector.connect")
+
+    sonder_snowflake = SonderSnowflake(
+        user="user",
+        warehouse="warehouse",
+        database="database",
+        password="password",
+        account="account",
+        role="role",
+    )
+
+    # Access the `ctx` property to trigger the connection being made
+    _ = sonder_snowflake.ctx
+
+    (args, kwargs) = mocked_connect.call_args
+    assert "QUERY_TAG" not in kwargs.get("session_parameters", {})
