@@ -56,3 +56,13 @@ Details of bubble-wrap can be found here: https://sonder.help/en/Engineering/Dat
 
 If successful the CI build will publish the package to our internal PyPI repository:
 https://sonder.jfrog.io/artifactory/sonder-python/deng-base/
+
+
+## SonderSnowflake
+
+The `SonderSnowflake` class is a wrapper around the `snowflake-connector-python` package.
+It provides a few convenience methods for executing queries and loading data to/from Snowflake.
+
+When creating a `SonderSnowflake` object you can specify a query tag to be used for all queries.
+This is done with the `query_tag` argument. If this argument is not provided, the query tag will
+default to the value of the `DENGBASE__SNOWFLAKE_QUERY_TAG` environment variable, if it is set.
