@@ -25,8 +25,7 @@ commands:
           name: Configure CodeArtifact auth
           command: |
             echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
-            POETRY_HTTP_BASIC_SONDER_PASSWORD=`aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text`
-            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=${POETRY_HTTP_BASIC_SONDER_PASSWORD}" >> $BASH_ENV
+            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)" >> $BASH_ENV
 
 jobs:
   build_and_test:
