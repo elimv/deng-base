@@ -3,11 +3,30 @@ version: 2.1
 parameters:
   image-tag:
     type: string
-    default: 3.8.16
+    default: 3.10.12
 
 
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
+  aws-cli: circleci/aws-cli@4.0.0
+  sonder: sonder/common-build@1.0.4
+
+commands:
+  codeartifact-login:
+    parameters:
+      role:
+        default: "code-artifact-read-only"
+        type: string
+    steps:
+      - aws-cli/install
+      - sonder/assume-role:
+          role-name: << parameters.role >>
+      - run:
+          name: Configure CodeArtifact auth
+          command: |
+            echo "export POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> ${BASH_ENV}
+            echo "export POETRY_HTTP_BASIC_SONDER_PASSWORD=$(aws codeartifact get-authorization-token --domain sonder-prod --domain-owner 111664848662 --region us-east-1 --query authorizationToken --output text)" >> $BASH_ENV
+
 jobs:
   build_and_test:
     docker:
@@ -23,22 +42,19 @@ jobs:
           docker_layer_caching: true
       - restore_cache:
           keys:
-            - python-<< pipeline.parameters.image-tag >>-deng-base-v1-{{ checksum "poetry.lock" }}
-            - python-<< pipeline.parameters.image-tag >>-deng-base-v1
+            - python-<< pipeline.parameters.image-tag >>-deng-base-v2-{{ checksum "poetry.lock" }}
+            - python-<< pipeline.parameters.image-tag >>-deng-base-v2
+      - codeartifact-login
       - run:
           name: Install dependencies (without having poetry use a virtualenv)
           command: |
-            export POETRY_HTTP_BASIC_SONDER_USERNAME=${ARTIFACTORY_PYTHON_USER}
-            export POETRY_HTTP_BASIC_SONDER_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
-
             python -m venv .venv --copies
             echo "source /home/circleci/project/deng-base/.venv/bin/activate" >> ${BASH_ENV}
-
-            poetry config experimental.new-installer false
+            
             poetry config virtualenvs.in-project true
-            poetry install --remove-untracked
+            poetry install --no-ansi --sync
       - save_cache:
-          key: python-<< pipeline.parameters.image-tag >>-deng-base-v1-{{ checksum "poetry.lock" }}
+          key: python-<< pipeline.parameters.image-tag >>-deng-base-v2-{{ checksum "poetry.lock" }}
           paths:
             - /home/circleci/project/deng-base/.venv
       - run:
@@ -77,27 +93,25 @@ jobs:
       - run:
           name: Configure shell to active virtualenv
           command: echo "source /home/circleci/project/deng-base/.venv/bin/activate" >> ${BASH_ENV}
+      - codeartifact-login:
+        role: python-artifact-publisher
       - run:
           name: Build and publish package
           command: |
-
-            export ARTIFACTORY_USERNAME=${ARTIFACTORY_PYTHON_USER}
-            export ARTIFACTORY_PASSWORD=${ARTIFACTORY_PYTHON_PASSWORD}
-
             if [ -n "${CIRCLE_TAG}" ]; then
               poetry version $(echo ${CIRCLE_TAG})
               allow_prerelease="--allow-prerelease"
             fi
 
-            poetry config repositories.sonder-publish https://sonder.jfrog.io/artifactory/api/pypi/sonder-python/
+            poetry config repositories.sonder-publish https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/
             poetry build
 
             safe-publish \
                 --package-name=deng-base \
                 --version=$(poetry version -s) \
                 --repository=sonder-publish \
-                --username=${ARTIFACTORY_PYTHON_USER} \
-                --password=${ARTIFACTORY_PYTHON_PASSWORD} \
+                --username=${POETRY_HTTP_BASIC_SONDER_USERNAME} \
+                --password=${POETRY_HTTP_BASIC_SONDER_PASSWORD} \
                 ${allow_prerelease}
 
 workflows:
