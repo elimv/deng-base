@@ -94,7 +94,7 @@ jobs:
           name: Configure shell to active virtualenv
           command: echo "source /home/circleci/project/deng-base/.venv/bin/activate" >> ${BASH_ENV}
       - codeartifact-login:
-        role: python-artifact-publisher
+          role: python-artifact-publisher
       - run:
           name: Build and publish package
           command: |
