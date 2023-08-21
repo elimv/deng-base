@@ -32,7 +32,7 @@ class S3Config:
             self._required = {"bucket", "prefix", "suffix", "archive"}
         elif endpoint_type == "target":
             self._required = {"bucket", "prefix", "suffix"}
-            self._optional = {"latest_file_prefix", "move_existing_working_file"}
+            self._optional = {"latest_file_prefix", "move_existing_working_file", "file_name_format"}
         else:
             raise ValueError(
                 f"Got endpoint_type {endpoint_type}. endpoint_type must be either source or target."
@@ -113,3 +113,13 @@ class S3Config:
             raise ValueError("The 'move_existing_working_file' must be a boolean")
 
         self._properties["move_existing_working_file"] = value
+
+    @property
+    def file_name_format(self) -> Optional[str]:
+        return self._properties.get("file_name_format")
+    
+    @file_name_format.setter
+    def file_name_format(self, value: str) -> None:
+        if not isinstance(value, str):
+            raise ValueError("The 'file_name_format' must be a string")
+        self._properties["file_name_format"] = value
