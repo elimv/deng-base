@@ -99,7 +99,6 @@ class S3EndPoint(EndPoint):
             if len(keys_to_delete):
                 self.s3hook.delete_objects(source_bucket, keys_to_delete)
 
-
     def _create_key_names(self, data_item_name: str) -> Tuple[str, Optional[str]]:
         """
         Returns a tuple that has a dynamic path (date/timestamp) and a fixed path
@@ -109,7 +108,7 @@ class S3EndPoint(EndPoint):
         :param data_item_name: name of the data item
         :return: The tuple of paths
         """
-        
+
         data_item_config = self.config[data_item_name]
         prefix = data_item_config.prefix
         latest_file_prefix = data_item_config.latest_file_prefix
@@ -118,7 +117,9 @@ class S3EndPoint(EndPoint):
 
         backup_path = f"{prefix}/{self.job_exec_date_utc}/{timestamp}"
         if data_item_config.file_name_format:
-            file_name = data_item_config.file_name_format.format(date=self.job_exec_date_utc, date_time=timestamp)
+            file_name = data_item_config.file_name_format.format(
+                date=self.job_exec_date_utc, date_time=timestamp
+            )
         else:
             file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
         temp_folder = S3EndPoint.LATEST_TEMP_FOLDER
