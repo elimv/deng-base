@@ -99,14 +99,17 @@ class S3EndPoint(EndPoint):
             if len(keys_to_delete):
                 self.s3hook.delete_objects(source_bucket, keys_to_delete)
 
+
     def _create_key_names(self, data_item_name: str) -> Tuple[str, Optional[str]]:
         """
         Returns a tuple that has a dynamic path (date/timestamp) and a fixed path
         to a temp folder that gets used if the data_item requires latest_file_prefix.
+        If file_name_format is specified in the config, the file name will be generated
+        using the format. Otherwise, the file name will be generated using the timestamp and uuid.
         :param data_item_name: name of the data item
         :return: The tuple of paths
         """
-
+        
         data_item_config = self.config[data_item_name]
         prefix = data_item_config.prefix
         latest_file_prefix = data_item_config.latest_file_prefix
@@ -114,7 +117,10 @@ class S3EndPoint(EndPoint):
         timestamp = self.pipeline_attr.utc_now.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
 
         backup_path = f"{prefix}/{self.job_exec_date_utc}/{timestamp}"
-        file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
+        if data_item_config.file_name_format:
+            file_name = data_item_config.file_name_format.format(date=self.job_exec_date_utc, date_time=timestamp)
+        else:
+            file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
         temp_folder = S3EndPoint.LATEST_TEMP_FOLDER
 
         backup_key = os.path.join(backup_path, file_name)
