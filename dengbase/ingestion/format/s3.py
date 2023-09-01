@@ -35,7 +35,7 @@ class S3Config:
             self._optional = {
                 "latest_file_prefix",
                 "move_existing_working_file",
-                "file_name_format",
+                "static_file_name",
             }
         else:
             raise ValueError(
@@ -119,11 +119,11 @@ class S3Config:
         self._properties["move_existing_working_file"] = value
 
     @property
-    def file_name_format(self) -> Optional[str]:
-        return self._properties.get("file_name_format")
+    def static_file_name(self) -> Optional[str]:
+        return self._properties.get("static_file_name")
 
-    @file_name_format.setter
-    def file_name_format(self, value: str) -> None:
+    @static_file_name.setter
+    def static_file_name(self, value: str) -> None:
         if not isinstance(value, str):
-            raise ValueError("The 'file_name_format' must be a string")
-        self._properties["file_name_format"] = value
+            raise ValueError("The 'static_file_name' must be a string")
+        self._properties["static_file_name"] = value
