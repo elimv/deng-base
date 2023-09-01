@@ -117,9 +117,7 @@ class S3EndPoint(EndPoint):
 
         backup_path = f"{prefix}/{self.job_exec_date_utc}/{timestamp}"
         if data_item_config.file_name_format:
-            file_name = data_item_config.file_name_format.format(
-                date=self.job_exec_date_utc, date_time=timestamp
-            )
+            file_name = data_item_config.file_name_format
         else:
             file_name = f"{data_item_name}_{timestamp}_{str(uuid.uuid4())[-12:]}.{suffix}"
         temp_folder = S3EndPoint.LATEST_TEMP_FOLDER
