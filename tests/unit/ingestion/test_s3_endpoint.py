@@ -271,6 +271,78 @@ class TestS3EndPoint(TestCase):
         self.assertTrue(len(backup_keys) == 1)
 
     @mock_s3
+    def test_dump_data_with_latest_prefix_and_static_file_name(self):
+        path = pathlib.Path(__file__).parent.absolute()
+
+        hook = S3Hook(
+            aws_access_key_id="access-key",
+            aws_secret_access_key="secretkey",
+            aws_session_token="token",
+            region_name="us-sfo1-1",
+        )
+
+        bucket_name = "sonder-datalake-prod"
+        timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+        data_item_config = self.s3ep_target.config["project_list_with_static_file_name"]
+        prefix = data_item_config.prefix
+        latest_prefix = data_item_config.latest_file_prefix
+        static_file_name = data_item_config.static_file_name
+
+        hook.create_bucket(bucket_name, "us-sfo1-1")
+        self.s3ep_target.dump_data(
+            "project_list_with_static_file_name", os.path.join(path, "data/local_test_file")
+        )
+        self.s3ep_target.clean_up()
+
+        backup_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=f"{prefix}/{self.utcdate}/{timestamp}",
+        )
+        all_bucket_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix="",
+        )
+
+        self.assertTrue(len(backup_keys) == 1, "Data not saved to S3")
+        self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
+        self.assertTrue(
+            len(
+                [
+                    key
+                    for key in all_bucket_keys
+                    if key.startswith(f"{prefix}/{self.utcdate}/{timestamp}/{static_file_name}")
+                    or key.startswith(f"{latest_prefix}")
+                ]
+            )
+            == 2,
+            "File names are incorrect",
+        )
+
+        temp_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=os.path.join(latest_prefix, S3EndPoint.LATEST_TEMP_FOLDER),
+        )
+        self.assertTrue(len(temp_keys) == 0)
+
+        with open(os.path.join(path, "config/procore_s3_test.yaml"), "r") as f:
+            config_target = yaml.safe_load(f)
+        with freeze_time("2021-03-04"):
+            new_s3ep_target = S3EndPoint(
+                config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "target"
+            )
+            new_s3ep_target.set_up()
+
+        new_s3ep_target.dump_data(
+            "project_list_with_static_file_name", os.path.join(path, "data/local_test_file")
+        )
+        new_s3ep_target.clean_up()
+
+        latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
+        backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
+        self.assertTrue(len(latest_keys) == 1)
+        self.assertTrue(len(backup_keys) == 1)
+
+    @mock_s3
     def test_collect_data_move_files_between_s3_buckets(self):
 
         hook = S3Hook(
