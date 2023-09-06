@@ -35,7 +35,6 @@ data_items:
       prefix: procore/working/project_list_with_latest
       latest_file_prefix: procore/latest/project_list_with_latest/
       suffix: json
-      static_file_name: file_with_staic_name.json
   project_list_with_static_file_name:
     source:
       url: https://api.procore.com/rest/v1.0/projects
@@ -46,6 +45,7 @@ data_items:
       prefix: procore/working/project_list_with_static_file_name
       latest_file_prefix: procore/latest/project_list_with_static_file_name/
       suffix: json
+      static_file_name: file_with_static_name.json
   project_submittal_list:
     source:
       url: https://api.procore.com/rest/v1.0/projects/{{field.project_list_id}}/submittals
