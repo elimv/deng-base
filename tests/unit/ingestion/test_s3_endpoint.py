@@ -305,11 +305,12 @@ class TestS3EndPoint(TestCase):
 
         self.assertTrue(len(backup_keys) == 1, "Data not saved to S3")
         self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
-
+        expected_static_key = f"{prefix}/{self.utcdate}/{timestamp}/{static_file_name}"
         expected_latest_key = (
-            f"{latest_prefix}/{static_file_name}"  # Include the static file name in latest prefix
+            f"{latest_prefix}{static_file_name}"  # Include the static file name in latest prefix
         )
 
+        self.assertIn(expected_static_key, all_bucket_keys, "Static file not found")
         self.assertIn(expected_latest_key, all_bucket_keys, "Latest file not found")
 
         temp_keys = hook.list_keys(
