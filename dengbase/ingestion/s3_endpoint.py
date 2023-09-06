@@ -196,8 +196,11 @@ class S3EndPoint(EndPoint):
         for data_item in self._get_valid_buckets():
             temp_keys = self._get_new_latest_files_from_temp_folder(data_item)
             current_keys = self._get_current_keys_in_latest_prefix(data_item)
+            keys_to_delete = current_keys if temp_keys else []
+            self.logger.info(f"Deleting keys {keys_to_delete} from '{data_item.bucket}'")
+            self.s3hook.delete_objects(bucket=data_item.bucket, keys=keys_to_delete)
             self._copy_to_latest_file_prefix(data_item=data_item, keys=temp_keys)
-            keys_to_delete = temp_keys + current_keys if temp_keys else []
+            keys_to_delete = temp_keys if temp_keys else []
             self.logger.info(f"Deleting keys {keys_to_delete} from '{data_item.bucket}'")
             self.s3hook.delete_objects(bucket=data_item.bucket, keys=keys_to_delete)
 

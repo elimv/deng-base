@@ -199,7 +199,7 @@ class TestS3EndPoint(TestCase):
         test_dump_data_without_moving_existing_files_in_working("dummy_data_item")
 
     @mock_s3
-    def test_dump_data_with_latest_prefix(self):
+    def test_dump_data_with_latest_prefix_and_static_file_name(self):
         path = pathlib.Path(__file__).parent.absolute()
 
         hook = S3Hook(
@@ -215,6 +215,9 @@ class TestS3EndPoint(TestCase):
         latest_prefix = self.s3ep_target.config["project_list_with_latest"].latest_file_prefix
 
         hook.create_bucket(bucket_name, "us-sfo1-1")
+        static_file_name = "static_filename.csv"
+        self.s3ep_target.config["project_list_with_latest"].static_file_name = static_file_name
+
         self.s3ep_target.dump_data(
             "project_list_with_latest", os.path.join(path, "data/local_test_file")
         )
@@ -231,19 +234,17 @@ class TestS3EndPoint(TestCase):
 
         self.assertTrue(len(backup_keys) == 1, "Data not saved to S3")
         self.assertTrue(len(all_bucket_keys) == 2, "Static file missing")
+
+        # Check if the static_file_name was used in the latest prefix
+        tmp_prefix = f"{latest_prefix}/{S3EndPoint.LATEST_TEMP_FOLDER}"
+        expected_latest_key = (
+            f"{tmp_prefix}/{static_file_name}"
+            if self.s3ep_target.config["project_list_with_latest"].static_file_name
+            else f"{tmp_prefix}/{self.utcdate}/{timestamp}/project_list_with_latest_{timestamp}.csv"
+        )
         self.assertTrue(
-            len(
-                [
-                    key
-                    for key in all_bucket_keys
-                    if key.startswith(
-                        f"{prefix}/{self.utcdate}/{timestamp}/project_list_with_latest_{timestamp}"
-                    )
-                    or key.startswith(f"{latest_prefix}")
-                ]
-            )
-            == 2,
-            "File names are incorrect",
+            any(key == expected_latest_key for key in all_bucket_keys),
+            "Latest file name does not match expected format",
         )
 
         temp_keys = hook.list_keys(
@@ -251,6 +252,9 @@ class TestS3EndPoint(TestCase):
             prefix=os.path.join(latest_prefix, S3EndPoint.LATEST_TEMP_FOLDER),
         )
         self.assertTrue(len(temp_keys) == 0)
+
+        # Reset the static_file_name for subsequent tests
+        self.s3ep_target.config["project_list_with_latest"].static_file_name = None
 
         with open(os.path.join(path, "config/procore_s3_test.yaml"), "r") as f:
             config_target = yaml.safe_load(f)
