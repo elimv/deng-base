@@ -237,11 +237,12 @@ class TestS3EndPoint(TestCase):
 
         # Check if the static_file_name was used in the latest prefix
         tmp_prefix = f"{latest_prefix}/{S3EndPoint.LATEST_TEMP_FOLDER}"
-        expected_latest_key = (
-            f"{tmp_prefix}/{static_file_name}"
-            if static_file_name
-            else f"{tmp_prefix}/{self.utcdate}/{timestamp}/project_list_with_latest_{timestamp}.csv"
-        )
+        if static_file_name:
+            expected_latest_key = f"{tmp_prefix}/{static_file_name}"
+        else:
+            expected_latest_key = (
+                f"{tmp_prefix}/{self.utcdate}/{timestamp}/project_list_with_latest_{timestamp}.csv"
+            )
         self.assertTrue(
             any(key == expected_latest_key for key in all_bucket_keys),
             f"Latest file name does not match expected format: "
