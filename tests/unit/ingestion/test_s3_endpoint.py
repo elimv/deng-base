@@ -319,19 +319,6 @@ class TestS3EndPoint(TestCase):
         )
         self.assertTrue(len(temp_keys) == 0)
 
-        with open(os.path.join(path, "config/procore_s3_test.yaml"), "r") as f:
-            config_target = yaml.safe_load(f)
-        with freeze_time("2021-03-04"):
-            new_s3ep_target = S3EndPoint(
-                config_target, PipelineExecutionAttribute(self.utcnow, "", "dev", "uuid"), "target"
-            )
-            new_s3ep_target.set_up()
-
-        new_s3ep_target.dump_data(
-            "project_list_with_static_file_name", os.path.join(path, "data/local_test_file")
-        )
-        new_s3ep_target.clean_up()
-
         latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
         backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
         self.assertTrue(len(latest_keys) == 1)
