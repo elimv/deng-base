@@ -239,7 +239,7 @@ class TestS3EndPoint(TestCase):
         tmp_prefix = f"{latest_prefix}/{S3EndPoint.LATEST_TEMP_FOLDER}"
         expected_latest_key = (
             f"{tmp_prefix}/{static_file_name}"
-            if self.s3ep_target.config["project_list_with_latest"].static_file_name
+            if static_file_name
             else f"{tmp_prefix}/{self.utcdate}/{timestamp}/project_list_with_latest_{timestamp}.csv"
         )
         self.assertTrue(
