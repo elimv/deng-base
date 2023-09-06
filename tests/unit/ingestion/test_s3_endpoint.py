@@ -244,7 +244,8 @@ class TestS3EndPoint(TestCase):
         )
         self.assertTrue(
             any(key == expected_latest_key for key in all_bucket_keys),
-            "Latest file name does not match expected format",
+            f"Latest file name does not match expected format: "
+            f"expected {expected_latest_key}, got {all_bucket_keys}",
         )
 
         temp_keys = hook.list_keys(
