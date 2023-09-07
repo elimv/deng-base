@@ -1,5 +1,6 @@
 import os
 import pathlib
+import unittest
 import yaml
 from collections import defaultdict
 from datetime import datetime
@@ -292,7 +293,17 @@ class TestS3EndPoint(TestCase):
         self.s3ep_target.dump_data(
             "project_list_with_static_file_name", os.path.join(path, "data/local_test_file")
         )
-        self.s3ep_target.clean_up()
+
+        # self.s3ep_target.clean_up()
+
+        # Add a test case to simulate a failure during copy
+        with unittest.mock.patch.object(
+            self.s3ep_target, "_copy_to_latest_file_prefix"
+        ) as mock_copy:
+            mock_copy.side_effect = Exception("Copy failed")
+            with self.assertRaises(Exception) as context:
+                self.s3ep_target.clean_up()
+            self.assertEqual(str(context.exception), "Copy failed")
 
         backup_keys = hook.list_keys(
             bucket_name=bucket_name,
