@@ -294,16 +294,7 @@ class TestS3EndPoint(TestCase):
             "project_list_with_static_file_name", os.path.join(path, "data/local_test_file")
         )
 
-        # self.s3ep_target.clean_up()
-
-        # Add a test case to simulate a failure during copy
-        with unittest.mock.patch.object(
-            self.s3ep_target, "_copy_to_latest_file_prefix"
-        ) as mock_copy:
-            mock_copy.side_effect = Exception("Copy failed")
-            with self.assertRaises(Exception) as context:
-                self.s3ep_target.clean_up()
-            self.assertEqual(str(context.exception), "Copy failed")
+        self.s3ep_target.clean_up()
 
         backup_keys = hook.list_keys(
             bucket_name=bucket_name,
@@ -331,6 +322,80 @@ class TestS3EndPoint(TestCase):
         self.assertTrue(len(temp_keys) == 0)
 
         latest_keys = hook.list_keys(bucket_name=bucket_name, prefix=latest_prefix)
+        backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
+        self.assertTrue(len(latest_keys) == 1)
+        self.assertTrue(len(backup_keys) == 1)
+
+    @mock_s3
+    def test_dump_data_with_copy_failure_and_static_file_name(self):
+        path = pathlib.Path(__file__).parent.absolute()
+
+        hook = S3Hook(
+            aws_access_key_id="access-key",
+            aws_secret_access_key="secretkey",
+            aws_session_token="token",
+            region_name="us-sfo1-1",
+        )
+
+        bucket_name = "sonder-datalake-prod"
+        timestamp = self.utcnow.strftime("%Y_%m_%d-%H-%M-%S.%f")[:-3]
+        data_item_config = self.s3ep_target.config["project_list_with_static_file_name"]
+        prefix = data_item_config.prefix
+        latest_prefix = data_item_config.latest_file_prefix
+        static_file_name = data_item_config.static_file_name
+
+        hook.create_bucket(bucket_name, "us-sfo1-1")
+        bucket = hook.get_bucket(bucket_name)
+        self.s3ep_target.dump_data(
+            "project_list_with_static_file_name", os.path.join(path, "data/local_test_file")
+        )
+
+        # Simulate the scenario where there's already a file in latest_prefix with the same name
+        existing_latest_key = f"{latest_prefix}{static_file_name}"
+        bucket.put_object(Key=existing_latest_key, Body=b"Existing Content")
+
+        # Add a test case to simulate a failure during copy
+        with unittest.mock.patch.object(
+            self.s3ep_target, "_copy_to_latest_file_prefix"
+        ) as mock_copy:
+            mock_copy.side_effect = Exception("Copy failed")
+            with self.assertRaises(Exception) as context:
+                self.s3ep_target.clean_up()
+            self.assertEqual(str(context.exception), "Copy failed")
+
+        # Verify that the existing file in the latest prefix is still present
+        # self.assertTrue(self.s3ep_target.s3hook.key_exists(bucket_name, existing_latest_key))
+
+        backup_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=f"{prefix}/{self.utcdate}/{timestamp}",
+        )
+        all_bucket_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix="",
+        )
+
+        self.assertTrue(len(backup_keys) == 1, "Data not saved to S3")
+        self.assertTrue(
+            len(all_bucket_keys) == 3, "Static file missing"
+        )  # One extra due to the existing file
+        expected_static_key = f"{prefix}/{self.utcdate}/{timestamp}/{static_file_name}"
+        expected_latest_key = (
+            f"{latest_prefix}{static_file_name}"  # Include the static file name in latest prefix
+        )
+
+        self.assertIn(expected_static_key, all_bucket_keys, "Static file not found")
+        self.assertIn(expected_latest_key, all_bucket_keys, "Latest file not found")
+
+        temp_keys = hook.list_keys(
+            bucket_name=bucket_name,
+            prefix=os.path.join(latest_prefix, S3EndPoint.LATEST_TEMP_FOLDER),
+        )
+        self.assertTrue(len(temp_keys) == 1)  # since the copy operation was not successful
+
+        latest_keys = hook.list_keys(
+            bucket_name=bucket_name, prefix=f"{latest_prefix}{static_file_name}"
+        )
         backup_keys = hook.list_keys(bucket_name=bucket_name, prefix=prefix)
         self.assertTrue(len(latest_keys) == 1)
         self.assertTrue(len(backup_keys) == 1)
