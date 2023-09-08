@@ -37,7 +37,8 @@ class SnowflakeEndPoint(EndPoint):
         self.user_name = os.environ["SNOWFLAKE_USER"]
         self.password = os.environ["SNOWFLAKE_PASSWORD"]
         self.role = os.environ.get("SNOWFLAKE_ROLE", "DATA")
-        self.warehouse = "DATA"
+        self.warehouse = os.environ.get("SNOWFLAKE_WAREHOUSE", "DATA")
+        self.account = os.environ.get("SNOWFLAKE_ACCOUNT", "yq44389.us-east-1")
 
         self.config = {}
 
@@ -58,7 +59,7 @@ class SnowflakeEndPoint(EndPoint):
             role=self.role,
             warehouse=self.warehouse,
             password=self.password,
-            account="yq44389.us-east-1",
+            account=self.account,
         )
 
     @lru_cache()
