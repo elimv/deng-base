@@ -197,8 +197,8 @@ class S3EndPoint(EndPoint):
             temp_keys = self._get_new_latest_files_from_temp_folder(data_item)
             current_keys = self._get_current_keys_in_latest_prefix(data_item)
             destination_keys = self._copy_to_latest_file_prefix(data_item=data_item, keys=temp_keys)
-            keys_to_delete = set(temp_keys + current_keys if temp_keys else [])
-            keys_to_delete -= set(destination_keys)
+            keys_to_delete = temp_keys.union(current_keys)
+            keys_to_delete -= destination_keys
             self.logger.info(f"Deleting keys {keys_to_delete} from '{data_item.bucket}'")
             self.s3hook.delete_objects(bucket=data_item.bucket, keys=list(keys_to_delete))
 
@@ -214,22 +214,22 @@ class S3EndPoint(EndPoint):
             and self.s3hook.check_for_bucket(data_item.bucket)
         )
 
-    def _get_new_latest_files_from_temp_folder(self, data_item: S3Config) -> List:
+    def _get_new_latest_files_from_temp_folder(self, data_item: S3Config) -> set:
         temp_path = os.path.join(str(data_item.latest_file_prefix), S3EndPoint.LATEST_TEMP_FOLDER)
         new_temp_keys = self.s3hook.list_keys(data_item.bucket, temp_path)
-        return new_temp_keys
+        return set(new_temp_keys)
 
-    def _get_current_keys_in_latest_prefix(self, data_item: S3Config) -> List:
+    def _get_current_keys_in_latest_prefix(self, data_item: S3Config) -> set:
         all_keys = self.s3hook.list_keys(data_item.bucket, data_item.latest_file_prefix)
         current_keys = [
             key
             for key in all_keys
             if key not in self._get_new_latest_files_from_temp_folder(data_item)
         ]
-        return current_keys
+        return set(current_keys)
 
-    def _copy_to_latest_file_prefix(self, data_item: S3Config, keys: list) -> List:
-        destination_keys = []
+    def _copy_to_latest_file_prefix(self, data_item: S3Config, keys: set) -> set:
+        destination_keys = set()
         for key in keys:
             destination_key = os.path.join(str(data_item.latest_file_prefix), os.path.basename(key))
             self.s3hook.copy(
@@ -238,7 +238,7 @@ class S3EndPoint(EndPoint):
                 source_bucket_key=key,
                 dest_bucket_key=destination_key,
             )
-            destination_keys.append(destination_key)
+            destination_keys.add(destination_key)
         return destination_keys
 
     def _clean_up_failed_files(self, keys: List, data_bucket_name: str, prefix: str) -> None:
