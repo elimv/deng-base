@@ -1,3 +1,4 @@
+import copy
 import csv
 import pytest
 
@@ -17,24 +18,12 @@ def snowflake_source_config_with_raw_sql(sql_query):
 
 
 @pytest.fixture
-def snowflake_source_config_with_missing_required_field(sql_query):
-    return {
-        "source": {"query": sql_query},
-    }
-
-
-@pytest.fixture
-def snowflake_target_config_missing_required_field(sql_query):
-    return {
-        "target": [
-            {
-                "schema_file": "schema/hotels.json",
-                "schema": "dwh.otainsight",
-                "format": "json",
-                "format_options": {"strip_outer_array": True},
-            }
-        ],
-    }
+def snowflake_source_config_with_missing_required_field(
+    snowflake_source_config_with_raw_sql,
+):
+    config_missing_field = copy.deepcopy(snowflake_source_config_with_raw_sql)
+    del config_missing_field["source"]["delimiter"]
+    return config_missing_field
 
 
 @pytest.fixture
@@ -49,33 +38,12 @@ def snowflake_source_config_with_sql_file(tmp_path, sql_query):
 
 
 @pytest.fixture
-def snowflake_source_config_with_sql_file_and_invalid_quoting(tmp_path, sql_query):
-
-    query_path = tmp_path / "sql_query.sql"
-    query_path.write_text(sql_query)
-
-    return {
-        "source": {"query": query_path.as_posix(), "delimiter": "|", "quoting_option": "bad_name"}
-    }
-
-
-@pytest.fixture
-def snowflake_target_config_with_sql_file_and_invalid_format(tmp_path, sql_query):
-
-    query_path = tmp_path / "sql_query.sql"
-    query_path.write_text(sql_query)
-
-    return {
-        "target": [
-            {
-                "schema": "schema",
-                "table_name": "table_name",
-                "format": "format",
-                "format_options": "format_options",
-                "schema_file": "schema_file",
-            }
-        ]
-    }
+def snowflake_source_config_with_sql_file_and_invalid_quoting(
+    snowflake_source_config_with_sql_file,
+):
+    invalid_config = copy.deepcopy(snowflake_source_config_with_sql_file)
+    invalid_config["source"]["quoting_option"] = "invalid_quoting"
+    return invalid_config
 
 
 @pytest.fixture
@@ -91,6 +59,20 @@ def snowflake_target_config():
             }
         ]
     }
+
+
+@pytest.fixture
+def snowflake_target_config_missing_required_field(snowflake_target_config):
+    config_missing_field = copy.deepcopy(snowflake_target_config)
+    del config_missing_field["target"][0]["table_name"]
+    return config_missing_field
+
+
+@pytest.fixture
+def snowflake_target_config_with_sql_file_and_invalid_format(snowflake_target_config):
+    invalid_config = copy.deepcopy(snowflake_target_config)
+    invalid_config["target"][0]["format"] = "invalid_format"
+    return invalid_config
 
 
 def test_snowflake_config_read_sql_file(snowflake_source_config_with_sql_file, sql_query):
