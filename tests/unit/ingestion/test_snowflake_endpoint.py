@@ -1,5 +1,5 @@
 import pytest
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 from dengbase.ingestion.endpoint import PipelineExecutionAttribute
 from dengbase.ingestion.snowflake_endpoint import SnowflakeEndPoint
@@ -53,14 +53,11 @@ def set_up_aws_credentials(s3_connection):
 
 
 @pytest.mark.usefixtures("set_up_aws_credentials", "snowflake_environment_variables")
-@pytest.mark.parametrize("role,expected_role", [(None, "DATA"), ("ROLE-TO-USE", "ROLE-TO-USE")])
 def test_snowflake_endpoint_target_establishes_connection_with_default_parameters(
-    pipeline_config, pipeline_execution_attribute, role, expected_role, monkeypatch
+    pipeline_config, pipeline_execution_attribute, monkeypatch
 ):
-    if role is None:
-        monkeypatch.delenv("SNOWFLAKE_ROLE", raising=False)
-    else:
-        monkeypatch.setenv("SNOWFLAKE_ROLE", role)
+    for envvar in ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_ROLE", "SNOWFLAKE_WAREHOUSE"]:
+        monkeypatch.delenv(envvar, raising=False)
 
     snowflake_endpoint = SnowflakeEndPoint(
         pipeline_config, pipeline_execution_attribute, endpoint_type="target"
@@ -71,14 +68,14 @@ def test_snowflake_endpoint_target_establishes_connection_with_default_parameter
     assert sonder_snowflake.user == "test-snowflake-user"
     assert sonder_snowflake.password == "test-snowflake-password"
     assert sonder_snowflake.account == "yq44389.us-east-1"
-    assert sonder_snowflake.role == expected_role
+    assert sonder_snowflake.role == "DATA"
     assert sonder_snowflake.warehouse == "DATA"
 
 
 class SnowflakeEnvVarConfig(NamedTuple):
     name: str
     attr: str
-    value: Optional[str]
+    value: str
     expected: str
 
 
@@ -86,11 +83,8 @@ class SnowflakeEnvVarConfig(NamedTuple):
 @pytest.mark.parametrize(
     "envvar",
     [
-        SnowflakeEnvVarConfig("SNOWFLAKE_ROLE", "role", None, "DATA"),
         SnowflakeEnvVarConfig("SNOWFLAKE_ROLE", "role", "ROLE-TO-USE", "ROLE-TO-USE"),
-        SnowflakeEnvVarConfig("SNOWFLAKE_WAREHOUSE", "warehouse", None, "DATA"),
         SnowflakeEnvVarConfig("SNOWFLAKE_WAREHOUSE", "warehouse", "WH-TO-USE", "WH-TO-USE"),
-        SnowflakeEnvVarConfig("SNOWFLAKE_ACCOUNT", "account", None, "yq44389.us-east-1"),
         SnowflakeEnvVarConfig("SNOWFLAKE_ACCOUNT", "account", "ACCT-TO-USE", "ACCT-TO-USE"),
     ],
 )
@@ -101,10 +95,7 @@ def test_snowflake_endpoint_target_establishes_connection_with_specified_paramet
     monkeypatch,
 ):
 
-    if envvar.value is None:
-        monkeypatch.delenv(envvar.name, raising=False)
-    else:
-        monkeypatch.setenv(envvar.name, envvar.value)
+    monkeypatch.setenv(envvar.name, envvar.value)
 
     snowflake_endpoint = SnowflakeEndPoint(
         pipeline_config, pipeline_execution_attribute, endpoint_type="target"
