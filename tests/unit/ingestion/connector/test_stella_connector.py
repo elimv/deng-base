@@ -1,6 +1,5 @@
 import json
 import os
-import pytest
 import responses
 from unittest import mock
 
@@ -130,10 +129,11 @@ def test_http_error_from_remote_server(raw_stella_survey_data):
         status=404,
     )
 
-    with pytest.raises(ValueError):
-        connector.get_response_from_remote_server(
-            "https://api.stellaconnect.net/v2/data", {"after": "0"}, None
-        )
+    response = connector.get_response_from_remote_server(
+        "https://api.stellaconnect.net/v2/data", {"after": "0"}, None
+    )
+
+    assert response is None
 
 
 def test_fix_qa_data(raw_stella_qa_data):

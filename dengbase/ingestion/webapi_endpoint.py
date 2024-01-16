@@ -202,6 +202,9 @@ class WebApiEndPoint(EndPoint):
                         node, uri, each_param, field_data["field"]
                     )
 
+                    if temp_file_child is None:
+                        continue
+
                     data = read_json(temp_file_child)
                     if data:
                         target.dump_data(node, temp_file_child)

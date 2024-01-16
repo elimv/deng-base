@@ -6,7 +6,7 @@ import os
 import tempfile
 from collections import defaultdict
 from requests import Response
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
 from dengbase.ingestion.format.web import WebApiConfig
@@ -37,7 +37,7 @@ class OtaInsightConnector(BaseConnector):
         remote_uri: str,
         params: Dict[str, str],
         path_params: Dict[str, Any],
-    ) -> str:
+    ) -> Optional[str]:
 
         """
         Retrieve the data from remote server via REST api.
@@ -51,6 +51,9 @@ class OtaInsightConnector(BaseConnector):
         """
 
         response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+        if response is None:
+            return None
+
         data_retrieved = response.json()
 
         if data_item_name == "hotels":
@@ -60,7 +63,8 @@ class OtaInsightConnector(BaseConnector):
             for iteration in range(total_page_num - 1):
                 params["page"] = str(iteration + 1)
                 response = self.get_response_from_remote_server(remote_uri, params, self.headers)
-                data_retrieved.extend(response.json()["hotels"])
+                if response is not None:
+                    data_retrieved.extend(response.json()["hotels"])
 
         temp_dir_for_data = os.path.join(self.temp_dir, data_item_name)
         os.makedirs(temp_dir_for_data, exist_ok=True)
@@ -71,8 +75,14 @@ class OtaInsightConnector(BaseConnector):
 
     def get_response_from_remote_server(
         self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
-    ) -> Response:
-        return super().get_response_from_remote_server(remote_uri, params, headers)
+    ) -> Optional[Response]:
+        try:
+            response = super().get_response_from_remote_server(remote_uri, params, headers)
+        except Exception as e:
+            self.logger.error(f"Remote server reported error: {str(e)}")
+            response = None
+
+        return response
 
     def _resolve_hotels(
         self,

@@ -9,7 +9,7 @@ import tempfile
 from collections import defaultdict
 from datetime import datetime
 from requests import codes
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
 from dengbase.ingestion.format.web import WebApiConfig
@@ -89,7 +89,7 @@ class ProcoreConnector(BaseConnector):
         remote_uri: str,
         params: Dict[str, str],
         path_params: Dict[str, Any],
-    ) -> str:
+    ) -> Optional[str]:
         """
         This method retrieves data using the rest API from Procore and persist data locally.
         :param data_item_name: Name of the data item
@@ -98,6 +98,9 @@ class ProcoreConnector(BaseConnector):
         :return:
         """
         response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+
+        if response is None:
+            return None
 
         if "x-rate-limit-remaining" in response.headers:
             remaining_request_count = int(response.headers["x-rate-limit-remaining"])

@@ -3,8 +3,9 @@ import os
 import tempfile
 import time
 from collections import defaultdict
+from requests import Response
 from snowflake.connector.errors import ProgrammingError
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from dengbase.ingestion.connector.base_connector import BaseConnector
 from dengbase.ingestion.format.web import WebApiConfig
@@ -138,13 +139,24 @@ class StellaConnector(BaseConnector):
         """
         return None, None
 
+    def get_response_from_remote_server(
+        self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
+    ) -> Optional[Response]:
+        try:
+            response = super().get_response_from_remote_server(remote_uri, params, headers)
+        except Exception as e:
+            self.logger.error(f"Remote server reported error: {str(e)}")
+            response = None
+
+        return response
+
     def retrieve_data(
         self,
         data_item_name: str,
         remote_uri: str,
         params: Dict[str, str],
         path_params: Dict[str, Any],
-    ) -> str:
+    ) -> Optional[str]:
 
         """
         Retrieve data from the remote_uri, using parameters in the params and path_params, if any.
@@ -186,6 +198,10 @@ class StellaConnector(BaseConnector):
             max_sequence_id = int(params["after"])
 
         response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+
+        if response is None:
+            return None
+
         data = response.json()
         self.logger.info(f"Number of records retrieved: {len(data)}")
 
@@ -209,6 +225,8 @@ class StellaConnector(BaseConnector):
             self.logger.info(f"Using max sequence id = {max_sequence_id} for next retrieval ... ")
 
             response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+            if response is None:
+                break
             data = response.json()
             self.logger.info(f"Number of records retrieved: {len(data)}")
 
