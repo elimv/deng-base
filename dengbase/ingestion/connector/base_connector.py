@@ -20,7 +20,7 @@ from typing import IO, Any, Dict, List, Union
 from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.util import Util
 
-retry_logger = logging.getLogger("BaseConnector")
+retry_logger = Util.get_logger("BaseConnector")
 
 
 def read_json(file_path: str) -> List[Dict[str, Any]]:
