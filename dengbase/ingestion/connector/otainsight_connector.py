@@ -4,8 +4,8 @@ This module implements the otainsight data connection and retrieval and its rela
 import itertools
 import os
 import tempfile
+import tenacity
 from collections import defaultdict
-from requests import Response
 from typing import Any, Dict, List, Optional
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
@@ -50,39 +50,31 @@ class OtaInsightConnector(BaseConnector):
         :return:
         """
 
-        response = self.get_response_from_remote_server(remote_uri, params, self.headers)
-        if response is None:
-            return None
+        try:
+            response = self.get_response_from_remote_server(remote_uri, params, self.headers)
 
-        data_retrieved = response.json()
+            data_retrieved = response.json()
 
-        if data_item_name == "hotels":
-            total_page_num = data_retrieved["meta"]["total_pages"]
-            data_retrieved = data_retrieved["hotels"]
+            if data_item_name == "hotels":
+                total_page_num = data_retrieved["meta"]["total_pages"]
+                data_retrieved = data_retrieved["hotels"]
 
-            for iteration in range(total_page_num - 1):
-                params["page"] = str(iteration + 1)
-                response = self.get_response_from_remote_server(remote_uri, params, self.headers)
-                if response is not None:
+                for iteration in range(total_page_num - 1):
+                    params["page"] = str(iteration + 1)
+                    response = self.get_response_from_remote_server(
+                        remote_uri, params, self.headers
+                    )
                     data_retrieved.extend(response.json()["hotels"])
 
-        temp_dir_for_data = os.path.join(self.temp_dir, data_item_name)
-        os.makedirs(temp_dir_for_data, exist_ok=True)
+            temp_dir_for_data = os.path.join(self.temp_dir, data_item_name)
+            os.makedirs(temp_dir_for_data, exist_ok=True)
+        except tenacity.RetryError as err:
+            self.logger.error(err)
+            return None
 
         return self.write_data_to_file(
             data_item_name, data_retrieved, params, path_params, temp_dir_for_data
         )
-
-    def get_response_from_remote_server(
-        self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
-    ) -> Optional[Response]:
-        try:
-            response = super().get_response_from_remote_server(remote_uri, params, headers)
-        except Exception as e:
-            self.logger.error(f"Remote server reported error: {str(e)}")
-            response = None
-
-        return response
 
     def _resolve_hotels(
         self,

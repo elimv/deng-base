@@ -13,14 +13,14 @@ from tenacity import (
     retry,
     retry_if_exception_type,
     stop_after_attempt,
-    wait_random_exponential,
+    wait_exponential,
 )
-from typing import IO, Any, Dict, List, Optional, Union
+from typing import IO, Any, Dict, List, Union
 
 from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.util import Util
 
-retry_logger = logging.getLogger("baseconnector.log")
+retry_logger = logging.getLogger("BaseConnector")
 
 
 def read_json(file_path: str) -> List[Dict[str, Any]]:
@@ -90,7 +90,7 @@ class BaseConnector:
         self.logger = Util.get_logger("BaseConnector")
 
     @retry(
-        wait=wait_random_exponential(multiplier=1, max=60),
+        wait=wait_exponential(multiplier=1, max=60),
         retry=retry_if_exception_type(Exception),
         stop=stop_after_attempt(3),
         before=before_log(retry_logger, logging.INFO),
@@ -98,7 +98,7 @@ class BaseConnector:
     )
     def get_response_from_remote_server(
         self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
-    ) -> Optional[Response]:
+    ) -> Response:
         """
         Get response from the remote api end point
         :param remote_uri: remote uri

@@ -1,6 +1,8 @@
 import json
 import os
+import pytest
 import responses
+import tenacity
 from unittest import mock
 
 from dengbase.ingestion.connector.stella_connector import (
@@ -129,11 +131,10 @@ def test_http_error_from_remote_server(raw_stella_survey_data):
         status=404,
     )
 
-    response = connector.get_response_from_remote_server(
-        "https://api.stellaconnect.net/v2/data", {"after": "0"}, None
-    )
-
-    assert response is None
+    with pytest.raises(tenacity.RetryError):
+        connector.get_response_from_remote_server(
+            "https://api.stellaconnect.net/v2/data", {"after": "0"}, None
+        )
 
 
 def test_fix_qa_data(raw_stella_qa_data):
