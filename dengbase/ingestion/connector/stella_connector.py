@@ -1,7 +1,6 @@
 import jwt
 import os
 import tempfile
-import tenacity
 import time
 from collections import defaultdict
 from snowflake.connector.errors import ProgrammingError
@@ -186,41 +185,35 @@ class StellaConnector(BaseConnector):
             self.logger.info(f"Using configured <after> param: {params['after']}")
             max_sequence_id = int(params["after"])
 
-        try:
-            response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+        response = self.get_response_from_remote_server(remote_uri, params, self.headers)
 
+        data = response.json()
+        self.logger.info(f"Number of records retrieved: {len(data)}")
+
+        while len(data) > 0:
+            for item in data:
+
+                if data_item_name == "qa":
+                    fix_qa_data(item)
+
+                if data_item_name == "response":
+                    if "answers" not in item or item["answers"] is None:
+                        item["answers"] = {}
+                    convert_map_to_array("agent_star_rating", item["answers"])
+                    convert_map_to_array("scalar", item["answers"])
+
+                sequence_id = item["sequence_id"]
+                max_sequence_id = max(max_sequence_id, sequence_id)
+                all_data.append(item)
+
+            params["after"] = str(max_sequence_id)
+            self.logger.info(f"Using max sequence id = {max_sequence_id} for next retrieval ... ")
+
+            response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+            if response is None:
+                break
             data = response.json()
             self.logger.info(f"Number of records retrieved: {len(data)}")
-
-            while len(data) > 0:
-                for item in data:
-
-                    if data_item_name == "qa":
-                        fix_qa_data(item)
-
-                    if data_item_name == "response":
-                        if "answers" not in item or item["answers"] is None:
-                            item["answers"] = {}
-                        convert_map_to_array("agent_star_rating", item["answers"])
-                        convert_map_to_array("scalar", item["answers"])
-
-                    sequence_id = item["sequence_id"]
-                    max_sequence_id = max(max_sequence_id, sequence_id)
-                    all_data.append(item)
-
-                params["after"] = str(max_sequence_id)
-                self.logger.info(
-                    f"Using max sequence id = {max_sequence_id} for next retrieval ... "
-                )
-
-                response = self.get_response_from_remote_server(remote_uri, params, self.headers)
-                if response is None:
-                    break
-                data = response.json()
-                self.logger.info(f"Number of records retrieved: {len(data)}")
-        except tenacity.RetryError as err:
-            self.logger.error(err)
-            return None
 
         return self.write_data_to_file(data_item_name, all_data, params, {}, self.temp_dir)
 
