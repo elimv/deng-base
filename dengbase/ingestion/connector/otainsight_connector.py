@@ -36,7 +36,7 @@ class OtaInsightConnector(BaseConnector):
         remote_uri: str,
         params: Dict[str, str],
         path_params: Dict[str, Any],
-    ) -> Optional[str]:
+    ) -> str:
 
         """
         Retrieve the data from remote server via REST api.

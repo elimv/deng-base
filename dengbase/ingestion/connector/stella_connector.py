@@ -144,7 +144,7 @@ class StellaConnector(BaseConnector):
         remote_uri: str,
         params: Dict[str, str],
         path_params: Dict[str, Any],
-    ) -> Optional[str]:
+    ) -> str:
 
         """
         Retrieve data from the remote_uri, using parameters in the params and path_params, if any.
