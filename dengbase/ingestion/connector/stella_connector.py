@@ -4,7 +4,7 @@ import tempfile
 import time
 from collections import defaultdict
 from snowflake.connector.errors import ProgrammingError
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector
 from dengbase.ingestion.format.web import WebApiConfig

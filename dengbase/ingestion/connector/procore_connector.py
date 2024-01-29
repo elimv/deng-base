@@ -9,7 +9,7 @@ import tempfile
 from collections import defaultdict
 from datetime import datetime
 from requests import codes
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
 from dengbase.ingestion.format.web import WebApiConfig

@@ -5,7 +5,7 @@ import itertools
 import os
 import tempfile
 from collections import defaultdict
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
 from dengbase.ingestion.format.web import WebApiConfig
