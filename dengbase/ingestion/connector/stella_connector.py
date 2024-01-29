@@ -210,8 +210,6 @@ class StellaConnector(BaseConnector):
             self.logger.info(f"Using max sequence id = {max_sequence_id} for next retrieval ... ")
 
             response = self.get_response_from_remote_server(remote_uri, params, self.headers)
-            if response is None:
-                break
             data = response.json()
             self.logger.info(f"Number of records retrieved: {len(data)}")
 
