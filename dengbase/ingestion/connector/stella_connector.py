@@ -186,6 +186,7 @@ class StellaConnector(BaseConnector):
             max_sequence_id = int(params["after"])
 
         response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+
         data = response.json()
         self.logger.info(f"Number of records retrieved: {len(data)}")
 

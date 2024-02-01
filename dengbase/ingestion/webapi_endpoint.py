@@ -3,6 +3,7 @@ This module implements Webapi endpoint.
 """
 import json
 import networkx as nx
+import tenacity
 from collections import defaultdict
 from functools import lru_cache, partial
 from itertools import product
@@ -198,30 +199,34 @@ class WebApiEndPoint(EndPoint):
                         f"{each_param}"
                     )
 
-                    temp_file_child = self.connector.retrieve_data(
-                        node, uri, each_param, field_data["field"]
-                    )
-
-                    data = read_json(temp_file_child)
-                    if data:
-                        target.dump_data(node, temp_file_child)
-                    else:
-                        self.logger.info(
-                            f"File [{temp_file_child}] appears to have empty json. "
-                            f"Skipping transfer to target. "
+                    try:
+                        temp_file_child = self.connector.retrieve_data(
+                            node, uri, each_param, field_data["field"]
                         )
 
-                    if field_data["field"]:
-                        self.logger.info(
-                            f"Caching file loc[{temp_file_child}] for {node} at "
-                            f"{field_data['field'][parent_data_key[0]]}"
-                        )
+                        data = read_json(temp_file_child)
+                        if data:
+                            target.dump_data(node, temp_file_child)
+                        else:
+                            self.logger.info(
+                                f"File [{temp_file_child}] appears to have empty json. "
+                                f"Skipping transfer to target. "
+                            )
 
-                        self.data_cache[node][field_data["field"][parent_data_key[0]]].append(
-                            temp_file_child
-                        )
-                    else:
-                        self.data_cache[node]["root"].append(temp_file_child)
+                        if field_data["field"]:
+                            self.logger.info(
+                                f"Caching file loc[{temp_file_child}] for {node} at "
+                                f"{field_data['field'][parent_data_key[0]]}"
+                            )
+
+                            self.data_cache[node][field_data["field"][parent_data_key[0]]].append(
+                                temp_file_child
+                            )
+                        else:
+                            self.data_cache[node]["root"].append(temp_file_child)
+
+                    except tenacity.RetryError as err:
+                        self.logger.error(err)
 
     def dump_data(self, data_item_name, uri) -> None:
         raise ValueError("Function not applicable and not implemented")

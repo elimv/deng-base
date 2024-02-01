@@ -5,7 +5,6 @@ import itertools
 import os
 import tempfile
 from collections import defaultdict
-from requests import Response
 from typing import Any, Dict, List
 
 from dengbase.ingestion.connector.base_connector import BaseConnector, extract_data, read_saved_data
@@ -51,6 +50,7 @@ class OtaInsightConnector(BaseConnector):
         """
 
         response = self.get_response_from_remote_server(remote_uri, params, self.headers)
+
         data_retrieved = response.json()
 
         if data_item_name == "hotels":
@@ -68,11 +68,6 @@ class OtaInsightConnector(BaseConnector):
         return self.write_data_to_file(
             data_item_name, data_retrieved, params, path_params, temp_dir_for_data
         )
-
-    def get_response_from_remote_server(
-        self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
-    ) -> Response:
-        return super().get_response_from_remote_server(remote_uri, params, headers)
 
     def _resolve_hotels(
         self,

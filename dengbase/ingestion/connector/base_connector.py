@@ -1,15 +1,26 @@
 import jmespath
 import json
+import logging
 import os
 import requests
 import tempfile
 from collections import defaultdict
 from itertools import chain
 from requests import Response
+from tenacity import (
+    after_log,
+    before_log,
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_exponential,
+)
 from typing import IO, Any, Dict, List, Union
 
 from dengbase.ingestion.format.web import WebApiConfig
 from dengbase.util import Util
+
+retry_logger = Util.get_logger("BaseConnector")
 
 
 def read_json(file_path: str) -> List[Dict[str, Any]]:
@@ -78,51 +89,32 @@ class BaseConnector:
         self.session = requests.Session()
         self.logger = Util.get_logger("BaseConnector")
 
+    @retry(
+        wait=wait_exponential(multiplier=1, max=60),
+        retry=retry_if_exception_type(Exception),
+        stop=stop_after_attempt(3),
+        before=before_log(retry_logger, logging.INFO),
+        after=after_log(retry_logger, logging.INFO),
+    )
     def get_response_from_remote_server(
         self, remote_uri: str, params: Dict[str, str], headers: Dict[str, str]
     ) -> Response:
         """
-
-        :param remote_uri:
-        :param params:
-        :param headers:
-        :return:
+        Get response from the remote api end point
+        :param remote_uri: remote uri
+        :param params: parameters required by the api
+        :param headers: headers required by the api
+        :return: response returned from the api
         """
-        retry_count = self.RETRY_COUNT
-        response = None
-
         self.logger.info(f"Getting response from {remote_uri}")
 
-        while retry_count:
-            try:
-                response = self.session.get(remote_uri, params=params, headers=headers)
+        response = self.session.get(remote_uri, params=params, headers=headers)
 
-                if response.status_code != requests.codes.ok:
-                    raise requests.exceptions.HTTPError(
-                        f"Received a status code of {response.status_code} while status "
-                        f"code of 200 is expected."
-                    )
-
-                retry_count = 0
-
-            except requests.exceptions.Timeout:
-                retry_count -= 1
-                self.logger.error(
-                    f"Existing retrieve request timed out. {retry_count} left. \nRetrying ... "
-                )
-            except requests.exceptions.ConnectionError as e:
-                raise SystemExit("Connection error: ") from e
-            except requests.exceptions.HTTPError as e:
-                retry_count -= 1
-                self.logger.error(
-                    f"Existing retrieve request had an HTTPError: {str(e)}. {retry_count} "
-                    f"left. \nRetrying ... "
-                )
-            except requests.exceptions.RequestException as e:
-                raise SystemExit("Error countered: ") from e
-
-        if not response:
-            raise ValueError(f"Unable to get response from {remote_uri}")
+        if response.status_code != requests.codes.ok:
+            raise requests.exceptions.HTTPError(
+                f"Received a status code of {response.status_code} while status "
+                f"code of 200 is expected."
+            )
 
         return response
 
