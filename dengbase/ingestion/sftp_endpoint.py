@@ -32,17 +32,20 @@ class SFTPEndPoint(EndPoint):
         self.pipeline_attr = pipeline_attr
 
         self.username = os.environ["SFTP_REMOTE_USERNAME"]
-        self.password = os.environ["SFTP_REMOTE_PASSWORD"]
+        self.password = os.environ.get("SFTP_REMOTE_PASSWORD")
         self.host = os.environ["SFTP_REMOTE_HOST"]
-        private_key_contents = os.environ["SFTP_PRIVATE_KEY"]
-        private_key_bytes = private_key_contents.encode("ascii")
-        key_bytes = base64.b64decode(private_key_bytes)
-        private_key = key_bytes.decode("ascii")
+        self.key_file = None
 
-        self.key_file = f"sftp_private_key_{str(uuid.uuid4())}"
+        if self.password is None:
+            private_key_contents = os.environ["SFTP_PRIVATE_KEY"]
+            private_key_bytes = private_key_contents.encode("ascii")
+            key_bytes = base64.b64decode(private_key_bytes)
+            private_key = key_bytes.decode("ascii")
 
-        with open(self.key_file, "w") as f:
-            f.write(private_key)
+            self.key_file = f"sftp_private_key_{str(uuid.uuid4())}"
+
+            with open(self.key_file, "w") as f:
+                f.write(private_key)
 
         self.pkey = None
         self.port = os.environ.get("SFTP_REMOTE_PORT", 22)
