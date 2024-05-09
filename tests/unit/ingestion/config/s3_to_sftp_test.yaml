@@ -1,0 +1,16 @@
+source:
+  name: s3
+target:
+  name: sftp
+skip: false
+type: landing
+data_items:
+  monthly:
+    source:
+      bucket: sonder-datalake-development
+      prefix: vendor/to_vendor/monthly_data.csv
+      archive: archive/vendor/outgoing/{{date.date}}/{{date.date_time}}/str_monthly.csv
+      suffix: csv
+    target:
+      remote_directory_name: remote_dir
+      remote_file_name: test_file_{{datetime.strftime('%Y-%m-%d')}}.csv
