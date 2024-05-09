@@ -194,8 +194,19 @@ name = "bubble-wrap"
 version = "2.0.0"
 description = "A small package to help publish python packages"
 optional = false
-python-versions = "*"
-files = []
+python-versions = ">=3.7,<4.0"
+files = [
+    {file = "bubble_wrap-2.0.0-py3-none-any.whl", hash = "sha256:a32ad8365692272ea68bfd8a31e2a3fc55d1070ea25df3a6fa863183e9b4b3bf"},
+    {file = "bubble_wrap-2.0.0.tar.gz", hash = "sha256:4f5c2f2bba68008226951c8aa5568eaab30396c60cdc4660fa8cd8d57bcb61ff"},
+]
+
+[package.dependencies]
+boto3 = ">=1.0.0,<2.0.0"
+
+[package.source]
+type = "legacy"
+url = "https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple"
+reference = "sonder"
 
 [[package]]
 name = "cachetools"
