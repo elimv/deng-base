@@ -1,5 +1,3 @@
-import copy
-import csv
 import pytest
 
 from dengbase.ingestion.format.sftp import SftpConfig

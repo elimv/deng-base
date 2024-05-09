@@ -1,4 +1,4 @@
-from typing import Any, Dict, Optional, Set
+from typing import Any, Dict
 
 
 class SftpConfig:
@@ -17,11 +17,12 @@ class SftpConfig:
            }
            OR,
            {'target': {'remote_directory_name': 'fromSonder',
-                       'remote_file_name': 'sonder-data-{{ datetime.strftime("%Y-%m-%d") }}.csv' }
+            'remote_file_name': 'sonder-data-{{ datetime.strftime("%Y-%m-%d") }}_{{uuid[:6]}}.csv' }
            }
 
-           remote_file_name can optionally use datetime and uuid variables as python datetime object and string object
-           and invoke associated functions in jinja template.
+           remote_file_name can optionally use datetime and uuid variables
+           as python datetime object and string object and invoke associated
+           functions in jinja template.
         """
 
         self._name = name

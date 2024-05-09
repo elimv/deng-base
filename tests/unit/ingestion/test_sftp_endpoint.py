@@ -178,6 +178,8 @@ def test_dump_data_to_sftp(s3_source_endpoint, sftp_target_endpoint, mocker):
 
     s3_source_endpoint.collect_data_and_transfer_to(sftp_target_endpoint)
 
+    os.remove("test_file_2024-05-04.csv")
+
 
 @freeze_time("2024-05-04")
 def test_expand_file_name(sftp_source_endpoint):

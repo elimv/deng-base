@@ -109,7 +109,7 @@ class SFTPEndPoint(EndPoint):
             # rename sonder_filepath to file_name_to_send in current dir
             os.rename(parsed_uri.path, file_name_to_send)
         else:
-            raise ValueError(f"Only local files or S3 file objects are supported")
+            raise ValueError("Only local files or S3 file objects are supported")
 
         remote_filepath = self._get_remote_path(
             directory=data_item_config.remote_directory_name, local_filepath=file_name_to_send
