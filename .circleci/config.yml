@@ -9,7 +9,7 @@ parameters:
 orbs:
   aws-ecr: circleci/aws-ecr@8.1.2
   aws-cli: circleci/aws-cli@4.0.0
-  sonder: sonder/common-build@1.0.4
+  sonder: sonder/common-build@1.6.0
 
 commands:
   codeartifact-login:

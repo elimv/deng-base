@@ -88,11 +88,13 @@ class S3EndPoint(EndPoint):
             }
 
             for landing_key, archive_key_template in keys_archive.items():
+
                 if str(landing_key).startswith(source_prefix):
                     # resolve the date variable in the archive path, if any
                     archive_key = Template(archive_key_template).render(date=date)
                     # we always archive the data in the same bucket so tha target bucket of the copy
                     # operation is the source bucket
+                    self.logger.info(f"archive_key: {archive_key}")
                     self.s3hook.copy(landing_key, archive_key, source_bucket, source_bucket)
                     keys_to_delete.append(landing_key)
 
