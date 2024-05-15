@@ -100,7 +100,7 @@ class SnowflakeConfig:
 
         if endpoint_type == "source":
             self._required = {"query", "delimiter"}
-            self._optional: Set[str] = {"quoting_option"}
+            self._optional: Set[str] = {"quoting_option", "write_index"}
         elif endpoint_type == "target":
             self._required = {"schema", "table_name", "format", "format_options"}
             self._optional = {"schema_file", "db_clean_up_query", "is_truncate_required"}
@@ -188,6 +188,14 @@ class SnowflakeConfig:
         :return: delimiter string
         """
         return self._properties.get("delimiter", ",")
+
+    @property
+    def write_index(self) -> bool:
+        """
+        Returns whether row names should be written
+        :return: True if row names should be written, False otherwise. Defaults to True
+        """
+        return self._properties.get("write_index", True)
 
     @property
     def quoting_option(self) -> int:

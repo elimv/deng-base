@@ -13,7 +13,7 @@ def sql_query():
 @pytest.fixture
 def snowflake_source_config_with_raw_sql(sql_query):
     return {
-        "source": {"query": sql_query, "delimiter": "|"},
+        "source": {"query": sql_query, "delimiter": "|", "write_index": True},
     }
 
 
