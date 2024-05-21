@@ -56,3 +56,14 @@ class TestSFTPHook(TestCase):
             self.test_remote_file_path,
             self.test_local_file_path,
         )
+
+    @mock.patch("dengbase.ssh_hook.paramiko.SSHClient")
+    def test_remove(self, mock_ssh):
+        mock_sftp_client = mock_ssh().__enter__().open_sftp.return_value
+
+        ssh_hook = SSHHook(remote_host=self.remote_host)
+        sftp_hook = SFTPHook(ssh_hook=ssh_hook)
+
+        sftp_hook.remove(self.test_remote_file_path)
+
+        mock_sftp_client.remove.assert_called_once_with(self.test_remote_file_path)

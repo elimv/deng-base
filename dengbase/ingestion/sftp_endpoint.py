@@ -154,5 +154,15 @@ class SFTPEndPoint(EndPoint):
 
                     target.dump_data(data_item_name, file_name)
 
+                    if data_config.move_to is not None:
+                        self.logger.info(
+                            f"Move remote file from {data_config.remote_directory_name}"
+                            f" to {data_config.move_to}"
+                        )
+                        self.hook.rename(
+                            os.path.join(data_config.remote_directory_name, file_name),
+                            os.path.join(data_config.move_to, file_name),
+                        )
+
     def clean_up(self) -> None:
         pass
