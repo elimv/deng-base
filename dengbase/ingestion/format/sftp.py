@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 
 class SftpConfig:
@@ -72,5 +72,5 @@ class SftpConfig:
         return self._properties["remote_file_name"]
 
     @property
-    def move_to(self) -> str:
+    def move_to(self) -> Optional[str]:
         return self._properties.get("move_to")
