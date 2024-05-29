@@ -62,7 +62,7 @@ class CsvHandler(BaseHandler):
 
         for each_key, data_key in self.table_to_data_col_mapping.items():
             table_cols.append(each_key)
-            select_cols.append(f"{data_key}")
+            select_cols.append(data_key)
 
         return table_cols, select_cols
 

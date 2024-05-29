@@ -139,7 +139,11 @@ class SFTPEndPoint(EndPoint):
 
             for file_name in files:
                 match_object = re.match(data_config.pattern, file_name)
-                if match_object is not None:
+                if match_object is None:
+                    self.logger.info(
+                        f"{file_name} failed to match {data_config.pattern}, hence not downloaded"
+                    )
+                else:
                     self.logger.info(
                         f"Matched file {file_name} with pattern " f"{data_config.pattern}"
                     )
