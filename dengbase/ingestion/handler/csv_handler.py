@@ -46,11 +46,13 @@ class CsvHandler(BaseHandler):
                 self.schema[each_key]["type"], self.schema[each_key]["type"]
             )
 
+            select_col_name = f'${self.schema[each_key]["index"]}'
+            if dtype.upper() == "DATE" and "format" in self.schema[each_key].keys():
+                select_col_name = f"TO_DATE({select_col_name}, '{self.schema[each_key]['format']}')"
+
             snowflake_table_column_name = self.schema[each_key]["column_name"].upper()
             columns.append([snowflake_table_column_name, dtype.upper()])
-            self.table_to_data_col_mapping[snowflake_table_column_name] = self.schema[each_key][
-                "index"
-            ]
+            self.table_to_data_col_mapping[snowflake_table_column_name] = select_col_name
 
         return columns
 
@@ -60,7 +62,7 @@ class CsvHandler(BaseHandler):
 
         for each_key, data_key in self.table_to_data_col_mapping.items():
             table_cols.append(each_key)
-            select_cols.append(f"${data_key}")
+            select_cols.append(data_key)
 
         return table_cols, select_cols
 

@@ -139,7 +139,11 @@ class SFTPEndPoint(EndPoint):
 
             for file_name in files:
                 match_object = re.match(data_config.pattern, file_name)
-                if match_object is not None:
+                if match_object is None:
+                    self.logger.info(
+                        f"{file_name} failed to match {data_config.pattern}, hence not downloaded"
+                    )
+                else:
                     self.logger.info(
                         f"Matched file {file_name} with pattern " f"{data_config.pattern}"
                     )
@@ -153,6 +157,16 @@ class SFTPEndPoint(EndPoint):
                     )
 
                     target.dump_data(data_item_name, file_name)
+
+                    if data_config.move_to is not None:
+                        self.logger.info(
+                            f"Move remote file from {data_config.remote_directory_name}"
+                            f" to {data_config.move_to}"
+                        )
+                        self.hook.rename(
+                            os.path.join(data_config.remote_directory_name, file_name),
+                            os.path.join(data_config.move_to, file_name),
+                        )
 
     def clean_up(self) -> None:
         pass

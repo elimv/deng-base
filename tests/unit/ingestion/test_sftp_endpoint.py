@@ -5,7 +5,9 @@ import yaml
 from datetime import datetime
 from freezegun import freeze_time
 from moto import mock_s3
+from unittest import mock
 
+import dengbase.sftp_hook
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import PipelineExecutionAttribute
 from dengbase.ingestion.s3_endpoint import S3EndPoint
@@ -16,10 +18,20 @@ from dengbase.ingestion.sftp_endpoint import SFTPEndPoint
 def sftp_to_s3_config():
     path = pathlib.Path(__file__).parent
 
-    with open(os.path.join(path, "config/sftp_to_s3_test.yaml"), "r") as f:
+    with open(os.path.join(path, "config/sftp_to_s3_full.yaml"), "r") as f:
         sftp_to_s3_config = yaml.safe_load(f)
 
     return sftp_to_s3_config
+
+
+@pytest.fixture()
+def sftp_to_s3_required_config():
+    path = pathlib.Path(__file__).parent
+
+    with open(os.path.join(path, "config/sftp_to_s3_required_only.yaml"), "r") as f:
+        sftp_to_s3_required_config = yaml.safe_load(f)
+
+    return sftp_to_s3_required_config
 
 
 @pytest.fixture()
@@ -50,6 +62,30 @@ def sftp_source_endpoint(monkeypatch, sftp_to_s3_config):
     utcnow = datetime.utcnow()
     sftp_source = SFTPEndPoint(
         sftp_to_s3_config, PipelineExecutionAttribute(utcnow, "", "dev", "uuid"), "source"
+    )
+    sftp_source.set_up()
+
+    return sftp_source
+
+
+@pytest.fixture
+@freeze_time("2024-05-04")
+def sftp_source_endpoint_required_only(monkeypatch, sftp_to_s3_required_config):
+
+    monkeypatch.setattr(
+        os,
+        "environ",
+        {
+            "SFTP_REMOTE_HOST": "127.0.0.1",
+            "SFTP_REMOTE_USERNAME": "username",
+            "SFTP_REMOTE_PASSWORD": "password",
+            "SFTP_PRIVATE_KEY": "",
+        },
+    )
+
+    utcnow = datetime.utcnow()
+    sftp_source = SFTPEndPoint(
+        sftp_to_s3_required_config, PipelineExecutionAttribute(utcnow, "", "dev", "uuid"), "source"
     )
     sftp_source.set_up()
 
@@ -113,7 +149,8 @@ def test_sftp_source_endpoint(sftp_source_endpoint):
 def test_sftp_collect_data(sftp_source_endpoint, s3_target_endpoint, mocker):
 
     path = pathlib.Path(__file__).parent.absolute()
-    listed_files = ["abc_1.csv", "abc_2.csv"]
+    # listed_files = ["abc_1.csv", "abc_2.csv"]
+    listed_files = ["abc_1.csv"]
 
     def list_dir(self_param, remote_dir_name):
         return listed_files
@@ -135,7 +172,48 @@ def test_sftp_collect_data(sftp_source_endpoint, s3_target_endpoint, mocker):
     bucket_name = "sonder-datalake-development"
     local_hook.create_bucket(bucket_name, "us-sfo1-1")
 
-    sftp_source_endpoint.collect_data_and_transfer_to(s3_target_endpoint)
+    with mock.patch.object(
+        dengbase.sftp_hook.SFTPHook, "rename", return_value=None
+    ) as mocked_function:
+        sftp_source_endpoint.collect_data_and_transfer_to(s3_target_endpoint)
+
+    mocked_function.assert_called_once()
+
+
+@mock_s3
+def test_sftp_collect_data_required_only(
+    sftp_source_endpoint_required_only, s3_target_endpoint, mocker
+):
+
+    path = pathlib.Path(__file__).parent.absolute()
+    listed_files = ["abc_1.csv"]
+
+    def list_dir(self_param, remote_dir_name):
+        return listed_files
+
+    def copy(self_param, host, file_name, remote_file_name, operation, confirm=False):
+        return os.path.join(path, f"data/{file_name}")
+
+    # mock out the sftp ops
+    mocker.patch("dengbase.ingestion.sftp_endpoint.SFTPHook.list_dir", list_dir)
+    mocker.patch("dengbase.ingestion.sftp_endpoint.SFTPHook.copy", copy)
+
+    local_hook = S3Hook(
+        aws_access_key_id="access-key",
+        aws_secret_access_key="secretkey",
+        aws_session_token="token",
+        region_name="us-sfo1-1",
+    )
+
+    bucket_name = "sonder-datalake-development"
+    local_hook.create_bucket(bucket_name, "us-sfo1-1")
+
+    with mock.patch.object(
+        dengbase.sftp_hook.SFTPHook, "rename", return_value=None
+    ) as mocked_function:
+        sftp_source_endpoint_required_only.collect_data_and_transfer_to(s3_target_endpoint)
+
+    mocked_function.assert_not_called()
 
 
 @mock_s3

@@ -1,0 +1,16 @@
+source:
+  name: sftp
+target:
+  name: s3
+skip: false
+type: landing
+data_items:
+  hotels:
+    source:
+      remote_directory_name: remote_dir
+      pattern: abc_[0-9].csv
+      move_to: backup
+    target:
+      bucket: sonder-datalake-development
+      prefix: mock_vendor/incoming
+      suffix: csv

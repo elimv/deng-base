@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 
 class SftpConfig:
@@ -13,7 +13,8 @@ class SftpConfig:
         Constructor of sftp config object. The config expects the dictionary with
         the following structure:
            {'source': {'remote_directory_name': 'toSonder',
-                       'pattern': 'sonder-([-A-Z0-9]+).csv'}
+                       'pattern': 'sonder-([-A-Z0-9]+).csv'
+                       'move_to': 'directory_name'}
            }
            OR,
            {'target': {'remote_directory_name': 'fromSonder',
@@ -29,6 +30,7 @@ class SftpConfig:
         self._type = endpoint_type
 
         self._required = {"remote_directory_name"}
+        self._optional = {"move_to"}
 
         if self._type == "source":
             self._required.add("pattern")
@@ -41,26 +43,34 @@ class SftpConfig:
 
         self._properties = {}
 
-        if config[self._type].keys() != self._required:
-            raise ValueError(
-                f"For {endpoint_type} endpoint, {self._required} and only must be defined"
-            )
+        for param in self._required:
+            if param not in config[endpoint_type]:
+                raise ValueError(f"For {endpoint_type} endpoint, {param} must be included")
 
         for property_name in self._required:
             self._properties[property_name] = config[endpoint_type][property_name]
 
+        if endpoint_type == "source":
+            for option in self._optional:
+                if option in config[endpoint_type]:
+                    self._properties[option] = config[endpoint_type][option]
+
     @property
-    def name(self):
+    def name(self) -> str:
         return self._name
 
     @property
-    def remote_directory_name(self):
+    def remote_directory_name(self) -> str:
         return self._properties["remote_directory_name"]
 
     @property
-    def pattern(self):
+    def pattern(self) -> str:
         return self._properties["pattern"]
 
     @property
-    def remote_file_name(self):
+    def remote_file_name(self) -> str:
         return self._properties["remote_file_name"]
+
+    @property
+    def move_to(self) -> Optional[str]:
+        return self._properties.get("move_to")

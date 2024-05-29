@@ -51,11 +51,23 @@ class SFTPHook(BaseHook):
             dirs = sftp_client.listdir(dir_path)
         return dirs
 
-    def rename(self, old_path: str, new_path: str) -> None:
+    def rename(self, old_path: str, new_path: str, create_intermediate_dirs=True) -> None:
 
         with self.ssh_hook.get_conn() as ssh_client:
             sftp_client = ssh_client.open_sftp()
+            remote_folder = os.path.dirname(new_path)
+            self.logger.info(f"{remote_folder=}")
+            if create_intermediate_dirs:
+                _make_intermediate_dirs(
+                    sftp_client=sftp_client,
+                    remote_directory=remote_folder,
+                )
             sftp_client.rename(old_path, new_path)
+
+    def remove(self, path_to_file):
+        with self.ssh_hook.get_conn() as ssh_client:
+            sftp_client = ssh_client.open_sftp()
+            sftp_client.remove(path_to_file)
 
     def copy(
         self,
@@ -66,7 +78,7 @@ class SFTPHook(BaseHook):
         confirm=True,
         create_intermediate_dirs=False,
         *args,
-        **kwargs
+        **kwargs,
     ):
 
         if not (operation.lower() == SFTPOperation.GET or operation.lower() == SFTPOperation.PUT):
