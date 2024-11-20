@@ -66,3 +66,15 @@ It provides a few convenience methods for executing queries and loading data to/
 When creating a `SonderSnowflake` object you can specify a query tag to be used for all queries.
 This is done with the `query_tag` argument. If this argument is not provided, the query tag will
 default to the value of the `DENGBASE__SNOWFLAKE_QUERY_TAG` environment variable, if it is set.
+
+## Dependency Management
+This project uses `Dependabot` to manage dependencies and keep them up-to-date. 
+`Dependabot` is configured with the default settings and runs daily to check for updates.
+
+Currently, all private packages owned by Sonder are excluded from `Dependabot` updates. 
+This decision was made because setting up the token generation for `CodeArtifact`, which manages our private packages, is a bit complex. 
+However, we have plans to implement this in the future to streamline updates for private dependencies.
+
+The `Dependabot` configuration is defined in the `.github/dependabot.yml` file. 
+
+For more details about `Dependabot`, check the [official documentation](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#assignees).
