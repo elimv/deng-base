@@ -6,3 +6,6 @@ updates:
     interval: daily
     time: "13:00"
     timezone: "America/New_York"
+  ignore:
+    - dependency-name: "pytest-snowflake"
+    - dependency-name: "bubble-wrap"
