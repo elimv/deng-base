@@ -69,11 +69,11 @@ default to the value of the `DENGBASE__SNOWFLAKE_QUERY_TAG` environment variable
 
 ## Dependency Management
 This project uses `Dependabot` to manage dependencies and keep them up-to-date. 
-`Dependabot` is configured with the default settings and runs daily to check for updates.
+`Dependabot` is configured to check for updates daily and will first try to resolve dependencies
+using the public `PyPI` registry then it will check the private `AWS CodeArtifact` registry.
 
-Currently, all private packages owned by Sonder are excluded from `Dependabot` updates. 
-This decision was made because setting up the token generation for `CodeArtifact`, which manages our private packages, is a bit complex. 
-However, we have plans to implement this in the future to streamline updates for private dependencies.
+To access the private registry, Dependabot authenticates using a token stored in the `CODE_ARTIFACT_TOKEN` GitHub secret.
+This token is automatically refreshed, ensuring uninterrupted access to the private registry. [Here is the repo for dependabot-secret-updater](https://github.com/Flatbook/dependabot-secret-updater)
 
 The `Dependabot` configuration is defined in the `.github/dependabot.yml` file. 
 
