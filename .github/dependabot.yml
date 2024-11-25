@@ -1,11 +1,15 @@
 version: 2
+registries:
+  python-codeartifact:
+    type: python-index
+    url: https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple/
+    token: ${{secrets.CODE_ARTIFACT_TOKEN}}
 updates:
-- package-ecosystem: pip
-  directory: "/"
-  schedule:
-    interval: daily
-    time: "13:00"
-    timezone: "America/New_York"
-  ignore:
-    - dependency-name: "pytest-snowflake"
-    - dependency-name: "bubble-wrap"
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: daily
+      time: "13:00"
+      timezone: "America/New_York"
+    registries:
+      - python-codeartifact
