@@ -3,7 +3,8 @@ registries:
   python-codeartifact:
     type: python-index
     url: https://sonder-prod-111664848662.d.codeartifact.us-east-1.amazonaws.com/pypi/sonder-python/simple/
-    token: ${{secrets.CODE_ARTIFACT_TOKEN}}
+    username: aws
+    password: ${{secrets.CODE_ARTIFACT_TOKEN}}
 updates:
   - package-ecosystem: pip
     directory: "/"
