@@ -54,7 +54,7 @@ pre-commit = "^2.9.3"
 flake8 = "^3.8.4"
 pytest-lazy-fixture = "^0.6.3"
 freezegun = "^1.1.0"
-sqlparse = "^0.3.0"
+sqlparse = "^0.5.2"
 pytest-snowflake = { version = "^0.3.1", source = "sonder" }
 moto = "^3.0.2"
 bubble-wrap = { version = "^2.0.0", source = "sonder" }
