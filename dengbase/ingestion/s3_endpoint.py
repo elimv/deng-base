@@ -15,7 +15,6 @@ from .format.s3 import S3Config
 
 
 class S3EndPoint(EndPoint):
-
     """
     Implementation of Endpoint abstract class to get data / store data in S3.
     """

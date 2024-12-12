@@ -28,7 +28,6 @@ DEFAULT_ADDITIONAL_FILE_FORMAT = """
 
 
 class SonderSnowflake(BaseHook):
-
     """Base class for interfacing with Snowflake"""
 
     def __init__(

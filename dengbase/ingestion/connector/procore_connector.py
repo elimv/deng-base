@@ -1,6 +1,7 @@
 """
 This module implements the ProcoreConnector and its related logic
 """
+
 import copy
 import itertools
 import os
@@ -42,7 +43,6 @@ class ProcoreConnector(BaseConnector):
         super().__init__()
 
     def _get_token(self) -> None:
-
         """
         retrieve token from ProCore and initialize internal structure with the token
         :return: None
@@ -118,7 +118,6 @@ class ProcoreConnector(BaseConnector):
         )
 
     def _resolve_project(self, parent_data_files: List[str], field_name: str):
-
         """
         Generate a collection of project_id that can be used by the api(s) that depend on project
         id.

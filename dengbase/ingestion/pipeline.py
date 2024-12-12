@@ -18,7 +18,6 @@ NAME_TO_CLS_MAPPING = {
 
 
 class EndPointFactory:
-
     """
     Factory class to create a source and target instance of the end point. To use this class,
     simply call the create_end_points class method and pass the config map. The config map must
@@ -31,7 +30,6 @@ class EndPointFactory:
         config: Dict[str, Any],
         pipeline_attr: PipelineExecutionAttribute,
     ) -> Tuple[EndPoint, EndPoint]:
-
         """
         Create a tuple of source and target endpoints
         :param config: configuration map as defined in ingestion config file
@@ -79,7 +77,6 @@ class EndPointFactory:
 
 class Pipeline:
     def __init__(self, config_file_abs_dir: str):
-
         """
         Constructor for Pipeline. Parses the config files and separate them into landing vs
         ingestion

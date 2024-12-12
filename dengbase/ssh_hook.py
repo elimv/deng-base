@@ -1,6 +1,7 @@
 """Hook for SSH connections.
    Fork of https://github.com/apache/airflow/blob/master/airflow/contrib/hooks/ssh_hook.py
 """
+
 import getpass
 import os
 import paramiko

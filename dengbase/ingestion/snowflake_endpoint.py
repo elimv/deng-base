@@ -16,7 +16,6 @@ from dengbase.util import Util
 
 
 class SnowflakeEndPoint(EndPoint):
-
     """
     Implementation of snowflake endpoint. Currently it supports bulk copy
     ( snowflake command: copy into ) of text files into snowflake staging tables. The file format,
@@ -172,7 +171,6 @@ class SnowflakeEndPoint(EndPoint):
         return fd
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
-
         """
         Currently only support delimiter as format options.
         """

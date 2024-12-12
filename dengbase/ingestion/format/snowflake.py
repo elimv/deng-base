@@ -25,7 +25,6 @@ def _validate(property_name: str, property_val: Union[str, int, float], endpoint
 
 
 class SnowflakeConfig:
-
     """
     This class wraps up configurations relevant to snowflake endpoint used as either a source
     or destination. When Snowflake endpoint is used as a source, the endpoint extracts a specified

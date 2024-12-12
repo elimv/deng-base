@@ -2,13 +2,11 @@ from typing import Any, Dict, Optional, Set
 
 
 class S3Config:
-
     """
     Represents the configuration of the s3 end point in the data ingestion framework.
     """
 
     def __init__(self, name: str, config: Dict[str, Any], endpoint_type: str):
-
         """
         Constructor of GSheet config object. The config expects the dictionary with
         the following structure:
