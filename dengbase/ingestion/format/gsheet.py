@@ -2,13 +2,11 @@ from typing import Any, Dict, Set
 
 
 class GSheetConfig:
-
     """
     Represents the configuration of the gsheet.
     """
 
     def __init__(self, name: str, config: Dict[str, Any], endpoint_type: str):
-
         """
         Constructor of GSheet config object. The config expects the dictionary with the
         following structure:

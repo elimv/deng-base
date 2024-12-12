@@ -2,13 +2,11 @@ from typing import Any, Dict, Optional
 
 
 class SftpConfig:
-
     """
     Represents the configuration of the sftp end point in the data ingestion framework.
     """
 
     def __init__(self, name: str, config: Dict[str, Any], endpoint_type: str):
-
         """
         Constructor of sftp config object. The config expects the dictionary with
         the following structure:

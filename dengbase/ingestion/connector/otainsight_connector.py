@@ -1,6 +1,7 @@
 """
 This module implements the otainsight data connection and retrieval and its related logic
 """
+
 import itertools
 import os
 import tempfile
@@ -37,7 +38,6 @@ class OtaInsightConnector(BaseConnector):
         params: Dict[str, str],
         path_params: Dict[str, Any],
     ) -> str:
-
         """
         Retrieve the data from remote server via REST api.
 
@@ -76,7 +76,6 @@ class OtaInsightConnector(BaseConnector):
         current_node: str,
         node_config: WebApiConfig,
     ):
-
         """
         This function reads the "hotels" data file and extract the field name from the data file.
 

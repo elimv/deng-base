@@ -1,6 +1,7 @@
 """
 This module implements Webapi endpoint.
 """
+
 import json
 import networkx as nx
 import tenacity
@@ -41,7 +42,6 @@ connectors = {
 
 
 class WebApiEndPoint(EndPoint):
-
     """
     Implementation of end point to make api calls to Procore. Only supports collectData.
     Procore requires a client id, client secret and company id to be assigned a secret token.
@@ -133,7 +133,6 @@ class WebApiEndPoint(EndPoint):
     def _build_dependent_api_endpoint(
         self, field_data: List[Dict[str, Any]], dependent_config: WebApiConfig
     ) -> Generator:
-
         """
         This method builds dependent APIs based on the parent data. Assuming two APIs, a and b, if
         b's api url requires a parameter or contains data from the API a, then b is the dependent
@@ -158,7 +157,6 @@ class WebApiEndPoint(EndPoint):
                     yield (e, uri_template.render(e), json.loads(pt.render(e)))
 
     def collect_data_and_transfer_to(self, target: "EndPoint") -> None:
-
         """
          Collect data from Procore webapi based on the configuration. Some API depends on the
         results from other API. For example, the project_dates api requires a project_id that's

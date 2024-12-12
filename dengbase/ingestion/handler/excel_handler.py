@@ -55,7 +55,6 @@ class ExcelHandler(CsvHandler):
         super().__init__(s3hook, data_item_name, schema_file_path, utc_now, data_item_config)
 
     def _infer_schema(self, data_location_uri: str) -> Dict[str, Any]:
-
         """
         Private method that's called by the infer_schema public method in the base class. In
         excel handler, we attempt to parse the excel file and convert it to csv.
@@ -69,7 +68,6 @@ class ExcelHandler(CsvHandler):
         return super()._infer_schema(transformed_data_location_uir)
 
     def _process_all_excel_files(self, data_location_uri):
-
         """
         This function enumerates all the keys located at data_location_uri, and convert each
         excel file (has to end in .xlsx) and place them under a temp prefix
@@ -129,7 +127,6 @@ class ExcelHandler(CsvHandler):
     def _read_and_convert_excel_to_csv(
         self, file_name: str, tmp_dirname: str, chunk_size: int = 1000
     ) -> str:
-
         """
         Read the excel file and convert the specified cells into csv file
         @param file_name: name of the excel file
@@ -177,7 +174,6 @@ class ExcelHandler(CsvHandler):
         return fd.name
 
     def get_data_config_for_snowflake(self) -> Tuple[str, str, Dict[str, str]]:
-
         """
         Return the configuration used by snowflake. Note it returns "csv", since snowflake doesn't
         naturally support excel format and it is ingesting the converted csv file at the time

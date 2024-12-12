@@ -103,7 +103,6 @@ class JsonHandler(BaseHandler):
         return columns
 
     def create_sql_select_and_clauses(self) -> Tuple[List[str], List[str], str]:
-
         """
         This method creates the columns in which data is inserted, from which data is selected
         from the raw table, and any lateral statements, if necessary. If the json structure
