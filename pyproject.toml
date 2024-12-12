@@ -69,7 +69,6 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.black]
 line-length = 100
-py36 = true
 
 [tool.isort]
 force_grid_wrap = 0
