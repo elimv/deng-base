@@ -1,64 +1,64 @@
 import base64
-import os
+import boto3
+import gnupg
 import pytest
-from unittest.mock import MagicMock, patch
+import tempfile
+from moto import mock_secretsmanager
 
-from dengbase.gpg_decryptor import GpgDecryptor
-
-
-@pytest.fixture
-def mock_gpg():
-    with patch("gnupg.GPG") as mock:
-        gpg_instance = MagicMock()
-        mock.return_value = gpg_instance
-
-        # Mock successful key import
-        import_result = MagicMock()
-        import_result.fingerprints = ["TEST_FINGERPRINT"]
-        gpg_instance.import_keys.return_value = import_result
-
-        # Mock successful file decryption and write decrypted content
-        def mock_decrypt_file(fileobj_or_path, output):
-            # Simulate GPG writing decrypted content to the output file
-            with open(output, "w") as f:
-                f.write("decrypted content")
-            decrypt_result = MagicMock()
-            decrypt_result.ok = True
-            return decrypt_result
-
-        gpg_instance.decrypt_file.side_effect = mock_decrypt_file
-
-        yield gpg_instance
+from dengbase.aws.secrets_manager import SecretsManager
+from dengbase.gpg_decryptor import GpgEncryptionHandler
 
 
 @pytest.fixture
-def mock_secrets_manager():
-    with patch("dengbase.gpg_decryptor.SecretsManager") as mock:
-        secrets_manager = MagicMock()
-        mock.return_value = secrets_manager
-        # Mock base64 encoded private key - properly encoded
-        mock_key = "test private key data"
-        encoded_key = base64.b64encode(mock_key.encode()).decode()
-        secrets_manager.get_secret.return_value = encoded_key
-        yield secrets_manager
+def gpg_key_pair():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        gpg = gnupg.GPG(gnupghome=temp_dir)
+
+        key_input = gpg.gen_key_input(
+            key_type="RSA", key_length=2048, name_email="test@example.com", no_protection=True
+        )
+        key = gpg.gen_key(key_input)
+
+        public_key = gpg.export_keys(key.fingerprint, expect_passphrase=False)
+        private_key = private_key = gpg.export_keys(
+            keyids=key.fingerprint, secret=True, expect_passphrase=False
+        )
+
+        yield public_key, private_key
 
 
-def test_decrypt_file(tmp_path, mock_gpg, mock_secrets_manager):
-    encrypted_file = tmp_path / "test.txt.gpg"
-    encrypted_file.write_text("mock encrypted content")
+@mock_secretsmanager
+def test_integration_with_secrets_manager(gpg_key_pair):
+    public_key, private_key = gpg_key_pair
 
-    expected_output = str(encrypted_file).replace(".gpg", "")
+    original_data = "This is a secret message"
+    secret_name = "test/gpg/private-key"
 
-    decryptor = GpgDecryptor(secret_name="test-secret")
-    output_path = decryptor.decrypt_file(str(encrypted_file))
+    client = boto3.client("secretsmanager", region_name="us-east-1")
 
-    assert output_path == expected_output
+    string_bytes = private_key.encode()
+    base64_bytes = base64.b64encode(string_bytes)
+    base64_string = base64_bytes.decode()
 
-    mock_gpg.decrypt_file.assert_called_once()
+    client.create_secret(Name=secret_name, SecretString=base64_string)
 
-    with open(output_path, "r") as f:
-        decrypted_content = f.read()
-    assert decrypted_content == "decrypted content"
+    with tempfile.TemporaryDirectory() as temp_dir:
+        encrypt_gpg = gnupg.GPG(gnupghome=temp_dir)
+        encrypt_gpg.import_keys(public_key)
 
-    temp_dirs = [d for d in os.listdir("/tmp") if d.startswith("gpg_")]
-    assert len(temp_dirs) == 0
+        encrypted_data = encrypt_gpg.encrypt(
+            original_data, recipients=["test@example.com"], always_trust=True
+        )
+
+        assert encrypted_data.ok, "Encryption failed"
+
+        secrets_manager = SecretsManager()
+        secret_encoded = secrets_manager.get_secret(secret_name)
+        private_key_decoded = base64.b64decode(secret_encoded).decode()
+
+        gpg_handler = GpgEncryptionHandler()
+        decrypted_data = gpg_handler.decrypt_data(
+            encrypted_data=str(encrypted_data), private_key=private_key_decoded
+        )
+
+        assert decrypted_data == original_data
