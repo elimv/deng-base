@@ -87,7 +87,9 @@ class SFTPEndPoint(EndPoint):
             "timedelta": datetime.timedelta,
         }
 
-        return template.render(datetime=self.pipeline_attr.utc_now, tool=tool, uuid=str(uuid.uuid4()))
+        return template.render(
+            datetime=self.pipeline_attr.utc_now, tool=tool, uuid=str(uuid.uuid4())
+        )
 
     def dump_data(self, data_item_name: str, sonder_filepath: str) -> None:
 
