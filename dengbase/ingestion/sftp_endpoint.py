@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict
 from urllib.parse import urlparse
-
+import datetime
 from dengbase.aws.s3_hook import S3Hook
 from dengbase.ingestion.endpoint import EndPoint, PipelineExecutionAttribute
 from dengbase.ingestion.format.sftp import SftpConfig
@@ -82,7 +82,12 @@ class SFTPEndPoint(EndPoint):
     def _expand_filename(self, file_name_template: str):
         environment = jinja2.Environment()
         template = environment.from_string(file_name_template)
-        return template.render(datetime=self.pipeline_attr.utc_now, uuid=str(uuid.uuid4()))
+
+        tool = {
+            "timedelta": datetime.timedelta,
+        }
+
+        return template.render(datetime=self.pipeline_attr.utc_now, tool=tool, uuid=str(uuid.uuid4()))
 
     def dump_data(self, data_item_name: str, sonder_filepath: str) -> None:
 
