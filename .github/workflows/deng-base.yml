@@ -43,6 +43,8 @@ jobs:
 
       - name: Get Read Only CodeArtifact token
         uses: Flatbook/actions/codeartifact-token@v1
+        with:
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
 
       - name: Set CodeArtifact username
         run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
@@ -94,12 +96,6 @@ jobs:
           key: python-${{ env.PYTHON_VERSION }}-deng-base-v2-${{ hashFiles('poetry.lock') }}
           restore-keys: |
             python-${{ env.PYTHON_VERSION }}-deng-base-v2-
-
-      - name: Get Read Only CodeArtifact token
-        uses: Flatbook/actions/codeartifact-token@v1
-
-      - name: Set CodeArtifact username
-        run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
 
       - name: Get Publisher CodeArtifact token
         uses: Flatbook/actions/codeartifact-token@v1
