@@ -97,11 +97,21 @@ jobs:
           restore-keys: |
             python-${{ env.PYTHON_VERSION }}-deng-base-v2-
 
-      - name: Get Publisher CodeArtifact token
-        uses: Flatbook/actions/codeartifact-token@v1
+      - name: Assume publisher role for CodeArtifact
+        uses: Flatbook/actions/assume-role@v1
         with:
           role-name: python-artifact-publisher
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
+
+      - name: Get Publisher CodeArtifact token
+        run: |
+          TOKEN=$(aws codeartifact get-authorization-token \
+            --domain sonder-prod \
+            --domain-owner 111664848662 \
+            --region us-east-1 \
+            --query authorizationToken \
+            --output text)
+          echo "::add-mask::$TOKEN"
+          echo "POETRY_HTTP_BASIC_SONDER_PASSWORD=${TOKEN}" >> $GITHUB_ENV
 
       - name: Install dependencies
         run: poetry install --no-ansi --sync
