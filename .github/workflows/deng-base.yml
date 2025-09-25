@@ -49,13 +49,6 @@ jobs:
       - name: Set CodeArtifact username
         run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
 
-      - name: Debug - Check environment variables
-        run: |
-          echo "POETRY_HTTP_BASIC_SONDER_USERNAME: ${POETRY_HTTP_BASIC_SONDER_USERNAME}"
-          echo "POETRY_HTTP_BASIC_SONDER_PASSWORD length: ${#POETRY_HTTP_BASIC_SONDER_PASSWORD}"
-          echo "GITHUB_ENV contents:"
-          cat $GITHUB_ENV
-
       - name: Install dependencies
         run: poetry install --no-ansi --sync
 
@@ -120,13 +113,6 @@ jobs:
           echo "::add-mask::$TOKEN"
           echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
           echo "POETRY_HTTP_BASIC_SONDER_PASSWORD=${TOKEN}" >> $GITHUB_ENV
-
-      - name: Debug - Check environment variables
-        run: |
-          echo "POETRY_HTTP_BASIC_SONDER_USERNAME: ${POETRY_HTTP_BASIC_SONDER_USERNAME}"
-          echo "POETRY_HTTP_BASIC_SONDER_PASSWORD length: ${#POETRY_HTTP_BASIC_SONDER_PASSWORD}"
-          echo "GITHUB_ENV contents:"
-          cat $GITHUB_ENV
 
       - name: Install dependencies
         run: poetry install --no-ansi --sync
