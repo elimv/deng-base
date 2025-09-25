@@ -41,10 +41,8 @@ jobs:
           restore-keys: |
             python-${{ env.PYTHON_VERSION }}-deng-base-v2-
 
-      - name: Get CodeArtifact token
+      - name: Get Read Only CodeArtifact token
         uses: Flatbook/actions/codeartifact-token@v1
-        with:
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
 
       - name: Set CodeArtifact username
         run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
@@ -97,14 +95,17 @@ jobs:
           restore-keys: |
             python-${{ env.PYTHON_VERSION }}-deng-base-v2-
 
-      - name: Get CodeArtifact token
+      - name: Get Read Only CodeArtifact token
         uses: Flatbook/actions/codeartifact-token@v1
-        with:
-          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
-          role-name: python-artifact-publisher
 
       - name: Set CodeArtifact username
         run: echo "POETRY_HTTP_BASIC_SONDER_USERNAME=aws" >> $GITHUB_ENV
+
+      - name: Get Publisher CodeArtifact token
+        uses: Flatbook/actions/codeartifact-token@v1
+        with:
+          role-name: python-artifact-publisher
+          env-var-name: POETRY_HTTP_BASIC_SONDER_PASSWORD
 
       - name: Install dependencies
         run: poetry install --no-ansi --sync
